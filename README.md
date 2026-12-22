@@ -1,3 +1,49 @@
+# CodexBarMod
+
+An unofficial fork of [CodexBar](https://github.com/steipete/CodexBar) that adds the features below. Everything else comes from CodexBar 0.88 and is described in the [original README](#original-readme).
+
+## What this fork adds
+
+### Use saved limit resets from the menu
+
+Codex and Claude sometimes give you a saved limit reset. CodexBar shows how many you have; this fork can also use them.
+
+- **Use a reset** from the Limit Reset Credits row. It asks first, spends exactly one reset, and tells you the result.
+- **Tell Claude resets apart.** Weekly resets and Fable resets are listed separately, each with its time left.
+
+<img src="docs/screenshots/mod/reset-credits-menu.png" alt="Claude menu card with a Limit Reset Credits row, and its submenu with Use weekly reset, Use Fable reset, auto-reset and reminder options" width="700" />
+
+### Never lose a reset to its expiry date
+
+- **Automatic reset.** Uses a saved reset 5 to 60 minutes before it expires. Off by default.
+- **Reminders** 1 day, 1 hour, or 30 minutes before expiry, now for Claude as well as Codex.
+- **Keep Awake or Wake for Reset.** A day before an automatic reset, CodexBar offers to keep the Mac awake or schedule a wake-up for it.
+- **Separate choices for Codex and Claude**, in the menu or on each provider's settings page.
+
+<img src="docs/screenshots/mod/reset-credits-settings.png" alt="Provider settings with a time for automatic resets and for reminders" width="560" />
+
+Claude accepts some resets only while you are at a usage limit, and its reset request is undocumented, so an automatic Claude reset can be refused. CodexBar notifies you when that happens. Details: [Codex](docs/codex.md), [Claude](docs/claude.md).
+
+### See which provider a notification is about
+
+Notifications carry the provider's logo with a small CodexBar badge, for all 119 providers. macOS asks for permission the first time each provider sends one.
+
+<img src="docs/screenshots/mod/notification-icons.png" alt="Notification icons for all 119 providers, each with a CodexBar badge" width="700" />
+
+### Build it
+
+This fork has no published downloads. The downloads, Homebrew commands, and in-app updates described below install the official CodexBar, without these features. To build the fork on a Mac with Xcode:
+
+```bash
+CODEXBAR_SIGNING=adhoc ./Scripts/package_app.sh release
+```
+
+Screenshots use made-up account data.
+
+---
+
+<a id="original-readme"></a>
+
 # CodexBar 🎚️ — May your tokens never run out.
 
 > Every AI coding limit, in your menu bar.
