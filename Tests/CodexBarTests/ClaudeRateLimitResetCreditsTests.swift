@@ -16,7 +16,7 @@ struct ClaudeRateLimitResetCreditsTests {
 
         #expect(snapshot.primary?.usedPercent == 11)
         let row = try #require(snapshot.detailRow(label: "Limit Reset Credits"))
-        #expect(row.value == "2 available")
+        #expect(row.value == "2 available (weekly: 2)")
         #expect(row.secondaryValue?.hasPrefix("Expires ") == true)
         let data = try JSONEncoder().encode(snapshot)
         let json = try #require(String(bytes: data, encoding: .utf8))
@@ -27,6 +27,34 @@ struct ClaudeRateLimitResetCreditsTests {
         #expect(restored.claudeResetCredits == nil)
         #expect(restored.detailRow(label: "Limit Reset Credits") == nil)
         #expect(restored.primary?.usedPercent == 11)
+    }
+
+    @Test
+    func `resets are told apart by the limits they clear`() throws {
+        let now = Self.wholeSecondNow()
+        let endsAt = ISO8601DateFormatter().string(from: now.addingTimeInterval(86400))
+        let extras = [
+            #","clears":["five_hour","seven_day_overage_included"],"gives_back_weekly":true"#,
+            #","clears":["five_hour","seven_day","seven_day_overage_included"],"gives_back_weekly":false"#,
+            #","clears":["five_hour"]"#,
+            #","clears":"unreadable""#,
+            "",
+        ]
+        let grants = extras.map { #"{"resets_left":1,"paused":false,"ends_at":"\#(endsAt)"\#($0)}"# }
+        let status = try JSONDecoder().decode(
+            ClaudeLimitResetStatusResponse.self,
+            from: Data(#"{"eligible":true,"grants":[\#(grants.joined(separator: ","))]}"#.utf8))
+        let snapshot = try #require(status.snapshot(updatedAt: now))
+        #expect(snapshot.resets.map(\.kind) == [.fable, .limits, nil, nil, nil])
+        #expect(snapshot.detailSections(now: now).first?.rows.first?.value == "5 available (Fable: 1, weekly: 1)")
+
+        let presentation = try #require(LimitResetCreditsPresentation.make(
+            resets: snapshot.availableResets(at: now), resetStyle: .countdown, now: now))
+        #expect(presentation.text == "Fable reset: 1 · Weekly reset: 1 · Other reset: 3")
+        #expect(presentation.helpText.contains("Fable reset: Expires"))
+        let unknown = try #require(LimitResetCreditsPresentation.make(
+            resets: [.init(expiresAt: now.addingTimeInterval(60))], resetStyle: .countdown, now: now))
+        #expect(unknown.text == "1 available")
     }
 
     @Test
@@ -254,7 +282,7 @@ struct ClaudeRateLimitResetCreditsTests {
         ])
 
         let presentation = try #require(model.limitResetCredits)
-        #expect(presentation.text == "2 available")
+        #expect(presentation.text == "Weekly reset: 2")
         #expect(presentation.expirySummaryText == "2d · 6d")
         #expect(!model.providerDetails.flatMap(\.rows).contains { $0.label == "Limit Reset Credits" })
     }
@@ -277,7 +305,7 @@ struct ClaudeRateLimitResetCreditsTests {
             now: now,
             grants: [Self.grant(id: "grant_a", resetsLeft: 1, endsIn: 86400, now: now)],
             showOptionalCreditsAndExtraUsage: false)
-        #expect(model.limitResetCredits?.text == "1 available")
+        #expect(model.limitResetCredits?.text == "Weekly reset: 1")
         #expect(!model.providerDetails.flatMap(\.rows).contains { $0.label == "Limit Reset Credits" })
     }
 

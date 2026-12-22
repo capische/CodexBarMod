@@ -2522,7 +2522,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Kedaluwarsa kredit reset Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Menambahkan pengingat saat penggunaan diperbarui, 1 hari dan 1 jam sebelum kedaluwarsa.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Menambahkan pengingat saat penggunaan diperbarui sebelum kedaluwarsa.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Tampilkan penggunaan OpenDesign";
@@ -2683,3 +2683,45 @@
 "Mistral billing budget request failed." = "Permintaan anggaran penagihan Mistral gagal.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ ditagih · %2$d permintaan (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ ditagih · %2$d permintaan (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Terapkan kredit reset otomatis sebelum kedaluwarsa";
+"auto_apply_reset_credits_subtitle" = "Memakai reset Codex atau Claude yang tersimpan secara otomatis sebelum kedaluwarsa.";
+"auto_apply_reset_credit_applied_title" = "Kredit reset Codex diterapkan";
+"auto_apply_reset_credit_applied_body" = "Kredit reset yang hampir kedaluwarsa diterapkan secara otomatis.";
+"auto_apply_reset_credit_failed_title" = "Kredit reset Codex tidak diterapkan";
+"auto_apply_reset_credit_failed_body" = "Penukaran otomatis gagal. Tukarkan di Codex sebelum kedaluwarsa.";
+"claude_reset_credit_last_call_title" = "Reset Claude segera kedaluwarsa";
+"claude_reset_credit_last_call_body" = "Reset Claude yang tersimpan kedaluwarsa dalam %d menit. Gunakan di claude.ai atau Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Reset Codex kedaluwarsa dalam sehari";
+"reset_wake_offer_body" = "CodexBar hanya dapat menerapkannya saat Mac ini terjaga. Biarkan tetap terjaga hingga saat itu, atau jadwalkan bangun (perlu kata sandi admin). Biarkan layar terbuka.";
+"reset_wake_failed_body" = "Jadwal bangun tidak dibuat. Biarkan Mac ini tetap terjaga, atau coba lagi.";
+"reset_wake_action_keep_awake" = "Tetap Terjaga";
+"reset_wake_action_schedule" = "Bangunkan untuk Reset";
+"reset_wake_admin_prompt" = "CodexBar ingin menjadwalkan bangun untuk reset Codex Anda.";
+"claude_reset_credit_applied_title" = "Kredit reset Claude diterapkan";
+"claude_reset_credit_needs_limit_body" = "Reset Claude yang tersimpan kedaluwarsa dalam %d menit. Claude hanya menerimanya saat Anda mencapai batas penggunaan, jadi CodexBar tidak dapat menggunakannya.";
+"claude_reset_wake_offer_title" = "Reset Claude kedaluwarsa dalam sehari";
+"claude_reset_wake_offer_note" = "Claude mungkin menolaknya jika Anda belum mencapai batas penggunaan.";
+"claude_reset_wake_admin_prompt" = "CodexBar ingin menjadwalkan bangun untuk reset Claude Anda.";
+"limits_auto_reset_title" = "Reset batas otomatis sebelum kedaluwarsa";
+"limits_reminder_title" = "Ingatkan saya sebelum reset kedaluwarsa";
+"reset_credits_menu_auto" = "Reset otomatis %d mnt sebelum kedaluwarsa";
+"reset_credits_menu_reminder" = "Ingatkan dalam %@";
+"reset_kind_fable" = "Reset Fable";
+"reset_kind_limits" = "Reset mingguan";
+"reset_kind_other" = "Reset lain";
+"reset_use_any" = "Gunakan reset";
+"reset_use_weekly" = "Gunakan reset mingguan";
+"reset_use_fable" = "Gunakan reset Fable";
+"reset_use_button" = "Gunakan Reset";
+"reset_use_confirm_count" = "Ini memakai 1 dari %d yang tersedia dan tidak dapat dibatalkan.";
+"reset_use_confirm_fable" = "Reset ini menghapus batas 5 jam dan Fable serta mengembalikan pemakaian Fable ke batas mingguan.";
+"reset_use_confirm_limits" = "Reset ini mengisi ulang batas pemakaian Anda.";
+"reset_use_confirm_low_usage" = "Anda baru memakai %d%% dari batas ini.";
+"reset_use_result_used" = "Reset telah digunakan.";
+"reset_use_result_needs_limit" = "Claude hanya menerima reset ini saat batas tercapai. Reset tidak digunakan.";
+"reset_use_result_not_used" = "Reset tidak digunakan. Mungkin ditolak atau tidak ada yang perlu direset.";
+"reset_use_result_unconfirmed" = "Tidak ada jawaban yang jelas, reset mungkin sudah digunakan. Periksa batas Anda sebelum mencoba lagi.";

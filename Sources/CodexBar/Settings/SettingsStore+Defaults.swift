@@ -192,10 +192,26 @@ extension SettingsStore {
 
     var codexResetCreditExpiryNotificationsEnabled: Bool {
         get { self.defaultsState.codexResetCreditExpiryNotificationsEnabled }
-        set { self.setDefault(
-            \.codexResetCreditExpiryNotificationsEnabled,
-            newValue,
-            key: "codexResetCreditExpiryNotificationsEnabled") }
+        set {
+            self.setDefault(
+                \.codexResetCreditExpiryNotificationsEnabled,
+                newValue,
+                key: "codexResetCreditExpiryNotificationsEnabled")
+            self.setResetCreditRemindersByProvider([:])
+        }
+    }
+
+    /// Opt-in: use a saved Codex or Claude reset shortly before it expires instead of letting it lapse.
+    /// Setting this shared switch applies to both providers.
+    var autoApplyResetCreditsBeforeExpiryEnabled: Bool {
+        get { self.defaultsState.autoApplyResetCreditsBeforeExpiryEnabled }
+        set {
+            self.setDefault(
+                \.autoApplyResetCreditsBeforeExpiryEnabled,
+                newValue,
+                key: "autoApplyResetCreditsBeforeExpiryEnabled")
+            self.setResetCreditAutoApplyByProvider([:])
+        }
     }
 
     var upcomingResetNotificationsEnabled: Bool {

@@ -1,3 +1,4 @@
+import AppKit
 import CodexBarCore
 import Foundation
 @preconcurrency import UserNotifications
@@ -6,11 +7,20 @@ import Foundation
 final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AppNotifications()
     nonisolated static let updateCategoryIdentifier = "codexbar-update-available"
+    nonisolated static let resetWakeCategoryIdentifier = "codexbar-reset-wake"
 
     private let centerProvider: @Sendable () -> UNUserNotificationCenter
     private let logger = CodexBarLog.logger(LogCategories.notifications)
     private var authorizationTask: Task<Bool, Never>?
+    /// Only the app that posted a notification can remove it.
+    private var notifiers: [String: ProviderNotifier] = [:]
+    private var notifiersAsked: Set<URL> = []
     private var openUpdateSettings: (@MainActor () -> Void)?
+    private var resetWakeHandler: (@MainActor (ResetCreditWakeChoice, String) -> Void)?
+    var resetWakeChoicePrompt: @MainActor (_ requestIdentifier: String) -> ResetCreditWakeChoice? =
+        AppNotifications.askResetWakeChoice
+    /// A click can launch the app and arrive before the usage store exists.
+    private var pendingResetWake: (choice: ResetCreditWakeChoice, identifier: String)?
 
     init(centerProvider: @escaping @Sendable () -> UNUserNotificationCenter = { UNUserNotificationCenter.current() }) {
         self.centerProvider = centerProvider
@@ -23,14 +33,93 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         self.centerProvider().delegate = self
     }
 
-    func handleResponse(categoryIdentifier: String, actionIdentifier: String) {
+    func configureResetWakeActions(_ handler: @escaping @MainActor (ResetCreditWakeChoice, String) -> Void) {
+        self.resetWakeHandler = handler
+        if let pending = self.pendingResetWake {
+            self.pendingResetWake = nil
+            handler(pending.choice, pending.identifier)
+        }
+    }
+
+    func postResetWakeOffer(
+        plan: ResetCreditWakePlan,
+        wakeFailed: Bool,
+        isCurrent: @escaping @MainActor () -> Bool)
+    {
+        guard !Self.isRunningUnderTests else { return }
+        // Registered per offer so the button titles follow the current app language.
+        self.centerProvider().setNotificationCategories([UNNotificationCategory(
+            identifier: Self.resetWakeCategoryIdentifier,
+            actions: [
+                UNNotificationAction(
+                    identifier: ResetCreditWakeChoice.keepAwake.rawValue,
+                    title: L("reset_wake_action_keep_awake")),
+                UNNotificationAction(
+                    identifier: ResetCreditWakeChoice.scheduleWake.rawValue,
+                    title: L("reset_wake_action_schedule")),
+            ],
+            intentIdentifiers: [])])
+        let text = Self.resetWakeOfferText(plan.provider)
+        self.post(
+            idPrefix: "\(plan.provider.rawValue)-reset-wake-offer",
+            title: text.title,
+            body: wakeFailed ? L("reset_wake_failed_body") : text.body,
+            identifier: plan.identifier,
+            categoryIdentifier: Self.resetWakeCategoryIdentifier,
+            provider: plan.provider,
+            isCurrent: isCurrent)
+    }
+
+    static func resetWakeOfferText(_ provider: UsageProvider) -> (title: String, body: String) {
+        // Provider-specific by design: Claude may refuse a reset that Codex would accept, so its offer says so.
+        provider == .claude
+            ? (L("claude_reset_wake_offer_title"), L("reset_wake_offer_body") + " " + L("claude_reset_wake_offer_note"))
+            : (L("reset_wake_offer_title"), L("reset_wake_offer_body"))
+    }
+
+    private static func askResetWakeChoice(requestIdentifier: String) -> ResetCreditWakeChoice? {
+        guard !self.isRunningUnderTests else { return nil }
+        // Provider-specific by design: Codex and Claude are the only providers with automatically used resets.
+        let isClaude = ResetCreditWakePlan.expiry(identifier: requestIdentifier, provider: .claude) != nil
+        let text = self.resetWakeOfferText(isClaude ? .claude : .codex)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = text.title
+        alert.informativeText = text.body
+        alert.addButton(withTitle: L("reset_wake_action_keep_awake"))
+        alert.addButton(withTitle: L("reset_wake_action_schedule"))
+        alert.addButton(withTitle: L("Cancel")).keyEquivalent = "\u{1B}"
+        NSApp.activate(ignoringOtherApps: true)
+        return switch alert.runModal() {
+        case .alertFirstButtonReturn: .keepAwake
+        case .alertSecondButtonReturn: .scheduleWake
+        default: nil
+        }
+    }
+
+    func handleResponse(categoryIdentifier: String, actionIdentifier: String, requestIdentifier: String = "") {
+        if categoryIdentifier == Self.resetWakeCategoryIdentifier {
+            // Banners hide the buttons until hovered, so a plain click asks in a dialog instead of doing nothing.
+            let choice = actionIdentifier == UNNotificationDefaultActionIdentifier
+                ? self.resetWakeChoicePrompt(requestIdentifier)
+                : ResetCreditWakeChoice(rawValue: actionIdentifier)
+            guard let choice else { return }
+            if let handler = self.resetWakeHandler {
+                handler(choice, requestIdentifier)
+            } else {
+                self.pendingResetWake = (choice, requestIdentifier)
+            }
+            return
+        }
         guard categoryIdentifier == Self.updateCategoryIdentifier,
               actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
         self.openUpdateSettings?()
     }
 
     nonisolated static func presentationOptions(categoryIdentifier: String) -> UNNotificationPresentationOptions {
-        categoryIdentifier == self.updateCategoryIdentifier ? [.banner, .list] : []
+        [self.updateCategoryIdentifier, self.resetWakeCategoryIdentifier].contains(categoryIdentifier)
+            ? [.banner, .list]
+            : []
     }
 
     nonisolated func userNotificationCenter(
@@ -46,7 +135,11 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     {
         let category = response.notification.request.content.categoryIdentifier
         let action = response.actionIdentifier
-        await self.handleResponse(categoryIdentifier: category, actionIdentifier: action)
+        let identifier = response.notification.request.identifier
+        await self.handleResponse(
+            categoryIdentifier: category,
+            actionIdentifier: action,
+            requestIdentifier: identifier)
     }
 
     func requestAuthorizationOnStartup() {
@@ -62,6 +155,7 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         soundEnabled: Bool = true,
         identifier: String? = nil,
         categoryIdentifier: String = "",
+        provider: UsageProvider? = nil,
         isCurrent: @escaping @MainActor () -> Bool = { true },
         onCompletion: (@MainActor (Bool) -> Void)? = nil)
     {
@@ -76,6 +170,10 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
             content.sound = soundEnabled ? .default : nil
             content.badge = badge
             content.categoryIdentifier = categoryIdentifier
+            // Show the provider logo as the banner thumbnail so the provider is recognizable at a glance.
+            if let provider, let attachment = ProviderNotificationIcon.attachment(for: provider) {
+                content.attachments = [attachment]
+            }
 
             let request = UNNotificationRequest(
                 identifier: identifier ?? "codexbar-\(idPrefix)-\(UUID().uuidString)",
@@ -86,7 +184,12 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
             do {
                 let delivered = try await Self.deliverIfCurrent(
                     authorize: { await self.ensureAuthorized() },
-                    submit: { try await center.add(request) },
+                    submit: {
+                        if await self.postWithNotifier(content, identifier: request.identifier, provider: provider) {
+                            return
+                        }
+                        try await center.add(request)
+                    },
                     remove: {
                         await withCheckedContinuation { continuation in
                             self.remove(identifier: request.identifier) { continuation.resume() }
@@ -102,9 +205,43 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Buttons and badges belong to CodexBar itself, so those notifications never go through a helper.
+    private func postWithNotifier(
+        _ content: UNNotificationContent,
+        identifier: String,
+        provider: UsageProvider?) async -> Bool
+    {
+        guard let provider, content.categoryIdentifier.isEmpty, content.badge == nil,
+              let notifier = ProviderNotifier(provider: provider)
+        else { return false }
+        switch await notifier.post(.init(
+            identifier: identifier,
+            title: content.title,
+            body: content.body,
+            sound: content.sound != nil))
+        {
+        case .posted:
+            self.notifiers[identifier] = notifier
+            return true
+        case .needsPermission:
+            // CodexBar posts this one itself; the helper takes over once it is allowed.
+            if self.notifiersAsked.insert(notifier.bundleURL).inserted { notifier.requestPermission() }
+            return false
+        case .failed:
+            return false
+        }
+    }
+
     func remove(identifier: String, completion: @escaping @Sendable () -> Void = {}) {
         guard !Self.isRunningUnderTests else {
             completion()
+            return
+        }
+        if let notifier = self.notifiers.removeValue(forKey: identifier) {
+            Task {
+                await notifier.remove(identifier: identifier)
+                completion()
+            }
             return
         }
         let centerProvider = self.centerProvider

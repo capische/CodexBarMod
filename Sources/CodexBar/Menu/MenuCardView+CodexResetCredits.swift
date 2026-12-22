@@ -1,6 +1,15 @@
 import CodexBarCore
 import SwiftUI
 
+extension ClaudeLimitResetKind {
+    var title: String {
+        switch self {
+        case .fable: L("reset_kind_fable")
+        case .limits: L("reset_kind_limits")
+        }
+    }
+}
+
 struct LimitResetCreditPresentationItem: Equatable {
     let expiryText: String
     let compactExpiryText: String
@@ -53,11 +62,34 @@ struct LimitResetCreditsPresentation: Equatable {
             now: now)
     }
 
+    /// Claude resets name their kind. Kinds Claude did not describe keep the general "available" wording.
+    static func make(
+        resets: [ClaudeRateLimitResetCreditsSnapshot.Reset],
+        resetStyle: ResetTimeDisplayStyle,
+        now: Date) -> LimitResetCreditsPresentation?
+    {
+        guard let base = self.make(expirations: resets.map(\.expiresAt), resetStyle: resetStyle, now: now)
+        else { return nil }
+        let kinds: [ClaudeLimitResetKind?] = [.fable, .limits, nil]
+        let counts = kinds.compactMap { kind -> String? in
+            let count = resets.count { $0.kind == kind }
+            return count > 0 ? "\(kind?.title ?? L("reset_kind_other")): \(count)" : nil
+        }
+        return LimitResetCreditsPresentation(
+            text: resets.contains { $0.kind != nil } ? counts.joined(separator: " · ") : base.text,
+            items: zip(resets, base.items).map { reset, item in
+                guard let kind = reset.kind else { return item }
+                return LimitResetCreditPresentationItem(
+                    expiryText: "\(kind.title): \(item.expiryText)",
+                    compactExpiryText: item.compactExpiryText)
+            })
+    }
+
     private static func availableText(count: Int) -> String {
         count == 1 ? L("1 available") : String(format: L("%d available"), count)
     }
 
-    fileprivate static func make(
+    static func make(
         expirations: [Date?],
         resetStyle: ResetTimeDisplayStyle,
         now: Date) -> LimitResetCreditsPresentation?
@@ -121,7 +153,8 @@ struct LimitResetCreditsContent: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "clock")
                         .font(.caption2)
-                    Text(self.presentation.expirySummaryText)
+                    // The tooltip lists the others.
+                    Text(self.presentation.items.first?.compactExpiryText ?? "")
                         .font(.caption)
                         .foregroundStyle(MenuHighlightStyle.secondary(self.isHighlighted))
                         .lineLimit(1)
@@ -157,7 +190,7 @@ extension UsageMenuCardView.Model {
         case .claude:
             guard let resetCredits = input.snapshot?.claudeResetCredits else { return nil }
             return LimitResetCreditsPresentation.make(
-                expirations: resetCredits.availableExpirations(at: input.now),
+                resets: resetCredits.availableResets(at: input.now),
                 resetStyle: input.resetTimeDisplayStyle,
                 now: input.now)
         default:

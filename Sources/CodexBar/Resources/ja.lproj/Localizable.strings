@@ -2520,7 +2520,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Codex リセットクレジットの有効期限";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "使用状況の更新時に、有効期限の1日前と1時間前にリマインダーを通知します。";
+"codex_reset_credit_expiry_notifications_subtitle" = "使用状況の更新時に、期限切れ前のリマインダーを通知します。";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "OpenDesignの使用状況を表示";
@@ -2681,3 +2681,45 @@
 "Mistral billing budget request failed." = "Mistralの請求予算の取得に失敗しました。";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ 課金 · %2$d リクエスト (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ 課金 · %2$d リクエスト (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "期限前にリセットクレジットを自動適用";
+"auto_apply_reset_credits_subtitle" = "保存されたCodexまたはClaudeのリセットを、期限切れ前に自動で使用します。";
+"auto_apply_reset_credit_applied_title" = "Codexのリセットクレジットを適用しました";
+"auto_apply_reset_credit_applied_body" = "期限切れ間近のリセットクレジットを自動で適用しました。";
+"auto_apply_reset_credit_failed_title" = "Codexのリセットクレジットを適用できませんでした";
+"auto_apply_reset_credit_failed_body" = "自動引き換えに失敗しました。期限前にCodexで引き換えてください。";
+"claude_reset_credit_last_call_title" = "Claudeのリセットがまもなく期限切れ";
+"claude_reset_credit_last_call_body" = "保存されたClaudeのリセットは%d分後に期限切れになります。claude.aiまたはClaude Desktopで使用してください。";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codexのリセットが1日以内に期限切れになります";
+"reset_wake_offer_body" = "CodexBarが適用できるのは、このMacがスリープしていない間だけです。それまでスリープさせないか、スリープ解除を予約してください（管理者パスワードが必要）。ふたは開けたままにしてください。";
+"reset_wake_failed_body" = "スリープ解除を予約できませんでした。代わりにこのMacをスリープさせないか、もう一度お試しください。";
+"reset_wake_action_keep_awake" = "スリープさせない";
+"reset_wake_action_schedule" = "リセット時に解除";
+"reset_wake_admin_prompt" = "CodexBarがCodexのリセットのためにスリープ解除を予約しようとしています。";
+"claude_reset_credit_applied_title" = "Claudeのリセットクレジットを適用しました";
+"claude_reset_credit_needs_limit_body" = "保存されたClaudeのリセットは%d分後に期限切れになります。Claudeは使用量の上限に達しているときだけ受け付けるため、CodexBarは使用できませんでした。";
+"claude_reset_wake_offer_title" = "Claudeのリセットが1日以内に期限切れになります";
+"claude_reset_wake_offer_note" = "使用量の上限に達していない場合、Claudeに拒否されることがあります。";
+"claude_reset_wake_admin_prompt" = "CodexBarがClaudeのリセットのためにスリープ解除を予約しようとしています。";
+"limits_auto_reset_title" = "期限切れ前に制限を自動でリセット";
+"limits_reminder_title" = "リセットの期限切れ前に通知";
+"reset_credits_menu_auto" = "期限の%d分前に自動リセット";
+"reset_credits_menu_reminder" = "%@後に通知";
+"reset_kind_fable" = "Fableのリセット";
+"reset_kind_limits" = "週間リセット";
+"reset_kind_other" = "その他のリセット";
+"reset_use_any" = "リセットを使う";
+"reset_use_weekly" = "週間リセットを使う";
+"reset_use_fable" = "Fableのリセットを使う";
+"reset_use_button" = "リセットを使う";
+"reset_use_confirm_count" = "利用可能な%d件のうち1件を使用します。取り消せません。";
+"reset_use_confirm_fable" = "5時間制限とFable制限をリセットし、Fableの使用分を週間制限に戻します。";
+"reset_use_confirm_limits" = "使用制限を回復します。";
+"reset_use_confirm_low_usage" = "この制限はまだ%d%%しか使用していません。";
+"reset_use_result_used" = "リセットを使用しました。";
+"reset_use_result_needs_limit" = "Claudeは制限に達しているときだけこのリセットを受け付けます。使用されていません。";
+"reset_use_result_not_used" = "リセットは使用されませんでした。拒否されたか、リセットする対象がなかった可能性があります。";
+"reset_use_result_unconfirmed" = "明確な応答がなく、リセットが使用されたか不明です。再試行の前に制限を確認してください。";

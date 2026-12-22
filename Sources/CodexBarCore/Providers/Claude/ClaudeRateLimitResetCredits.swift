@@ -1,30 +1,61 @@
 import Foundation
 
+/// What a saved Claude reset gives back.
+public enum ClaudeLimitResetKind: Sendable, Equatable {
+    /// Returns what Fable used, to its own limit and to the weekly limit.
+    case fable
+    /// Refills the whole weekly limit along with the 5-hour one.
+    case limits
+}
+
 /// Claude usage-limit resets ("Reset for free" in Claude Settings > Usage), read from the `cedar_ember`
 /// block of the Claude Web or OAuth usage response.
 ///
-/// Display-safe, live-only inventory. Grant identifiers are redemption handles; they are never decoded, so
-/// they never enter a UsageSnapshot, its persisted JSON, or CLI output. The usage request skips the URL cache,
-/// so the raw response is not kept on disk either.
+/// Display-safe, live-only inventory. Grant identifiers are redemption handles; they stay in the internal response
+/// types for `ClaudeLimitResetClaim`, so they never enter a UsageSnapshot, its persisted JSON, or CLI output. The
+/// usage request skips the URL cache, so the raw response is not kept on disk either.
 public struct ClaudeRateLimitResetCreditsSnapshot: Sendable, Equatable {
     static let detailLabel = "Limit Reset Credits"
 
-    /// Expiry of each reset available at `updatedAt`; a grant with `resets_left: 2` contributes two entries.
-    /// Nil means the reset has no expiry.
-    public let expirations: [Date?]
+    public struct Reset: Sendable, Equatable {
+        /// Nil means the reset has no expiry.
+        public let expiresAt: Date?
+        /// Nil when Claude did not say which limits it clears.
+        public let kind: ClaudeLimitResetKind?
+
+        public init(expiresAt: Date?, kind: ClaudeLimitResetKind? = nil) {
+            self.expiresAt = expiresAt
+            self.kind = kind
+        }
+    }
+
+    /// Each reset available at `updatedAt`; a grant with `resets_left: 2` contributes two entries.
+    public let resets: [Reset]
     public let updatedAt: Date
 
-    public init(expirations: [Date?], updatedAt: Date) {
-        self.expirations = expirations
+    public var expirations: [Date?] {
+        self.resets.map(\.expiresAt)
+    }
+
+    public init(resets: [Reset], updatedAt: Date) {
+        self.resets = resets
         self.updatedAt = updatedAt
     }
 
-    /// Expiry of each reset still available at `date`, soonest first; resets without an expiry sort last.
+    public init(expirations: [Date?], updatedAt: Date) {
+        self.init(resets: expirations.map { Reset(expiresAt: $0) }, updatedAt: updatedAt)
+    }
+
     public func availableExpirations(at date: Date) -> [Date?] {
-        self.expirations
-            .filter { expiresAt in expiresAt.map { $0 > date } ?? true }
+        self.availableResets(at: date).map(\.expiresAt)
+    }
+
+    /// Each reset still available at `date`, soonest expiry first; resets without an expiry sort last.
+    public func availableResets(at date: Date) -> [Reset] {
+        self.resets
+            .filter { reset in reset.expiresAt.map { $0 > date } ?? true }
             .sorted { lhs, rhs in
-                switch (lhs, rhs) {
+                switch (lhs.expiresAt, rhs.expiresAt) {
                 case let (lhs?, rhs?): lhs < rhs
                 case (_?, nil): true
                 default: false
@@ -35,10 +66,14 @@ public struct ClaudeRateLimitResetCreditsSnapshot: Sendable, Equatable {
     /// CLI text, CLI JSON, and `codexbar serve` read reset inventory from the generic `usage.details`
     /// surface; the app renders the typed snapshot instead.
     func detailSections(now: Date) -> [ProviderDetailSection] {
-        let expirations = self.availableExpirations(at: now)
-        guard !expirations.isEmpty else { return [] }
-        let value = expirations.count == 1 ? "1 available" : "\(expirations.count) available"
-        let nextExpiry = expirations.first.flatMap(\.self)
+        let resets = self.availableResets(at: now)
+        guard !resets.isEmpty else { return [] }
+        let kinds = [(ClaudeLimitResetKind.fable, "Fable"), (.limits, "weekly")].compactMap { kind, name in
+            let count = resets.count { $0.kind == kind }
+            return count > 0 ? "\(name): \(count)" : nil
+        }
+        let value = "\(resets.count) available" + (kinds.isEmpty ? "" : " (\(kinds.joined(separator: ", ")))")
+        let nextExpiry = resets.first?.expiresAt
         return [
             .makeSection(rows: [
                 .makeRow(
@@ -63,15 +98,19 @@ struct ClaudeLimitResetStatusResponse: Decodable {
 
     let eligible: Bool
     let grants: [ClaudeLimitResetGrantResponse]
+    /// The grant Claude expects to be used next; it turns down a claim for another one.
+    let nextGrantID: String?
 
     private enum CodingKeys: String, CodingKey {
         case eligible
         case grants
+        case nextGrantID = "next_grant_id"
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.eligible = try container.decode(Bool.self, forKey: .eligible)
+        self.nextGrantID = try? container.decodeIfPresent(String.self, forKey: .nextGrantID)
         var records = try container.nestedUnkeyedContainer(forKey: .grants)
         var grants: [ClaudeLimitResetGrantResponse] = []
         while !records.isAtEnd {
@@ -92,13 +131,15 @@ struct ClaudeLimitResetStatusResponse: Decodable {
     /// not started yet is left out until a refresh after its start.
     func snapshot(updatedAt: Date) -> ClaudeRateLimitResetCreditsSnapshot? {
         guard self.eligible else { return nil }
-        var expirations: [Date?] = []
+        var resets: [ClaudeRateLimitResetCreditsSnapshot.Reset] = []
         for grant in self.grants where grant.isAvailable(at: updatedAt) {
-            guard grant.resetsLeft <= Self.maximumResets - expirations.count else { return nil }
-            expirations.append(contentsOf: repeatElement(grant.endsAt, count: grant.resetsLeft))
+            guard grant.resetsLeft <= Self.maximumResets - resets.count else { return nil }
+            resets.append(contentsOf: repeatElement(
+                .init(expiresAt: grant.endsAt, kind: grant.kind),
+                count: grant.resetsLeft))
         }
-        guard !expirations.isEmpty else { return nil }
-        return ClaudeRateLimitResetCreditsSnapshot(expirations: expirations, updatedAt: updatedAt)
+        guard !resets.isEmpty else { return nil }
+        return ClaudeRateLimitResetCreditsSnapshot(resets: resets, updatedAt: updatedAt)
     }
 
     private struct LossyGrant: Decodable {
@@ -111,34 +152,57 @@ struct ClaudeLimitResetStatusResponse: Decodable {
 }
 
 struct ClaudeLimitResetGrantResponse: Decodable {
+    /// Redemption handle. Optional, because a grant without one can still be displayed.
+    let id: String?
+    /// False while Claude would refuse to redeem the grant. Does not affect the displayed inventory.
+    let usableNow: Bool?
     let resetsLeft: Int
     let resetsTotal: Int?
     let startsAt: Date?
     let endsAt: Date?
     /// Required: a grant whose pause state is unknown is dropped rather than counted.
     let paused: Bool
+    /// Nil when Claude does not say, so the reset keeps its general label.
+    let kind: ClaudeLimitResetKind?
 
     private enum CodingKeys: String, CodingKey {
+        case id
+        case usableNow = "usable_now"
         case resetsLeft = "resets_left"
         case resetsTotal = "resets_total"
         case startsAt = "starts_at"
         case endsAt = "ends_at"
         case paused
+        case clears
+        case givesBackWeekly = "gives_back_weekly"
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try? container.decodeIfPresent(String.self, forKey: .id)
+        self.usableNow = try? container.decodeIfPresent(Bool.self, forKey: .usableNow)
         self.resetsLeft = try container.decode(Int.self, forKey: .resetsLeft)
         self.resetsTotal = try container.decodeIfPresent(Int.self, forKey: .resetsTotal)
         self.startsAt = try Self.decodeBound(container, forKey: .startsAt)
         self.endsAt = try Self.decodeBound(container, forKey: .endsAt)
         self.paused = try container.decode(Bool.self, forKey: .paused)
+        self.kind = Self.kind(
+            clears: (try? container.decodeIfPresent([String].self, forKey: .clears)) ?? [],
+            givesBackWeekly: (try? container.decodeIfPresent(Bool.self, forKey: .givesBackWeekly)) ?? false)
         guard self.resetsLeft >= 0, self.resetsTotal.map({ $0 >= self.resetsLeft }) ?? true else {
             throw DecodingError.dataCorruptedError(
                 forKey: .resetsLeft,
                 in: container,
                 debugDescription: "resets_left must be between 0 and resets_total")
         }
+    }
+
+    /// A Fable reset was observed to clear `five_hour` and `seven_day_overage_included` (the Fable limit) with
+    /// `gives_back_weekly: true`. Clearing the whole week makes it an ordinary limits reset.
+    private static func kind(clears: [String], givesBackWeekly: Bool) -> ClaudeLimitResetKind? {
+        if clears.contains("seven_day") { return .limits }
+        if givesBackWeekly || clears.contains("seven_day_overage_included") { return .fable }
+        return nil
     }
 
     /// True when the grant offers a reset at `date`: not paused, not used up, started, and not expired.

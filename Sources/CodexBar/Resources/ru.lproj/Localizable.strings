@@ -2521,7 +2521,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Истечение срока кредитов сброса Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Напоминает при обновлении использования за 1 день и за 1 час до истечения срока.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Добавляет напоминания при обновлении использования до истечения срока.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Показывать использование OpenDesign";
@@ -2682,3 +2682,45 @@
 "Mistral billing budget request failed." = "Не удалось получить бюджет биллинга Mistral.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ списано · %2$d запрос (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ списано · %2$d запросов (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Автоматически применять кредиты сброса до истечения";
+"auto_apply_reset_credits_subtitle" = "Автоматически использует сохранённый сброс Codex или Claude до истечения срока.";
+"auto_apply_reset_credit_applied_title" = "Кредит сброса Codex применён";
+"auto_apply_reset_credit_applied_body" = "Кредит сброса, срок которого истекал, был применён автоматически.";
+"auto_apply_reset_credit_failed_title" = "Кредит сброса Codex не применён";
+"auto_apply_reset_credit_failed_body" = "Автоматическое применение не удалось. Используйте его в Codex до истечения срока.";
+"claude_reset_credit_last_call_title" = "Сброс Claude скоро истечёт";
+"claude_reset_credit_last_call_body" = "Сохранённый сброс Claude истечёт через %d минут. Используйте его на claude.ai или в Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Сброс Codex истекает в течение суток";
+"reset_wake_offer_body" = "CodexBar может применить его, только пока этот Mac не спит. Не давайте ему заснуть до этого времени или запланируйте пробуждение (нужен пароль администратора). Не закрывайте крышку.";
+"reset_wake_failed_body" = "Пробуждение не запланировано. Не давайте этому Mac заснуть или повторите попытку.";
+"reset_wake_action_keep_awake" = "Не давать заснуть";
+"reset_wake_action_schedule" = "Разбудить для сброса";
+"reset_wake_admin_prompt" = "CodexBar хочет запланировать пробуждение для сброса Codex.";
+"claude_reset_credit_applied_title" = "Кредит сброса Claude применён";
+"claude_reset_credit_needs_limit_body" = "Сохранённый сброс Claude истечёт через %d минут. Claude принимает его, только когда достигнут лимит использования, поэтому CodexBar не смог его применить.";
+"claude_reset_wake_offer_title" = "Сброс Claude истекает в течение суток";
+"claude_reset_wake_offer_note" = "Claude может отклонить его, если лимит использования не достигнут.";
+"claude_reset_wake_admin_prompt" = "CodexBar хочет запланировать пробуждение для сброса Claude.";
+"limits_auto_reset_title" = "Автоматически сбрасывать лимиты до истечения срока";
+"limits_reminder_title" = "Напоминать до истечения срока сброса";
+"reset_credits_menu_auto" = "Автосброс за %d мин до истечения";
+"reset_credits_menu_reminder" = "Напомнить через %@";
+"reset_kind_fable" = "Сброс Fable";
+"reset_kind_limits" = "Недельный сброс";
+"reset_kind_other" = "Другой сброс";
+"reset_use_any" = "Использовать сброс";
+"reset_use_weekly" = "Использовать недельный сброс";
+"reset_use_fable" = "Использовать сброс Fable";
+"reset_use_button" = "Использовать сброс";
+"reset_use_confirm_count" = "Будет использован 1 из %d доступных. Это нельзя отменить.";
+"reset_use_confirm_fable" = "Он очищает 5-часовой лимит и лимит Fable и возвращает использование Fable в недельный лимит.";
+"reset_use_confirm_limits" = "Он восстанавливает ваши лимиты использования.";
+"reset_use_confirm_low_usage" = "Пока использовано лишь %d%% этого лимита.";
+"reset_use_result_used" = "Сброс использован.";
+"reset_use_result_needs_limit" = "Claude принимает этот сброс только при достижении лимита. Он не использован.";
+"reset_use_result_not_used" = "Сброс не использован. Возможно, он отклонён или сбрасывать было нечего.";
+"reset_use_result_unconfirmed" = "Чёткого ответа не пришло, сброс мог быть использован. Проверьте лимиты, прежде чем пробовать снова.";

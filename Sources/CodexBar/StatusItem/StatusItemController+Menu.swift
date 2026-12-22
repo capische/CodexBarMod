@@ -669,7 +669,8 @@ extension StatusItemController {
         guard let model = self.menuCardModel(for: context.selectedProvider) else { return false }
         let renderedModel = self.menuCardRefreshMonitor.model(for: model.provider, fallback: model)
         if context.openAIContext.hasOpenAIWebMenuItems ||
-            self.requiresSectionedMenuForProviderDerivedCost(provider: context.currentProvider)
+            self.requiresSectionedMenuForProviderDerivedCost(provider: context.currentProvider) ||
+            Self.showsResetCreditsRow(renderedModel)
         {
             let webItems = OpenAIWebMenuItems(
                 hasUsageBreakdown: context.openAIContext.hasUsageBreakdown,
@@ -683,6 +684,9 @@ extension StatusItemController {
                 width: context.menuWidth,
                 webItems: webItems)
             self.addFleetAccountMenuCards(fleetProjection.additionalAccounts, to: menu, context: context)
+            if Self.showsResetCreditsRow(renderedModel), menu.items.last?.isSeparatorItem != true {
+                menu.addItem(.separator())
+            }
             return true
         }
 
@@ -1224,12 +1228,16 @@ extension StatusItemController {
             menu.addItem(.separator())
         }
 
-        if layoutModel.hasUsageContent {
+        let showsResetCreditsRow = Self.showsResetCreditsRow(layoutModel)
+        var usageLayoutModel = layoutModel
+        if showsResetCreditsRow { usageLayoutModel.limitResetCredits = nil }
+        if usageLayoutModel.hasUsageContent {
             let usageView = UsageMenuCardHeaderAndUsageSectionView(
                 model: model,
                 layoutModel: layoutModel,
                 bottomPadding: bottomPadding,
-                width: width)
+                width: width,
+                showsResetCredits: !showsResetCreditsRow)
             let usageSubmenu = self.makeUsageSubmenu(
                 provider: provider,
                 webItems: webItems,
@@ -1240,7 +1248,7 @@ extension StatusItemController {
                 id: "menuCardUsage",
                 width: width,
                 heightCacheScope: provider.rawValue,
-                heightCacheFingerprint: layoutModel.heightFingerprint(section: "usage"),
+                heightCacheFingerprint: usageLayoutModel.heightFingerprint(section: "usage"),
                 submenu: usageSubmenu,
                 containsInteractiveControls: true))
         } else {
@@ -1255,6 +1263,12 @@ extension StatusItemController {
                 heightCacheScope: provider.rawValue,
                 heightCacheFingerprint: layoutModel.heightFingerprint(section: "header"),
                 containsInteractiveControls: true))
+        }
+
+        if showsResetCreditsRow {
+            addSectionSeparator()
+            menu.addItem(self.makeResetCreditsMenuCardItem(model: model, layoutModel: layoutModel, width: width))
+            addSectionSeparator()
         }
 
         if self.addStorageMenuCardSection(to: menu, provider: provider, width: width),

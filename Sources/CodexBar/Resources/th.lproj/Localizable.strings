@@ -2522,7 +2522,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "การหมดอายุเครดิตรีเซ็ต Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "เพิ่มการแจ้งเตือนเมื่อรีเฟรชการใช้งาน 1 วันและ 1 ชั่วโมงก่อนหมดอายุ";
+"codex_reset_credit_expiry_notifications_subtitle" = "เพิ่มการเตือนเมื่อรีเฟรชการใช้งานก่อนหมดอายุ";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "แสดงการใช้งาน OpenDesign";
@@ -2683,3 +2683,45 @@
 "Mistral billing budget request failed." = "คำของบประมาณการเรียกเก็บเงินของ Mistral ล้มเหลว";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: เรียกเก็บ %1$@ · %2$d คำขอ (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: เรียกเก็บ %1$@ · %2$d คำขอ (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "ใช้เครดิตรีเซ็ตอัตโนมัติก่อนหมดอายุ";
+"auto_apply_reset_credits_subtitle" = "ใช้การรีเซ็ต Codex หรือ Claude ที่บันทึกไว้โดยอัตโนมัติก่อนหมดอายุ";
+"auto_apply_reset_credit_applied_title" = "ใช้เครดิตรีเซ็ต Codex แล้ว";
+"auto_apply_reset_credit_applied_body" = "เครดิตรีเซ็ตที่ใกล้หมดอายุถูกใช้โดยอัตโนมัติ";
+"auto_apply_reset_credit_failed_title" = "ไม่ได้ใช้เครดิตรีเซ็ต Codex";
+"auto_apply_reset_credit_failed_body" = "การใช้อัตโนมัติล้มเหลว โปรดใช้ใน Codex ก่อนหมดอายุ";
+"claude_reset_credit_last_call_title" = "การรีเซ็ต Claude ใกล้หมดอายุ";
+"claude_reset_credit_last_call_body" = "การรีเซ็ต Claude ที่บันทึกไว้จะหมดอายุใน %d นาที ใช้บน claude.ai หรือใน Claude Desktop";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "การรีเซ็ต Codex จะหมดอายุภายในหนึ่งวัน";
+"reset_wake_offer_body" = "CodexBar ใช้การรีเซ็ตได้เฉพาะเมื่อ Mac เครื่องนี้ตื่นอยู่ ให้เครื่องตื่นไว้จนถึงตอนนั้น หรือตั้งเวลาปลุก (ต้องใช้รหัสผ่านผู้ดูแลระบบ) และเปิดฝาเครื่องทิ้งไว้";
+"reset_wake_failed_body" = "ตั้งเวลาปลุกไม่สำเร็จ ให้ Mac เครื่องนี้ตื่นไว้แทน หรือลองอีกครั้ง";
+"reset_wake_action_keep_awake" = "ให้ตื่นไว้";
+"reset_wake_action_schedule" = "ปลุกเพื่อรีเซ็ต";
+"reset_wake_admin_prompt" = "CodexBar ต้องการตั้งเวลาปลุกเครื่องสำหรับการรีเซ็ต Codex ของคุณ";
+"claude_reset_credit_applied_title" = "ใช้เครดิตรีเซ็ต Claude แล้ว";
+"claude_reset_credit_needs_limit_body" = "การรีเซ็ต Claude ที่บันทึกไว้จะหมดอายุใน %d นาที Claude ยอมรับเฉพาะเมื่อคุณถึงขีดจำกัดการใช้งาน CodexBar จึงใช้ไม่ได้";
+"claude_reset_wake_offer_title" = "การรีเซ็ต Claude จะหมดอายุภายในหนึ่งวัน";
+"claude_reset_wake_offer_note" = "Claude อาจปฏิเสธหากคุณยังไม่ถึงขีดจำกัดการใช้งาน";
+"claude_reset_wake_admin_prompt" = "CodexBar ต้องการตั้งเวลาปลุกเครื่องสำหรับการรีเซ็ต Claude ของคุณ";
+"limits_auto_reset_title" = "รีเซ็ตขีดจำกัดอัตโนมัติก่อนหมดอายุ";
+"limits_reminder_title" = "เตือนฉันก่อนการรีเซ็ตหมดอายุ";
+"reset_credits_menu_auto" = "รีเซ็ตอัตโนมัติ %d นาทีก่อนหมดอายุ";
+"reset_credits_menu_reminder" = "เตือนใน %@";
+"reset_kind_fable" = "รีเซ็ต Fable";
+"reset_kind_limits" = "รีเซ็ตรายสัปดาห์";
+"reset_kind_other" = "รีเซ็ตอื่น";
+"reset_use_any" = "ใช้การรีเซ็ต";
+"reset_use_weekly" = "ใช้การรีเซ็ตรายสัปดาห์";
+"reset_use_fable" = "ใช้การรีเซ็ต Fable";
+"reset_use_button" = "ใช้การรีเซ็ต";
+"reset_use_confirm_count" = "จะใช้ 1 จาก %d ครั้งที่มี และยกเลิกไม่ได้";
+"reset_use_confirm_fable" = "ล้างขีดจำกัด 5 ชั่วโมงและ Fable และคืนการใช้งาน Fable ให้ขีดจำกัดรายสัปดาห์";
+"reset_use_confirm_limits" = "เติมขีดจำกัดการใช้งานของคุณ";
+"reset_use_confirm_low_usage" = "จนถึงตอนนี้คุณใช้ขีดจำกัดนี้ไปเพียง %d%%";
+"reset_use_result_used" = "ใช้การรีเซ็ตแล้ว";
+"reset_use_result_needs_limit" = "Claude รับการรีเซ็ตนี้เฉพาะเมื่อถึงขีดจำกัดเท่านั้น ยังไม่ได้ใช้";
+"reset_use_result_not_used" = "ไม่ได้ใช้การรีเซ็ต อาจถูกปฏิเสธหรือไม่มีอะไรให้รีเซ็ต";
+"reset_use_result_unconfirmed" = "ไม่ได้รับคำตอบที่ชัดเจน การรีเซ็ตอาจถูกใช้ไปแล้ว ตรวจสอบขีดจำกัดก่อนลองอีกครั้ง";

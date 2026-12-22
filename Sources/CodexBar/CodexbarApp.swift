@@ -454,6 +454,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func configure(_ dependencies: Dependencies) {
         self.store = dependencies.store
+        AppNotifications.shared.configureResetWakeActions { [weak store = dependencies.store] choice, identifier in
+            store?.handleResetCreditWakeChoice(choice, identifier: identifier)
+        }
         self.settings = dependencies.settings
         self.account = dependencies.account
         self.preferencesSelection = dependencies.selection

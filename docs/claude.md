@@ -428,18 +428,34 @@ is stored on the token account in the config file and does not change quota fetc
   - The count sums `resets_left` over grants that, at refresh time, are not paused, have started, and have not
     expired. An expiry that passes before the next refresh drops that reset from the display. `usable_now` is not
     consulted, so a saved reset still counts while Claude gates its use.
+  - Each reset is labelled by what it gives back. `clears` containing `seven_day` is a weekly
+    reset; otherwise `gives_back_weekly: true` or `seven_day_overage_included` is a Fable reset. This was observed for
+    Fable resets only. Without those fields the reset keeps the general label.
   - Requires `eligible: true`. A grant with an unreadable `resets_left`, `resets_total`, `paused`, `starts_at`, or
     `ends_at` is dropped. More than 50 available resets or more than 200 grant records show nothing. The usage
     windows are unaffected either way.
   - Menu: a live `Limit Reset Credits` section with its own visibility choice. An upgrade preserves a previously
     disabled global optional-usage preference by initially hiding this section; it can then be enabled independently.
     CLI and `codexbar serve`: a `Limit Reset Credits` row in `usage.details` (`N available`, next expiry).
-  - Live-only: grant IDs are never decoded, the usage request skips the URL cache, and cached or synced snapshots do
+  - Live-only: grant IDs never leave the fetchers, the usage request skips the URL cache, and cached or synced snapshots do
     not restore the inventory. A reset used on claude.ai disappears at the next successful refresh.
   - Source precedence stays unchanged: credits appear only from the source supplying the primary usage snapshot. CLI
     does not report saved reset credits, and optional Web enrichment never adds Web credits to another source,
     even when the account matches. The menu replaces the generic details row with one shared reset-credit section.
-    CodexBar never redeems a reset; use Claude on the web or Claude Desktop.
+    A usage refresh never redeems a reset.
+  - Expiry notifications match Codex: the optional-credits summary within three days of expiry, plus the opt-in
+    countdown, 1 day and 1 hour before by default (Settings → Notifications → **Codex & Claude reset credit expiry**).
+  - With **Auto-apply reset credits before expiry** enabled, CodexBar claims a saved reset at the
+    chosen time (10 minutes by default) before it expires: it repeats the Claude fetch that reported the reset and, with the same credential and
+    organization, sends `POST /api/organizations/{org}/reset_rate_limits` with `program: cedar_ember`, `grant_id`, and
+    `request_id`. This contract is undocumented. The path, headers, `program`, and the `result` reply were observed
+    from Claude Code 2.1.346 for its sibling `juniper_tide` program; the two ID field names are inferred and
+    unconfirmed. Claude accepts some resets only while a usage limit is reached (`usable_now: false` or
+    `result: not_limited`). Only `result: reset`, or a lower `resets_left` after an unanswered claim, counts as
+    applied. When several resets share an expiry, the one in `next_grant_id` is claimed and the others are left
+    alone; unanswered claims are retried twice, and every other outcome posts a last-call notification instead.
+  - The day-ahead **Keep Awake** / **Wake for Reset** offer works as described in [codex.md](codex.md). Selected token
+    accounts and the CLI source cannot claim, so they get neither the offer nor the claim.
 
 Enterprise spend details depend on the selected source. Auto stops at the first successful OAuth/CLI/Web result;
 it does not import a missing monthly spend cap from a different session. Select **Web API (cookies)** for

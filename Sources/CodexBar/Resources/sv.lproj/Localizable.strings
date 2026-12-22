@@ -2519,7 +2519,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Codex-återställningskrediter löper ut";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Lägger till påminnelser när användningen uppdateras, 1 dag och 1 timme före utgången.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Lägger till påminnelser när användningen uppdateras före utgång.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Visa OpenDesign-användning";
@@ -2680,3 +2680,45 @@
 "Mistral billing budget request failed." = "Begäran om Mistrals faktureringsbudget misslyckades.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ debiterat · %2$d begäran (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ debiterat · %2$d förfrågningar (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Använd återställningskrediter före utgång";
+"auto_apply_reset_credits_subtitle" = "Använder automatiskt en sparad Codex- eller Claude-återställning innan den går ut.";
+"auto_apply_reset_credit_applied_title" = "Codex-återställningskredit använd";
+"auto_apply_reset_credit_applied_body" = "En återställningskredit som snart gick ut användes automatiskt.";
+"auto_apply_reset_credit_failed_title" = "Codex-återställningskredit inte använd";
+"auto_apply_reset_credit_failed_body" = "Automatisk inlösen misslyckades. Lös in den i Codex innan den går ut.";
+"claude_reset_credit_last_call_title" = "Claude-återställning går snart ut";
+"claude_reset_credit_last_call_body" = "En sparad Claude-återställning går ut om %d minuter. Använd den på claude.ai eller i Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex-återställningen går ut inom ett dygn";
+"reset_wake_offer_body" = "CodexBar kan bara använda den när den här datorn är vaken. Håll den vaken tills dess eller schemalägg en väckning (kräver administratörslösenord). Låt locket vara öppet.";
+"reset_wake_failed_body" = "Väckningen schemalades inte. Håll den här datorn vaken i stället eller försök igen.";
+"reset_wake_action_keep_awake" = "Håll vaken";
+"reset_wake_action_schedule" = "Väck för återställning";
+"reset_wake_admin_prompt" = "CodexBar vill schemalägga en väckning för din Codex-återställning.";
+"claude_reset_credit_applied_title" = "Claude-återställningskredit använd";
+"claude_reset_credit_needs_limit_body" = "En sparad Claude-återställning går ut om %d minuter. Claude godtar den bara när du har nått en användningsgräns, så CodexBar kunde inte använda den.";
+"claude_reset_wake_offer_title" = "Claude-återställningen går ut inom ett dygn";
+"claude_reset_wake_offer_note" = "Claude kan neka den om du inte har nått en användningsgräns.";
+"claude_reset_wake_admin_prompt" = "CodexBar vill schemalägga en väckning för din Claude-återställning.";
+"limits_auto_reset_title" = "Återställ gränser automatiskt före utgång";
+"limits_reminder_title" = "Påminn mig innan en återställning går ut";
+"reset_credits_menu_auto" = "Återställ automatiskt %d min före utgång";
+"reset_credits_menu_reminder" = "Påminn om %@";
+"reset_kind_fable" = "Fable-återställning";
+"reset_kind_limits" = "Veckoåterställning";
+"reset_kind_other" = "Annan återställning";
+"reset_use_any" = "Använd återställning";
+"reset_use_weekly" = "Använd veckoåterställning";
+"reset_use_fable" = "Använd Fable-återställning";
+"reset_use_button" = "Använd återställning";
+"reset_use_confirm_count" = "Detta använder 1 av %d tillgängliga och kan inte ångras.";
+"reset_use_confirm_fable" = "Den rensar dina 5-timmars- och Fable-gränser och ger tillbaka Fable-användningen till veckogränsen.";
+"reset_use_confirm_limits" = "Den fyller på dina användningsgränser.";
+"reset_use_confirm_low_usage" = "Du har hittills bara använt %d%% av den här gränsen.";
+"reset_use_result_used" = "Återställningen användes.";
+"reset_use_result_needs_limit" = "Claude godtar bara återställningen vid en nådd gräns. Den användes inte.";
+"reset_use_result_not_used" = "Återställningen användes inte. Den kan ha nekats eller så fanns inget att återställa.";
+"reset_use_result_unconfirmed" = "Inget tydligt svar kom, så återställningen kan ha använts. Kontrollera dina gränser innan du försöker igen.";

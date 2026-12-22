@@ -85,6 +85,7 @@ extension UsageStore {
                     ProviderDescriptorRegistry.descriptor(for: provider).metadata.displayName),
                 body: L("credential_expiry_notification_body"),
                 identifier: identifier,
+                provider: provider,
                 isCurrent: { [weak self] in
                     guard let self else { return false }
                     return self.settings.credentialExpiryNotificationsEnabled && self.isEnabled(provider) &&

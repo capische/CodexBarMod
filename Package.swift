@@ -36,6 +36,7 @@ let package = Package(
         products.append(contentsOf: [
             .executable(name: "CodexBar", targets: ["CodexBar"]),
             .executable(name: "CodexBarClaudeWatchdog", targets: ["CodexBarClaudeWatchdog"]),
+            .executable(name: "CodexBarNotifier", targets: ["CodexBarNotifier"]),
             .executable(name: "CodexBarWidget", targets: ["CodexBarWidget"]),
             .executable(name: "CodexBarClaudeWebProbe", targets: ["CodexBarClaudeWebProbe"]),
         ])
@@ -185,6 +186,13 @@ let package = Package(
                 name: "CodexBarClaudeWatchdog",
                 dependencies: [],
                 path: "Sources/CodexBarClaudeWatchdog",
+                swiftSettings: [
+                    .enableUpcomingFeature("StrictConcurrency"),
+                ]),
+            .executableTarget(
+                name: "CodexBarNotifier",
+                dependencies: [],
+                path: "Sources/CodexBarNotifier",
                 swiftSettings: [
                     .enableUpcomingFeature("StrictConcurrency"),
                 ]),

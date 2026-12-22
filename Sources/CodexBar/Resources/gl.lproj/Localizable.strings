@@ -2519,7 +2519,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Caducidade dos créditos de reinicio de Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Engade recordatorios ao actualizar o uso 1 día e 1 hora antes de caducar.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Engade recordatorios ao actualizar o uso antes da caducidade.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Amosar o uso de OpenDesign";
@@ -2680,3 +2680,45 @@
 "Mistral billing budget request failed." = "Fallou a solicitude do orzamento de facturación de Mistral.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitude (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitudes (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Aplicar os créditos de restablecemento antes de caducar";
+"auto_apply_reset_credits_subtitle" = "Usa automaticamente un restablecemento gardado de Codex ou Claude antes de que caduque.";
+"auto_apply_reset_credit_applied_title" = "Crédito de restablecemento de Codex aplicado";
+"auto_apply_reset_credit_applied_body" = "Aplicouse automaticamente un crédito de restablecemento a piques de caducar.";
+"auto_apply_reset_credit_failed_title" = "Crédito de restablecemento de Codex non aplicado";
+"auto_apply_reset_credit_failed_body" = "O canxe automático fallou. Canxéao en Codex antes de que caduque.";
+"claude_reset_credit_last_call_title" = "O restablecemento de Claude caduca pronto";
+"claude_reset_credit_last_call_body" = "Un restablecemento gardado de Claude caduca en %d minutos. Úsao en claude.ai ou en Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "O restablecemento de Codex caduca en menos dun día";
+"reset_wake_offer_body" = "CodexBar só pode aplicalo mentres este Mac estea activo. Mantéñao activo ata entón ou programe a súa activación (require contrasinal de administrador). Deixe a tapa aberta.";
+"reset_wake_failed_body" = "Non se programou a activación. Manteña este Mac activo ou ténteo de novo.";
+"reset_wake_action_keep_awake" = "Manter activo";
+"reset_wake_action_schedule" = "Activar para restablecer";
+"reset_wake_admin_prompt" = "CodexBar quere programar unha activación para o seu restablecemento de Codex.";
+"claude_reset_credit_applied_title" = "Crédito de restablecemento de Claude aplicado";
+"claude_reset_credit_needs_limit_body" = "Un restablecemento gardado de Claude caduca en %d minutos. Claude só o acepta cando se alcanzou un límite de uso, polo que CodexBar non puido usalo.";
+"claude_reset_wake_offer_title" = "O restablecemento de Claude caduca en menos dun día";
+"claude_reset_wake_offer_note" = "Claude pode rexeitalo se non se alcanzou un límite de uso.";
+"claude_reset_wake_admin_prompt" = "CodexBar quere programar unha activación para o seu restablecemento de Claude.";
+"limits_auto_reset_title" = "Restablecer os límites automaticamente antes de que caduquen";
+"limits_reminder_title" = "Lembrarmo antes de que caduque un restablecemento";
+"reset_credits_menu_auto" = "Restablecer automaticamente %d min antes de caducar";
+"reset_credits_menu_reminder" = "Lembrar en %@";
+"reset_kind_fable" = "Restablecemento de Fable";
+"reset_kind_limits" = "Restablecemento semanal";
+"reset_kind_other" = "Outro restablecemento";
+"reset_use_any" = "Usar restablecemento";
+"reset_use_weekly" = "Usar restablecemento semanal";
+"reset_use_fable" = "Usar restablecemento de Fable";
+"reset_use_button" = "Usar restablecemento";
+"reset_use_confirm_count" = "Isto usa 1 de %d dispoñibles e non se pode desfacer.";
+"reset_use_confirm_fable" = "Borra os teus límites de 5 horas e de Fable e devolve o uso de Fable ao teu límite semanal.";
+"reset_use_confirm_limits" = "Restaura os teus límites de uso.";
+"reset_use_confirm_low_usage" = "Só usaches o %d%% deste límite ata agora.";
+"reset_use_result_used" = "Usouse o restablecemento.";
+"reset_use_result_needs_limit" = "Claude só acepta este restablecemento ao acadar un límite. Non se usou.";
+"reset_use_result_not_used" = "Non se usou o restablecemento. Quizais foi rexeitado ou non había nada que restablecer.";
+"reset_use_result_unconfirmed" = "Non chegou unha resposta clara e quizais se usou o restablecemento. Revisa os teus límites antes de tentalo de novo.";

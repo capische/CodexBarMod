@@ -2523,7 +2523,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Codex sıfırlama kredisi süresi";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Kullanım yenilendiğinde, süre dolmadan 1 gün ve 1 saat önce hatırlatır.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Kullanım yenilendiğinde süre dolmadan önce hatırlatma ekler.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "OpenDesign kullanımını göster";
@@ -2684,3 +2684,45 @@
 "Mistral billing budget request failed." = "Mistral faturalandırma bütçesi isteği başarısız oldu.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ ücretlendirildi · %2$d istek (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ ücretlendirildi · %2$d istek (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Sıfırlama kredilerini süresi dolmadan uygula";
+"auto_apply_reset_credits_subtitle" = "Kayıtlı bir Codex veya Claude sıfırlamasını süresi dolmadan otomatik kullanır.";
+"auto_apply_reset_credit_applied_title" = "Codex sıfırlama kredisi uygulandı";
+"auto_apply_reset_credit_applied_body" = "Süresi dolmak üzere olan bir sıfırlama kredisi otomatik olarak uygulandı.";
+"auto_apply_reset_credit_failed_title" = "Codex sıfırlama kredisi uygulanmadı";
+"auto_apply_reset_credit_failed_body" = "Otomatik kullanım başarısız oldu. Süresi dolmadan Codex'te kullanın.";
+"claude_reset_credit_last_call_title" = "Claude sıfırlamasının süresi yakında doluyor";
+"claude_reset_credit_last_call_body" = "Kayıtlı bir Claude sıfırlamasının süresi %d dakika içinde doluyor. claude.ai'da veya Claude Desktop'ta kullanın.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex sıfırlamasının süresi bir gün içinde doluyor";
+"reset_wake_offer_body" = "CodexBar bunu yalnızca bu Mac uyanıkken uygulayabilir. O zamana kadar uyanık tutun veya uyandırma planlayın (yönetici parolası gerekir). Kapağı açık bırakın.";
+"reset_wake_failed_body" = "Uyandırma planlanmadı. Bunun yerine bu Mac’i uyanık tutun veya yeniden deneyin.";
+"reset_wake_action_keep_awake" = "Uyanık Tut";
+"reset_wake_action_schedule" = "Sıfırlama İçin Uyandır";
+"reset_wake_admin_prompt" = "CodexBar, Codex sıfırlamanız için bir uyandırma planlamak istiyor.";
+"claude_reset_credit_applied_title" = "Claude sıfırlama kredisi uygulandı";
+"claude_reset_credit_needs_limit_body" = "Kayıtlı bir Claude sıfırlamasının süresi %d dakika içinde doluyor. Claude bunu yalnızca kullanım sınırına ulaştığınızda kabul ettiği için CodexBar kullanamadı.";
+"claude_reset_wake_offer_title" = "Claude sıfırlamasının süresi bir gün içinde doluyor";
+"claude_reset_wake_offer_note" = "Kullanım sınırına ulaşmadıysanız Claude bunu reddedebilir.";
+"claude_reset_wake_admin_prompt" = "CodexBar, Claude sıfırlamanız için bir uyandırma planlamak istiyor.";
+"limits_auto_reset_title" = "Süresi dolmadan sınırları otomatik sıfırla";
+"limits_reminder_title" = "Sıfırlamanın süresi dolmadan hatırlat";
+"reset_credits_menu_auto" = "Bitmeden %d dk önce otomatik sıfırla";
+"reset_credits_menu_reminder" = "%@ içinde hatırlat";
+"reset_kind_fable" = "Fable sıfırlaması";
+"reset_kind_limits" = "Haftalık sıfırlama";
+"reset_kind_other" = "Diğer sıfırlama";
+"reset_use_any" = "Sıfırlamayı kullan";
+"reset_use_weekly" = "Haftalık sıfırlamayı kullan";
+"reset_use_fable" = "Fable sıfırlamasını kullan";
+"reset_use_button" = "Sıfırlamayı Kullan";
+"reset_use_confirm_count" = "Mevcut %d haktan 1 tanesi kullanılır ve geri alınamaz.";
+"reset_use_confirm_fable" = "5 saatlik ve Fable sınırlarını temizler, Fable kullanımını haftalık sınırınıza geri verir.";
+"reset_use_confirm_limits" = "Kullanım sınırlarınızı yeniler.";
+"reset_use_confirm_low_usage" = "Bu sınırın şimdiye kadar yalnızca %d%% kadarını kullandınız.";
+"reset_use_result_used" = "Sıfırlama kullanıldı.";
+"reset_use_result_needs_limit" = "Claude bu sıfırlamayı yalnızca sınıra ulaşıldığında kabul eder. Kullanılmadı.";
+"reset_use_result_not_used" = "Sıfırlama kullanılmadı. Reddedilmiş veya sıfırlanacak bir şey olmayabilir.";
+"reset_use_result_unconfirmed" = "Net bir yanıt gelmedi, sıfırlama kullanılmış olabilir. Yeniden denemeden önce sınırlarınızı kontrol edin.";

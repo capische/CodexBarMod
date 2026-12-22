@@ -306,7 +306,7 @@ struct ClaudeProviderImplementation: ProviderImplementation {
             return "Choosing \"Never prompt\" can make OAuth unavailable; use Web/CLI when needed."
         }
 
-        return [
+        return context.resetCreditPickers() + [
             ProviderSettingsPickerDescriptor(
                 id: "claude-usage-source",
                 title: "Usage source",

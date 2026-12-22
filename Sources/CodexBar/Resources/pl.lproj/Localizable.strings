@@ -2523,7 +2523,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Wygaśnięcie kredytów resetowania Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Dodaje przypomnienia przy odświeżaniu użycia, 1 dzień i 1 godzinę przed wygaśnięciem.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Dodaje przypomnienia przy odświeżaniu użycia przed wygaśnięciem.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Pokaż użycie OpenDesign";
@@ -2684,3 +2684,45 @@
 "Mistral billing budget request failed." = "Żądanie budżetu rozliczeń Mistral nie powiodło się.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ naliczono · %2$d żądanie (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ naliczono · %2$d żądania (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Automatycznie używaj kredytów resetu przed wygaśnięciem";
+"auto_apply_reset_credits_subtitle" = "Automatycznie używa zapisanego resetu Codex lub Claude przed jego wygaśnięciem.";
+"auto_apply_reset_credit_applied_title" = "Użyto kredytu resetu Codex";
+"auto_apply_reset_credit_applied_body" = "Kredyt resetu, który miał wygasnąć, został użyty automatycznie.";
+"auto_apply_reset_credit_failed_title" = "Nie użyto kredytu resetu Codex";
+"auto_apply_reset_credit_failed_body" = "Automatyczne użycie nie powiodło się. Użyj go w Codex przed wygaśnięciem.";
+"claude_reset_credit_last_call_title" = "Reset Claude wkrótce wygaśnie";
+"claude_reset_credit_last_call_body" = "Zapisany reset Claude wygaśnie za %d minut. Użyj go na claude.ai lub w Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Reset Codex wygasa w ciągu doby";
+"reset_wake_offer_body" = "CodexBar może go użyć tylko wtedy, gdy ten Mac nie śpi. Nie usypiaj go do tego czasu albo zaplanuj wybudzenie (wymaga hasła administratora). Zostaw pokrywę otwartą.";
+"reset_wake_failed_body" = "Nie zaplanowano wybudzenia. Zamiast tego nie usypiaj tego Maca albo spróbuj ponownie.";
+"reset_wake_action_keep_awake" = "Nie usypiaj";
+"reset_wake_action_schedule" = "Wybudź na reset";
+"reset_wake_admin_prompt" = "CodexBar chce zaplanować wybudzenie na reset Codex.";
+"claude_reset_credit_applied_title" = "Użyto kredytu resetu Claude";
+"claude_reset_credit_needs_limit_body" = "Zapisany reset Claude wygaśnie za %d minut. Claude przyjmuje go tylko po osiągnięciu limitu użycia, więc CodexBar nie mógł go użyć.";
+"claude_reset_wake_offer_title" = "Reset Claude wygasa w ciągu doby";
+"claude_reset_wake_offer_note" = "Claude może go odrzucić, jeśli limit użycia nie został osiągnięty.";
+"claude_reset_wake_admin_prompt" = "CodexBar chce zaplanować wybudzenie na reset Claude.";
+"limits_auto_reset_title" = "Automatycznie resetuj limity przed wygaśnięciem";
+"limits_reminder_title" = "Przypomnij przed wygaśnięciem resetu";
+"reset_credits_menu_auto" = "Automatycznie resetuj %d min przed wygaśnięciem";
+"reset_credits_menu_reminder" = "Przypomnij za %@";
+"reset_kind_fable" = "Reset Fable";
+"reset_kind_limits" = "Reset tygodniowy";
+"reset_kind_other" = "Inny reset";
+"reset_use_any" = "Użyj resetu";
+"reset_use_weekly" = "Użyj resetu tygodniowego";
+"reset_use_fable" = "Użyj resetu Fable";
+"reset_use_button" = "Użyj resetu";
+"reset_use_confirm_count" = "Zostanie użyty 1 z %d dostępnych. Nie można tego cofnąć.";
+"reset_use_confirm_fable" = "Czyści limit 5-godzinny i limit Fable oraz zwraca użycie Fable do limitu tygodniowego.";
+"reset_use_confirm_limits" = "Odnawia limity użycia.";
+"reset_use_confirm_low_usage" = "Na razie użyto tylko %d%% tego limitu.";
+"reset_use_result_used" = "Reset został użyty.";
+"reset_use_result_needs_limit" = "Claude przyjmuje ten reset tylko po osiągnięciu limitu. Nie został użyty.";
+"reset_use_result_not_used" = "Reset nie został użyty. Mógł zostać odrzucony lub nie było czego resetować.";
+"reset_use_result_unconfirmed" = "Nie nadeszła jasna odpowiedź, reset mógł zostać użyty. Sprawdź limity przed ponowną próbą.";

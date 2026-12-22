@@ -104,7 +104,8 @@ binary_has_arch() { return 0; }
 otool() {
   printf '      cmd LC_BUILD_VERSION\n    minos %s\n      sdk %s\n' "$MOCK_MINOS" "$MOCK_SDK"
 }
-touch "$SWIFTBUILD_DIR/CodexBar" "$SWIFTBUILD_DIR/CodexBarCLI" "$SWIFTBUILD_DIR/CodexBarClaudeWatchdog"
+touch "$SWIFTBUILD_DIR/CodexBar" "$SWIFTBUILD_DIR/CodexBarCLI" "$SWIFTBUILD_DIR/CodexBarClaudeWatchdog" \
+  "$SWIFTBUILD_DIR/CodexBarNotifier"
 PRODUCT_STAGE_ROOT="$STAGE_ROOT"
 SDK_VERSION=27.2
 MOCK_MINOS=14.0
@@ -121,7 +122,7 @@ if stage_build_products arm64 2>"$TEMP_DIR/metadata.log"; then
 fi
 MOCK_MINOS=14.0
 stage_build_products arm64
-for name in CodexBar CodexBarCLI CodexBarClaudeWatchdog; do
+for name in CodexBar CodexBarCLI CodexBarClaudeWatchdog CodexBarNotifier; do
   [[ -f "$STAGE_ROOT/arm64/$name" ]]
 done
 

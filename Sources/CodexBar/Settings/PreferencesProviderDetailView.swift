@@ -132,6 +132,10 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
         self.settingsPickers.filter { $0.placement == .connection }
     }
 
+    private var optionSettingsPickers: [ProviderSettingsPickerDescriptor] {
+        self.settingsPickers.filter { $0.placement == .options }
+    }
+
     var body: some View {
         Form {
             Section {
@@ -278,8 +282,11 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
 
             ProviderQuotaWarningSettingsView(provider: self.provider, settings: self.store.settings)
 
-            if !self.settingsToggles.isEmpty {
+            if !self.optionSettingsPickers.isEmpty || !self.settingsToggles.isEmpty {
                 Section {
+                    ForEach(self.optionSettingsPickers) { picker in
+                        ProviderSettingsPickerRowView(picker: picker)
+                    }
                     ForEach(self.settingsToggles) { toggle in
                         ProviderSettingsToggleRowView(toggle: toggle)
                     }

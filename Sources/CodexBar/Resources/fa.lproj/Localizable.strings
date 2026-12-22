@@ -2524,7 +2524,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "انقضای اعتبار بازنشانی Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "هنگام به‌روزرسانی مصرف، ۱ روز و ۱ ساعت پیش از انقضا یادآوری می‌کند.";
+"codex_reset_credit_expiry_notifications_subtitle" = "هنگام به‌روزرسانی مصرف، پیش از انقضا یادآوری می‌کند.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "نمایش میزان استفاده از OpenDesign";
@@ -2685,3 +2685,45 @@
 "Mistral billing budget request failed." = "درخواست بودجهٔ صورتحساب Mistral ناموفق بود.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ صورت‌حساب · %2$d درخواست (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ صورت‌حساب · %2$d درخواست (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "اعمال خودکار اعتبارهای بازنشانی پیش از انقضا";
+"auto_apply_reset_credits_subtitle" = "بازنشانی ذخیره‌شدهٔ Codex یا Claude را پیش از انقضا خودکار استفاده می‌کند.";
+"auto_apply_reset_credit_applied_title" = "اعتبار بازنشانی Codex اعمال شد";
+"auto_apply_reset_credit_applied_body" = "یک اعتبار بازنشانی در آستانهٔ انقضا خودکار اعمال شد.";
+"auto_apply_reset_credit_failed_title" = "اعتبار بازنشانی Codex اعمال نشد";
+"auto_apply_reset_credit_failed_body" = "استفادهٔ خودکار ناموفق بود. پیش از انقضا آن را در Codex استفاده کنید.";
+"claude_reset_credit_last_call_title" = "بازنشانی Claude به‌زودی منقضی می‌شود";
+"claude_reset_credit_last_call_body" = "یک بازنشانی ذخیره‌شدهٔ Claude تا %d دقیقهٔ دیگر منقضی می‌شود. از آن در claude.ai یا Claude Desktop استفاده کنید.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "بازنشانی Codex تا کمتر از یک روز دیگر منقضی می‌شود";
+"reset_wake_offer_body" = "CodexBar فقط وقتی این مک بیدار است می‌تواند آن را اعمال کند. تا آن زمان مک را بیدار نگه دارید یا بیدارشدن آن را زمان‌بندی کنید (به گذرواژهٔ مدیر نیاز دارد). درِ مک را باز بگذارید.";
+"reset_wake_failed_body" = "بیدارشدن زمان‌بندی نشد. به‌جای آن این مک را بیدار نگه دارید یا دوباره تلاش کنید.";
+"reset_wake_action_keep_awake" = "بیدار نگه داشتن";
+"reset_wake_action_schedule" = "بیدارشدن برای بازنشانی";
+"reset_wake_admin_prompt" = "CodexBar می‌خواهد بیدارشدن مک را برای بازنشانی Codex زمان‌بندی کند.";
+"claude_reset_credit_applied_title" = "اعتبار بازنشانی Claude اعمال شد";
+"claude_reset_credit_needs_limit_body" = "یک بازنشانی ذخیره‌شدهٔ Claude تا %d دقیقهٔ دیگر منقضی می‌شود. Claude آن را فقط هنگام رسیدن به سقف استفاده می‌پذیرد، برای همین CodexBar نتوانست از آن استفاده کند.";
+"claude_reset_wake_offer_title" = "بازنشانی Claude تا کمتر از یک روز دیگر منقضی می‌شود";
+"claude_reset_wake_offer_note" = "اگر به سقف استفاده نرسیده باشید، ممکن است Claude آن را نپذیرد.";
+"claude_reset_wake_admin_prompt" = "CodexBar می‌خواهد بیدارشدن مک را برای بازنشانی Claude زمان‌بندی کند.";
+"limits_auto_reset_title" = "بازنشانی خودکار محدودیت‌ها پیش از انقضا";
+"limits_reminder_title" = "یادآوری پیش از انقضای بازنشانی";
+"reset_credits_menu_auto" = "بازنشانی خودکار %d دقیقه پیش از انقضا";
+"reset_credits_menu_reminder" = "یادآوری در %@";
+"reset_kind_fable" = "بازنشانی Fable";
+"reset_kind_limits" = "بازنشانی هفتگی";
+"reset_kind_other" = "بازنشانی دیگر";
+"reset_use_any" = "استفاده از بازنشانی";
+"reset_use_weekly" = "استفاده از بازنشانی هفتگی";
+"reset_use_fable" = "استفاده از بازنشانی Fable";
+"reset_use_button" = "استفاده از بازنشانی";
+"reset_use_confirm_count" = "این کار ۱ مورد از %d مورد موجود را مصرف می‌کند و قابل بازگشت نیست.";
+"reset_use_confirm_fable" = "محدودیت ۵ ساعته و Fable را پاک می‌کند و مصرف Fable را به محدودیت هفتگی برمی‌گرداند.";
+"reset_use_confirm_limits" = "محدودیت‌های مصرف را دوباره پر می‌کند.";
+"reset_use_confirm_low_usage" = "تاکنون فقط %d%% از این محدودیت را مصرف کرده‌اید.";
+"reset_use_result_used" = "بازنشانی استفاده شد.";
+"reset_use_result_needs_limit" = "Claude این بازنشانی را فقط هنگام رسیدن به محدودیت می‌پذیرد. استفاده نشد.";
+"reset_use_result_not_used" = "بازنشانی استفاده نشد. شاید رد شده یا چیزی برای بازنشانی نبوده است.";
+"reset_use_result_unconfirmed" = "پاسخ روشنی نرسید و شاید بازنشانی استفاده شده باشد. پیش از تلاش دوباره محدودیت‌ها را بررسی کنید.";

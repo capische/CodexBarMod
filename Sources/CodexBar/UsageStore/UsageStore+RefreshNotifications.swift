@@ -95,6 +95,12 @@ extension UsageStore {
             requiresKnownAccount: warningAccounts.requiresKnownAccount)
         if provider == .codex {
             self.handleCodexResetCreditNotifications(snapshot: snapshot)
+        } else if provider == .claude {
+            self.handleClaudeResetCreditNotifications(snapshot: snapshot)
+        }
+        if context.tokenAccount == nil {
+            self.scheduleResetCreditAutoApply(
+                provider: provider, snapshot: snapshot, sourceLabel: result.sourceLabel)
         }
         return (warningAccounts.source, sessionRestored)
     }

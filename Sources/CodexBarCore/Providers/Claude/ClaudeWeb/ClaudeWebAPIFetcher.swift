@@ -746,9 +746,40 @@ extension ClaudeWebAPIFetcher {
         }
 
         if httpResponse.statusCode == 200 {
+            if let claim = ClaudeLimitResetClaim.current {
+                let currentSessionKey = renewalTracker?.sessionKey ?? sessionKey
+                await claim.claim(from: self.resetStatus(in: data), source: .web) { body in
+                    try await self.sendResetClaim(body, orgId: orgId, sessionKey: currentSessionKey)
+                }
+            }
             return try self.parseUsageResponse(data, logger: logger)
         }
         throw self.fetchError(response: httpResponse, data: data)
+    }
+
+    private static func resetStatus(in data: Data) -> ClaudeLimitResetStatusResponse? {
+        let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return self.parseResetStatus(from: json?["cedar_ember"])
+    }
+
+    /// Spends a saved reset for `ClaudeLimitResetClaim`.
+    private static func sendResetClaim(
+        _ body: Data,
+        orgId: String,
+        sessionKey: String) async throws -> ClaudeLimitResetClaim.Reply
+    {
+        guard let url = URL(string: "\(baseURL)/organizations/\(orgId)/reset_rate_limits") else {
+            throw FetchError.invalidResponse
+        }
+        var request = URLRequest(url: url)
+        request.setValue("sessionKey=\(sessionKey)", forHTTPHeaderField: "Cookie")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.timeoutInterval = 30
+        let response = try await ClaudeWebHTTPTransport.response(for: request, uncached: true)
+        return .init(statusCode: response.statusCode, data: response.data)
     }
 
     private static let usageStatusesKeptWithResetOptIn: Set<Int> = [200, 401, 429]
@@ -852,13 +883,16 @@ extension ClaudeWebAPIFetcher {
 
     /// Anything unreadable in the `cedar_ember` block yields no inventory and leaves the usage windows intact.
     private static func parseResetCredits(from value: Any?) -> ClaudeRateLimitResetCreditsSnapshot? {
+        self.parseResetStatus(from: value)?.snapshot(updatedAt: Date())
+    }
+
+    private static func parseResetStatus(from value: Any?) -> ClaudeLimitResetStatusResponse? {
         guard let block = value as? [String: Any],
               (block["grants"] as? [Any])?.count ?? 0 <= ClaudeLimitResetStatusResponse.maximumGrantRecords,
               JSONSerialization.isValidJSONObject(block),
-              let data = try? JSONSerialization.data(withJSONObject: block),
-              let status = try? JSONDecoder().decode(ClaudeLimitResetStatusResponse.self, from: data)
+              let data = try? JSONSerialization.data(withJSONObject: block)
         else { return nil }
-        return status.snapshot(updatedAt: Date())
+        return try? JSONDecoder().decode(ClaudeLimitResetStatusResponse.self, from: data)
     }
 
     private static func percentValue(from value: Any?) -> Double? {

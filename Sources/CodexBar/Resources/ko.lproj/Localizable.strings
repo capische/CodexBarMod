@@ -2488,7 +2488,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Codex 초기화 크레딧 만료 알림";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "사용량을 새로고침할 때 만료 1일 전과 1시간 전에 알립니다.";
+"codex_reset_credit_expiry_notifications_subtitle" = "사용량을 새로 고칠 때 만료 전 미리 알림을 추가합니다.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "OpenDesign 사용량 표시";
@@ -2649,3 +2649,45 @@
 "Mistral billing budget request failed." = "Mistral 청구 예산 요청에 실패했습니다.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ 청구 · %2$d회 요청 (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ 청구 · %2$d회 요청 (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "만료 전 초기화 크레딧 자동 적용";
+"auto_apply_reset_credits_subtitle" = "저장된 Codex 또는 Claude 초기화를 만료 전에 자동으로 사용합니다.";
+"auto_apply_reset_credit_applied_title" = "Codex 초기화 크레딧 적용됨";
+"auto_apply_reset_credit_applied_body" = "곧 만료될 초기화 크레딧이 자동으로 적용되었습니다.";
+"auto_apply_reset_credit_failed_title" = "Codex 초기화 크레딧 적용 안 됨";
+"auto_apply_reset_credit_failed_body" = "자동 사용에 실패했습니다. 만료 전에 Codex에서 사용하세요.";
+"claude_reset_credit_last_call_title" = "Claude 초기화가 곧 만료됨";
+"claude_reset_credit_last_call_body" = "저장된 Claude 초기화가 %d분 후 만료됩니다. claude.ai 또는 Claude Desktop에서 사용하세요.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex 초기화가 하루 안에 만료됩니다";
+"reset_wake_offer_body" = "CodexBar는 이 Mac이 깨어 있을 때만 적용할 수 있습니다. 그때까지 깨어 있게 하거나 깨우기를 예약하세요(관리자 암호 필요). 덮개는 열어 두세요.";
+"reset_wake_failed_body" = "깨우기가 예약되지 않았습니다. 대신 이 Mac을 깨어 있게 하거나 다시 시도하세요.";
+"reset_wake_action_keep_awake" = "깨어 있게 유지";
+"reset_wake_action_schedule" = "초기화 시 깨우기";
+"reset_wake_admin_prompt" = "CodexBar가 Codex 초기화를 위해 깨우기를 예약하려고 합니다.";
+"claude_reset_credit_applied_title" = "Claude 초기화 크레딧 적용됨";
+"claude_reset_credit_needs_limit_body" = "저장된 Claude 초기화가 %d분 후 만료됩니다. Claude는 사용 한도에 도달했을 때만 이를 허용하므로 CodexBar가 사용할 수 없었습니다.";
+"claude_reset_wake_offer_title" = "Claude 초기화가 하루 안에 만료됩니다";
+"claude_reset_wake_offer_note" = "사용 한도에 도달하지 않았다면 Claude가 거부할 수 있습니다.";
+"claude_reset_wake_admin_prompt" = "CodexBar가 Claude 초기화를 위해 깨우기를 예약하려고 합니다.";
+"limits_auto_reset_title" = "만료 전에 한도 자동 재설정";
+"limits_reminder_title" = "재설정이 만료되기 전에 알림";
+"reset_credits_menu_auto" = "만료 %d분 전에 자동 재설정";
+"reset_credits_menu_reminder" = "%@ 후 알림";
+"reset_kind_fable" = "Fable 초기화";
+"reset_kind_limits" = "주간 초기화";
+"reset_kind_other" = "기타 초기화";
+"reset_use_any" = "초기화 사용";
+"reset_use_weekly" = "주간 초기화 사용";
+"reset_use_fable" = "Fable 초기화 사용";
+"reset_use_button" = "초기화 사용";
+"reset_use_confirm_count" = "사용 가능한 %d개 중 1개를 사용하며 되돌릴 수 없습니다.";
+"reset_use_confirm_fable" = "5시간 한도와 Fable 한도를 초기화하고 Fable 사용량을 주간 한도로 되돌립니다.";
+"reset_use_confirm_limits" = "사용 한도를 다시 채웁니다.";
+"reset_use_confirm_low_usage" = "지금까지 이 한도의 %d%%만 사용했습니다.";
+"reset_use_result_used" = "초기화를 사용했습니다.";
+"reset_use_result_needs_limit" = "Claude는 사용 한도에 도달했을 때만 이 초기화를 허용합니다. 사용되지 않았습니다.";
+"reset_use_result_not_used" = "초기화가 사용되지 않았습니다. 거부되었거나 초기화할 항목이 없었을 수 있습니다.";
+"reset_use_result_unconfirmed" = "명확한 응답이 없어 초기화가 사용되었을 수도 있습니다. 다시 시도하기 전에 한도를 확인하세요.";

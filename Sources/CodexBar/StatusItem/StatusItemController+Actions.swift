@@ -896,7 +896,11 @@ extension StatusItemController: StatusItemMenuPersistentActionDelegate {
     func postLoginNotification(for provider: UsageProvider) {
         let name = ProviderDescriptorRegistry.descriptor(for: provider).metadata.displayName
         let (title, body) = LoginNotificationLogic.notificationCopy(providerName: name)
-        AppNotifications.shared.post(idPrefix: "login-\(provider.rawValue)", title: title, body: body)
+        AppNotifications.shared.post(
+            idPrefix: "login-\(provider.rawValue)",
+            title: title,
+            body: body,
+            provider: provider)
     }
 
     func presentCursorLoginResult(_ result: CursorLoginRunner.Result) {

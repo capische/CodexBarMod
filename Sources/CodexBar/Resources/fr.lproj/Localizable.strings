@@ -2519,7 +2519,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Expiration des crédits de réinitialisation Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Ajoute des rappels à l’actualisation de l’utilisation, 1 jour et 1 heure avant l’expiration.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Ajoute des rappels lors de l’actualisation de l’utilisation avant l’expiration.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Afficher l’utilisation d’OpenDesign";
@@ -2680,3 +2680,45 @@
 "Mistral billing budget request failed." = "La demande de budget de facturation Mistral a échoué.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot : %1$@ facturés · %2$d requête (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot : %1$@ facturés · %2$d requêtes (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Appliquer les crédits de réinitialisation avant expiration";
+"auto_apply_reset_credits_subtitle" = "Utilise automatiquement une réinitialisation Codex ou Claude enregistrée avant son expiration.";
+"auto_apply_reset_credit_applied_title" = "Crédit de réinitialisation Codex appliqué";
+"auto_apply_reset_credit_applied_body" = "Un crédit de réinitialisation sur le point d’expirer a été appliqué automatiquement.";
+"auto_apply_reset_credit_failed_title" = "Crédit de réinitialisation Codex non appliqué";
+"auto_apply_reset_credit_failed_body" = "L’utilisation automatique a échoué. Utilisez-le dans Codex avant son expiration.";
+"claude_reset_credit_last_call_title" = "La réinitialisation Claude expire bientôt";
+"claude_reset_credit_last_call_body" = "Une réinitialisation Claude enregistrée expire dans %d minutes. Utilisez-la sur claude.ai ou dans Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "La réinitialisation Codex expire dans moins d’un jour";
+"reset_wake_offer_body" = "CodexBar ne peut l’appliquer que si ce Mac est actif. Gardez-le actif jusque-là ou programmez son réveil (mot de passe administrateur requis). Laissez le capot ouvert.";
+"reset_wake_failed_body" = "Le réveil n’a pas été programmé. Gardez plutôt ce Mac actif ou réessayez.";
+"reset_wake_action_keep_awake" = "Garder actif";
+"reset_wake_action_schedule" = "Réveiller à temps";
+"reset_wake_admin_prompt" = "CodexBar souhaite programmer un réveil pour votre réinitialisation Codex.";
+"claude_reset_credit_applied_title" = "Crédit de réinitialisation Claude appliqué";
+"claude_reset_credit_needs_limit_body" = "Une réinitialisation Claude enregistrée expire dans %d minutes. Claude ne l’accepte que lorsqu’une limite d’utilisation est atteinte : CodexBar n’a donc pas pu l’utiliser.";
+"claude_reset_wake_offer_title" = "La réinitialisation Claude expire dans moins d’un jour";
+"claude_reset_wake_offer_note" = "Claude peut la refuser si aucune limite d’utilisation n’est atteinte.";
+"claude_reset_wake_admin_prompt" = "CodexBar souhaite programmer un réveil pour votre réinitialisation Claude.";
+"limits_auto_reset_title" = "Réinitialiser les limites automatiquement avant expiration";
+"limits_reminder_title" = "Me rappeler avant l’expiration d’une réinitialisation";
+"reset_credits_menu_auto" = "Réinitialiser automatiquement %d min avant expiration";
+"reset_credits_menu_reminder" = "Rappeler dans %@";
+"reset_kind_fable" = "Réinitialisation Fable";
+"reset_kind_limits" = "Réinitialisation hebdomadaire";
+"reset_kind_other" = "Autre réinitialisation";
+"reset_use_any" = "Utiliser la réinitialisation";
+"reset_use_weekly" = "Utiliser la réinitialisation hebdomadaire";
+"reset_use_fable" = "Utiliser la réinitialisation Fable";
+"reset_use_button" = "Utiliser";
+"reset_use_confirm_count" = "Cela utilise 1 réinitialisation sur %d disponibles et ne peut pas être annulé.";
+"reset_use_confirm_fable" = "Elle efface vos limites de 5 heures et Fable et rend l’utilisation de Fable à votre limite hebdomadaire.";
+"reset_use_confirm_limits" = "Elle rétablit vos limites d’utilisation.";
+"reset_use_confirm_low_usage" = "Vous n’avez utilisé que %d%% de cette limite pour l’instant.";
+"reset_use_result_used" = "La réinitialisation a été utilisée.";
+"reset_use_result_needs_limit" = "Claude n’accepte cette réinitialisation qu’une fois une limite atteinte. Elle n’a pas été utilisée.";
+"reset_use_result_not_used" = "La réinitialisation n’a pas été utilisée. Elle a peut-être été refusée ou il n’y avait rien à réinitialiser.";
+"reset_use_result_unconfirmed" = "Aucune réponse claire : la réinitialisation a peut-être été utilisée. Vérifiez vos limites avant de réessayer.";

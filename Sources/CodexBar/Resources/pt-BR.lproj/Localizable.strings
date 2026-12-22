@@ -2520,7 +2520,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Expiração dos créditos de redefinição do Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Adiciona lembretes ao atualizar o uso, 1 dia e 1 hora antes do vencimento.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Adiciona lembretes ao atualizar o uso antes da expiração.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Mostrar uso do OpenDesign";
@@ -2681,3 +2681,45 @@
 "Mistral billing budget request failed." = "A solicitação do orçamento de faturamento do Mistral falhou.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitação (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitações (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Aplicar créditos de redefinição antes de expirar";
+"auto_apply_reset_credits_subtitle" = "Usa automaticamente uma redefinição salva do Codex ou do Claude antes que expire.";
+"auto_apply_reset_credit_applied_title" = "Crédito de redefinição do Codex aplicado";
+"auto_apply_reset_credit_applied_body" = "Um crédito de redefinição prestes a expirar foi aplicado automaticamente.";
+"auto_apply_reset_credit_failed_title" = "Crédito de redefinição do Codex não aplicado";
+"auto_apply_reset_credit_failed_body" = "O resgate automático falhou. Resgate-o no Codex antes que expire.";
+"claude_reset_credit_last_call_title" = "A redefinição do Claude expira em breve";
+"claude_reset_credit_last_call_body" = "Uma redefinição salva do Claude expira em %d minutos. Use-a no claude.ai ou no Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "O reset do Codex expira em menos de um dia";
+"reset_wake_offer_body" = "O CodexBar só pode aplicá-lo com este Mac ativo. Mantenha-o ativo até lá ou agende o despertar (exige senha de administrador). Deixe a tampa aberta.";
+"reset_wake_failed_body" = "O despertar não foi agendado. Mantenha este Mac ativo ou tente novamente.";
+"reset_wake_action_keep_awake" = "Manter ativo";
+"reset_wake_action_schedule" = "Despertar para o reset";
+"reset_wake_admin_prompt" = "O CodexBar quer agendar um despertar para o seu reset do Codex.";
+"claude_reset_credit_applied_title" = "Crédito de redefinição do Claude aplicado";
+"claude_reset_credit_needs_limit_body" = "Uma redefinição salva do Claude expira em %d minutos. O Claude só a aceita quando você atinge um limite de uso, por isso o CodexBar não conseguiu usá-la.";
+"claude_reset_wake_offer_title" = "O reset do Claude expira em menos de um dia";
+"claude_reset_wake_offer_note" = "O Claude pode recusá-lo se você não tiver atingido um limite de uso.";
+"claude_reset_wake_admin_prompt" = "O CodexBar quer agendar um despertar para o seu reset do Claude.";
+"limits_auto_reset_title" = "Redefinir os limites automaticamente antes de expirar";
+"limits_reminder_title" = "Lembrar antes que uma redefinição expire";
+"reset_credits_menu_auto" = "Redefinir automaticamente %d min antes de expirar";
+"reset_credits_menu_reminder" = "Lembrar em %@";
+"reset_kind_fable" = "Redefinição do Fable";
+"reset_kind_limits" = "Redefinição semanal";
+"reset_kind_other" = "Outra redefinição";
+"reset_use_any" = "Usar redefinição";
+"reset_use_weekly" = "Usar redefinição semanal";
+"reset_use_fable" = "Usar redefinição do Fable";
+"reset_use_button" = "Usar redefinição";
+"reset_use_confirm_count" = "Isto usa 1 de %d disponíveis e não pode ser desfeito.";
+"reset_use_confirm_fable" = "Ela limpa os limites de 5 horas e do Fable e devolve o uso do Fable ao limite semanal.";
+"reset_use_confirm_limits" = "Ela restaura seus limites de uso.";
+"reset_use_confirm_low_usage" = "Você usou apenas %d%% deste limite até agora.";
+"reset_use_result_used" = "A redefinição foi usada.";
+"reset_use_result_needs_limit" = "O Claude só aceita esta redefinição ao atingir um limite. Ela não foi usada.";
+"reset_use_result_not_used" = "A redefinição não foi usada. Pode ter sido recusada ou não havia nada a redefinir.";
+"reset_use_result_unconfirmed" = "Não houve resposta clara, e a redefinição pode ter sido usada. Verifique seus limites antes de tentar de novo.";

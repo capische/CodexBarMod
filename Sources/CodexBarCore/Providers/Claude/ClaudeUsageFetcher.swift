@@ -448,6 +448,15 @@ public struct ClaudeUsageFetcher: ClaudeUsageFetching, Sendable {
                 accessToken: credentials.accessToken,
                 detectClaudeVersion: self.fetcher.runtime == .app,
                 environment: self.fetcher.environment)
+            let environment = self.fetcher.environment
+            await ClaudeLimitResetClaim.current?.claim(from: usage.resetStatus, source: .oauth) { body in
+                let profile = try await ClaudeUsageFetcher.fetchOAuthProfile(accessToken: credentials.accessToken)
+                return try await ClaudeOAuthUsageFetcher.sendResetClaim(
+                    body,
+                    organizationID: profile.organizationUuid,
+                    accessToken: credentials.accessToken,
+                    environment: environment)
+            }
             // History is scoped by the credential's one-way owner identifier. Do not compare the winning
             // credential with Claude Code's foreign Keychain item after a successful request.
             let snapshot = try ClaudeUsageFetcher.mapOAuthUsage(

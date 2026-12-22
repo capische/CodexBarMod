@@ -2518,7 +2518,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Ablauf von Codex-Reset-Guthaben";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Erinnert bei der Nutzungsaktualisierung 1 Tag und 1 Stunde vor Ablauf.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Erinnert bei Nutzungsaktualisierungen vor Ablauf.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "OpenDesign-Nutzung anzeigen";
@@ -2679,3 +2679,45 @@
 "Mistral billing budget request failed." = "Die Anfrage nach dem Mistral-Abrechnungsbudget ist fehlgeschlagen.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ berechnet · %2$d Anfrage (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ berechnet · %2$d Anfragen (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Reset-Guthaben vor Ablauf automatisch einlösen";
+"auto_apply_reset_credits_subtitle" = "Nutzt einen gespeicherten Codex- oder Claude-Reset automatisch vor Ablauf.";
+"auto_apply_reset_credit_applied_title" = "Codex-Reset-Guthaben eingelöst";
+"auto_apply_reset_credit_applied_body" = "Ein bald ablaufendes Reset-Guthaben wurde automatisch eingelöst.";
+"auto_apply_reset_credit_failed_title" = "Codex-Reset-Guthaben nicht eingelöst";
+"auto_apply_reset_credit_failed_body" = "Automatisches Einlösen fehlgeschlagen. Löse es vor Ablauf in Codex ein.";
+"claude_reset_credit_last_call_title" = "Claude-Reset läuft bald ab";
+"claude_reset_credit_last_call_body" = "Ein gespeicherter Claude-Reset läuft in %d Minuten ab. Nutze ihn auf claude.ai oder in Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex-Reset läuft innerhalb eines Tages ab";
+"reset_wake_offer_body" = "CodexBar kann ihn nur anwenden, solange dieser Mac wach ist. Halte ihn bis dahin wach oder plane ein Aufwecken (Admin-Passwort nötig). Lass den Deckel offen.";
+"reset_wake_failed_body" = "Das Aufwecken wurde nicht geplant. Halte diesen Mac stattdessen wach oder versuche es erneut.";
+"reset_wake_action_keep_awake" = "Wach halten";
+"reset_wake_action_schedule" = "Für Reset aufwecken";
+"reset_wake_admin_prompt" = "CodexBar möchte ein Aufwecken für deinen Codex-Reset planen.";
+"claude_reset_credit_applied_title" = "Claude-Reset-Guthaben eingelöst";
+"claude_reset_credit_needs_limit_body" = "Ein gespeicherter Claude-Reset läuft in %d Minuten ab. Claude akzeptiert ihn nur, wenn ein Nutzungslimit erreicht ist. Deshalb konnte CodexBar ihn nicht einlösen.";
+"claude_reset_wake_offer_title" = "Claude-Reset läuft innerhalb eines Tages ab";
+"claude_reset_wake_offer_note" = "Claude lehnt ihn möglicherweise ab, solange kein Nutzungslimit erreicht ist.";
+"claude_reset_wake_admin_prompt" = "CodexBar möchte ein Aufwecken für deinen Claude-Reset planen.";
+"limits_auto_reset_title" = "Limits vor Ablauf automatisch zurücksetzen";
+"limits_reminder_title" = "Vor Ablauf eines Resets erinnern";
+"reset_credits_menu_auto" = "%d Min. vor Ablauf automatisch zurücksetzen";
+"reset_credits_menu_reminder" = "Erinnern in %@";
+"reset_kind_fable" = "Fable-Reset";
+"reset_kind_limits" = "Wochen-Reset";
+"reset_kind_other" = "Anderer Reset";
+"reset_use_any" = "Reset verwenden";
+"reset_use_weekly" = "Wochen-Reset verwenden";
+"reset_use_fable" = "Fable-Reset verwenden";
+"reset_use_button" = "Reset verwenden";
+"reset_use_confirm_count" = "Dies verbraucht 1 von %d verfügbaren und kann nicht rückgängig gemacht werden.";
+"reset_use_confirm_fable" = "Er setzt dein 5-Stunden- und Fable-Limit zurück und schreibt die Fable-Nutzung deinem Wochenlimit gut.";
+"reset_use_confirm_limits" = "Er füllt deine Nutzungslimits wieder auf.";
+"reset_use_confirm_low_usage" = "Du hast bisher nur %d%% dieses Limits genutzt.";
+"reset_use_result_used" = "Der Reset wurde verwendet.";
+"reset_use_result_needs_limit" = "Claude akzeptiert diesen Reset nur bei erreichtem Limit. Er wurde nicht verwendet.";
+"reset_use_result_not_used" = "Der Reset wurde nicht verwendet. Er wurde vielleicht abgelehnt oder es gab nichts zurückzusetzen.";
+"reset_use_result_unconfirmed" = "Es kam keine eindeutige Antwort. Der Reset wurde möglicherweise verwendet. Prüfe deine Limits, bevor du es erneut versuchst.";

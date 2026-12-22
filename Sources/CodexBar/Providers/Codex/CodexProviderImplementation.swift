@@ -151,7 +151,7 @@ struct CodexProviderImplementation: ProviderImplementation {
             ProviderSettingsPickerOption(id: $0.rawValue, title: $0.displayName)
         }
 
-        return [
+        return context.resetCreditPickers() + [
             ProviderSettingsPickerDescriptor(
                 id: "codex-usage-source",
                 title: "Quota usage source",

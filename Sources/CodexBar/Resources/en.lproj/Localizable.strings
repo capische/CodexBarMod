@@ -2523,9 +2523,9 @@
 
 "Show this Mac's recorded OpenCode usage in Codex history. Off by default; scoped or alternate CODEX_HOME locations always stay excluded." = "Show this Mac's recorded OpenCode usage in Codex history. Off by default; scoped or alternate CODEX_HOME locations always stay excluded.";
 
-"codex_reset_credit_expiry_notifications_title" = "Codex reset credit expiry";
+"codex_reset_credit_expiry_notifications_title" = "Codex & Claude reset credit expiry";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Adds reminders on usage refresh 1 day and 1 hour before expiry.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Adds reminders on usage refresh before expiry.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Show OpenDesign usage";
@@ -2686,3 +2686,45 @@
 "Mistral billing budget request failed." = "Mistral billing budget request failed.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %@ charged · %d request (%@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %@ charged · %d requests (%@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Auto-apply reset credits before expiry";
+"auto_apply_reset_credits_subtitle" = "Uses a saved Codex or Claude reset automatically before it expires.";
+"auto_apply_reset_credit_applied_title" = "Codex reset credit applied";
+"auto_apply_reset_credit_applied_body" = "A reset credit about to expire was applied automatically.";
+"auto_apply_reset_credit_failed_title" = "Codex reset credit not applied";
+"auto_apply_reset_credit_failed_body" = "Automatic redemption failed. Redeem it in Codex before it expires.";
+"claude_reset_credit_last_call_title" = "Claude reset expires soon";
+"claude_reset_credit_last_call_body" = "A saved Claude reset expires in %d minutes. Use it on claude.ai or in Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex reset expires within a day";
+"reset_wake_offer_body" = "CodexBar can only apply it while this Mac is awake. Keep it awake until then, or schedule a wake-up (needs an admin password). Leave the lid open.";
+"reset_wake_failed_body" = "The wake-up was not scheduled. Keep this Mac awake instead, or try again.";
+"reset_wake_action_keep_awake" = "Keep Awake";
+"reset_wake_action_schedule" = "Wake for Reset";
+"reset_wake_admin_prompt" = "CodexBar wants to schedule a wake-up for your Codex reset.";
+"claude_reset_credit_applied_title" = "Claude reset credit applied";
+"claude_reset_credit_needs_limit_body" = "A saved Claude reset expires in %d minutes. Claude only accepts it while you are at a usage limit, so CodexBar could not use it.";
+"claude_reset_wake_offer_title" = "Claude reset expires within a day";
+"claude_reset_wake_offer_note" = "Claude may refuse it unless you are at a usage limit.";
+"claude_reset_wake_admin_prompt" = "CodexBar wants to schedule a wake-up for your Claude reset.";
+"limits_auto_reset_title" = "Reset limits automatically before expiry";
+"limits_reminder_title" = "Remind me before a reset expires";
+"reset_credits_menu_auto" = "Auto-reset %d min before expiry";
+"reset_credits_menu_reminder" = "Remind in %@";
+"reset_kind_fable" = "Fable reset";
+"reset_kind_limits" = "Weekly reset";
+"reset_kind_other" = "Other reset";
+"reset_use_any" = "Use reset";
+"reset_use_weekly" = "Use weekly reset";
+"reset_use_fable" = "Use Fable reset";
+"reset_use_button" = "Use Reset";
+"reset_use_confirm_count" = "This uses 1 of %d available and can't be undone.";
+"reset_use_confirm_fable" = "It clears your 5-hour and Fable limits and gives Fable usage back to your weekly limit.";
+"reset_use_confirm_limits" = "It refills your usage limits.";
+"reset_use_confirm_low_usage" = "You've only used %d%% of this limit so far.";
+"reset_use_result_used" = "The reset was used.";
+"reset_use_result_needs_limit" = "Claude only accepts this reset at a usage limit. It was not used.";
+"reset_use_result_not_used" = "The reset was not used. It may have been refused, or there was nothing to reset.";
+"reset_use_result_unconfirmed" = "No clear answer came back, so the reset may or may not have been used. Check your limits before trying again.";

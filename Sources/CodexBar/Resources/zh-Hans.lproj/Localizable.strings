@@ -2510,7 +2510,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Codex 重置卡到期提醒";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "刷新用量时，在到期前 1 天和 1 小时发送提醒。";
+"codex_reset_credit_expiry_notifications_subtitle" = "刷新用量时，在到期前添加提醒。";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "显示 OpenDesign 用量";
@@ -2671,3 +2671,45 @@
 "Mistral billing budget request failed." = "Mistral 计费预算请求失败。";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot：%1$@ 已计费 · %2$d 次请求（%3$@）";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot：%1$@ 已计费 · %2$d 次请求（%3$@）";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "到期前自动使用重置卡";
+"auto_apply_reset_credits_subtitle" = "在到期前自动使用已保存的 Codex 或 Claude 重置。";
+"auto_apply_reset_credit_applied_title" = "已使用 Codex 重置卡";
+"auto_apply_reset_credit_applied_body" = "一张即将到期的重置卡已自动使用。";
+"auto_apply_reset_credit_failed_title" = "未能使用 Codex 重置卡";
+"auto_apply_reset_credit_failed_body" = "自动兑换失败。请在到期前在 Codex 中兑换。";
+"claude_reset_credit_last_call_title" = "Claude 重置即将到期";
+"claude_reset_credit_last_call_body" = "一次已保存的 Claude 重置将在 %d 分钟后到期。请在 claude.ai 或 Claude Desktop 中使用。";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex 重置将在一天内过期";
+"reset_wake_offer_body" = "只有这台 Mac 处于唤醒状态时，CodexBar 才能使用它。请在此之前保持唤醒，或安排定时唤醒（需要管理员密码）。请勿合上盖子。";
+"reset_wake_failed_body" = "未能安排唤醒。请改为让这台 Mac 保持唤醒，或重试。";
+"reset_wake_action_keep_awake" = "保持唤醒";
+"reset_wake_action_schedule" = "为重置唤醒";
+"reset_wake_admin_prompt" = "CodexBar 想要为你的 Codex 重置安排一次唤醒。";
+"claude_reset_credit_applied_title" = "已使用 Claude 重置卡";
+"claude_reset_credit_needs_limit_body" = "一次已保存的 Claude 重置将在 %d 分钟后到期。Claude 仅在你达到用量上限时接受重置，因此 CodexBar 未能使用它。";
+"claude_reset_wake_offer_title" = "Claude 重置将在一天内过期";
+"claude_reset_wake_offer_note" = "如果你未达到用量上限，Claude 可能会拒绝。";
+"claude_reset_wake_admin_prompt" = "CodexBar 想要为你的 Claude 重置安排一次唤醒。";
+"limits_auto_reset_title" = "到期前自动重置限额";
+"limits_reminder_title" = "重置到期前提醒我";
+"reset_credits_menu_auto" = "到期前 %d 分钟自动重置";
+"reset_credits_menu_reminder" = "%@后提醒";
+"reset_kind_fable" = "Fable 重置";
+"reset_kind_limits" = "每周重置";
+"reset_kind_other" = "其他重置";
+"reset_use_any" = "使用重置";
+"reset_use_weekly" = "使用每周重置";
+"reset_use_fable" = "使用 Fable 重置";
+"reset_use_button" = "使用重置";
+"reset_use_confirm_count" = "将使用 %d 次可用重置中的 1 次，且无法撤销。";
+"reset_use_confirm_fable" = "它会清除 5 小时限额和 Fable 限额，并将 Fable 用量返还到每周限额。";
+"reset_use_confirm_limits" = "它会恢复你的用量限额。";
+"reset_use_confirm_low_usage" = "此限额目前仅使用了 %d%%。";
+"reset_use_result_used" = "重置已使用。";
+"reset_use_result_needs_limit" = "Claude 仅在达到用量限额时接受此重置。重置未使用。";
+"reset_use_result_not_used" = "重置未使用。可能被拒绝，或没有可重置的内容。";
+"reset_use_result_unconfirmed" = "未收到明确答复，重置可能已使用。重试前请检查你的限额。";

@@ -564,7 +564,12 @@ final class SessionQuotaNotifier: SessionQuotaNotifying {
         let transitionText = String(describing: transition)
         let idPrefix = "session-\(providerText)-\(transitionText)"
         self.logger.info("enqueuing", metadata: ["prefix": idPrefix])
-        AppNotifications.shared.post(idPrefix: idPrefix, title: title, body: body, badge: badge)
+        AppNotifications.shared.post(
+            idPrefix: idPrefix,
+            title: title,
+            body: body,
+            badge: badge,
+            provider: provider)
     }
 
     func postQuotaWarning(
@@ -597,7 +602,12 @@ final class SessionQuotaNotifier: SessionQuotaNotifying {
                 window: event.window,
                 threshold: threshold,
                 postedAt: Date()))
-        AppNotifications.shared.post(idPrefix: idPrefix, title: copy.title, body: copy.body, soundEnabled: false)
+        AppNotifications.shared.post(
+            idPrefix: idPrefix,
+            title: copy.title,
+            body: copy.body,
+            soundEnabled: false,
+            provider: provider)
     }
 
     func postPredictivePaceWarning(
@@ -620,7 +630,12 @@ final class SessionQuotaNotifier: SessionQuotaNotifying {
         if onScreenAlertEnabled {
             self.alertOverlay.show(title: copy.title, message: copy.body)
         }
-        AppNotifications.shared.post(idPrefix: idPrefix, title: copy.title, body: copy.body, soundEnabled: false)
+        AppNotifications.shared.post(
+            idPrefix: idPrefix,
+            title: copy.title,
+            body: copy.body,
+            soundEnabled: false,
+            provider: provider)
     }
 
     func postLimitReset(
@@ -636,7 +651,12 @@ final class SessionQuotaNotifier: SessionQuotaNotifying {
             accountDisplayName: accountDisplayName)
         let idPrefix = "limit-reset-\(provider.rawValue)-\(window.rawValue)"
         self.logger.info("enqueuing", metadata: ["prefix": idPrefix])
-        AppNotifications.shared.post(idPrefix: idPrefix, title: copy.title, body: copy.body, isCurrent: isCurrent)
+        AppNotifications.shared.post(
+            idPrefix: idPrefix,
+            title: copy.title,
+            body: copy.body,
+            provider: provider,
+            isCurrent: isCurrent)
     }
 
     func postUpcomingResetWarning(
@@ -652,7 +672,12 @@ final class SessionQuotaNotifier: SessionQuotaNotifying {
             now: now)
         let idPrefix = "upcoming-reset-\(provider.rawValue)"
         self.logger.info("enqueuing", metadata: ["prefix": idPrefix])
-        AppNotifications.shared.post(idPrefix: idPrefix, title: copy.title, body: copy.body, isCurrent: isCurrent)
+        AppNotifications.shared.post(
+            idPrefix: idPrefix,
+            title: copy.title,
+            body: copy.body,
+            provider: provider,
+            isCurrent: isCurrent)
     }
 }
 

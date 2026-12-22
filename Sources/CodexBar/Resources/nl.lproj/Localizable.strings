@@ -2517,7 +2517,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Vervallen van Codex-resetcredits";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Voegt bij het vernieuwen van het gebruik herinneringen toe, 1 dag en 1 uur voor het verlopen.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Voegt herinneringen toe bij het vernieuwen van het gebruik vóór de vervaldatum.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "OpenDesign-gebruik tonen";
@@ -2678,3 +2678,45 @@
 "Mistral billing budget request failed." = "Het verzoek om het factureringsbudget van Mistral is mislukt.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ in rekening gebracht · %2$d verzoek (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ in rekening gebracht · %2$d verzoeken (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Resettegoed automatisch toepassen vóór verloop";
+"auto_apply_reset_credits_subtitle" = "Gebruikt een opgeslagen Codex- of Claude-reset automatisch voordat die verloopt.";
+"auto_apply_reset_credit_applied_title" = "Codex-resettegoed toegepast";
+"auto_apply_reset_credit_applied_body" = "Resettegoed dat bijna verliep is automatisch toegepast.";
+"auto_apply_reset_credit_failed_title" = "Codex-resettegoed niet toegepast";
+"auto_apply_reset_credit_failed_body" = "Automatisch inwisselen is mislukt. Wissel het in Codex in voordat het verloopt.";
+"claude_reset_credit_last_call_title" = "Claude-reset verloopt binnenkort";
+"claude_reset_credit_last_call_body" = "Een opgeslagen Claude-reset verloopt over %d minuten. Gebruik hem op claude.ai of in Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Codex-reset verloopt binnen een dag";
+"reset_wake_offer_body" = "CodexBar kan deze alleen toepassen als deze Mac wakker is. Houd hem tot dan wakker of plan een wekmoment (beheerderswachtwoord nodig). Laat de klep open.";
+"reset_wake_failed_body" = "Het wekmoment is niet gepland. Houd deze Mac wakker of probeer het opnieuw.";
+"reset_wake_action_keep_awake" = "Wakker houden";
+"reset_wake_action_schedule" = "Wekken voor reset";
+"reset_wake_admin_prompt" = "CodexBar wil een wekmoment plannen voor je Codex-reset.";
+"claude_reset_credit_applied_title" = "Claude-resettegoed toegepast";
+"claude_reset_credit_needs_limit_body" = "Een opgeslagen Claude-reset verloopt over %d minuten. Claude accepteert hem alleen als je een gebruikslimiet hebt bereikt, dus CodexBar kon hem niet gebruiken.";
+"claude_reset_wake_offer_title" = "Claude-reset verloopt binnen een dag";
+"claude_reset_wake_offer_note" = "Claude kan hem weigeren als je geen gebruikslimiet hebt bereikt.";
+"claude_reset_wake_admin_prompt" = "CodexBar wil een wekmoment plannen voor je Claude-reset.";
+"limits_auto_reset_title" = "Limieten automatisch resetten vóór de vervaldatum";
+"limits_reminder_title" = "Herinner me voordat een reset verloopt";
+"reset_credits_menu_auto" = "Automatisch resetten %d min vóór vervaldatum";
+"reset_credits_menu_reminder" = "Herinner over %@";
+"reset_kind_fable" = "Fable-reset";
+"reset_kind_limits" = "Wekelijkse reset";
+"reset_kind_other" = "Andere reset";
+"reset_use_any" = "Reset gebruiken";
+"reset_use_weekly" = "Wekelijkse reset gebruiken";
+"reset_use_fable" = "Fable-reset gebruiken";
+"reset_use_button" = "Reset gebruiken";
+"reset_use_confirm_count" = "Dit gebruikt 1 van %d beschikbare en kan niet ongedaan worden gemaakt.";
+"reset_use_confirm_fable" = "Hij wist je 5-uurs- en Fable-limiet en geeft het Fable-gebruik terug aan je weeklimiet.";
+"reset_use_confirm_limits" = "Hij vult je gebruikslimieten aan.";
+"reset_use_confirm_low_usage" = "Je hebt tot nu toe maar %d%% van deze limiet gebruikt.";
+"reset_use_result_used" = "De reset is gebruikt.";
+"reset_use_result_needs_limit" = "Claude accepteert deze reset alleen bij een bereikte limiet. Hij is niet gebruikt.";
+"reset_use_result_not_used" = "De reset is niet gebruikt. Mogelijk is hij geweigerd of viel er niets te resetten.";
+"reset_use_result_unconfirmed" = "Er kwam geen duidelijk antwoord, dus de reset is misschien gebruikt. Controleer je limieten voordat je het opnieuw probeert.";

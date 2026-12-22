@@ -71,7 +71,26 @@ Usage source picker:
   A late first refresh sends one notice and consumes earlier reminder stages; it does not replay missed alerts.
   Repeated refreshes, restarts, and account changes do not repeat a recorded reminder. Credit display visibility
   does not gate the opt-in countdowns. Used, redeeming, expired, unknown-status, and no-expiry credits stay silent.
-  CodexBar does not redeem or modify reset credits.
+  The usage path never redeems or modifies reset credits. The same countdown toggle also covers Claude saved resets.
+- The same submenu starts with **Use reset** (Claude: **Use weekly reset** and **Use Fable reset**) and the time left
+  on the first reset in line. It asks for confirmation, spends exactly one reset and always reports the result. An item
+  is disabled without a matching reset, for a selected token account, and for a Claude source that cannot claim.
+- The countdown and auto-apply are stored per provider. Toggle them in the submenu of the menu's **Limit Reset Credits**
+  row or on the Codex and Claude provider settings pages; the Notifications switches set both providers at once and
+  show as on only when both are. The settings pages also choose the time: 5, 10 (default), 15, 30, or 60 minutes
+  before expiry for auto-apply; 1 day and 1 hour (default), 1 day, 1 hour, or 30 minutes for the reminder.
+- Settings → Notifications → **Auto-apply reset credits before expiry** (off by default) arms a timer for the
+  soonest-expiring available credit and, at the chosen time before it expires, re-reads the inventory and sends
+  `POST …/wham/rate-limit-reset-credits/consume` with `redeem_request_id` (a fresh idempotency key) and `credit_id`,
+  the same request the Codex CLI uses. Only the `reset` result posts the applied notification; `nothing_to_reset`,
+  `no_credit`, and `already_redeemed` stay silent. Connection failures are retried twice; any
+  other failure posts one notification for that credit and is not retried. Raw credit IDs stay inside the redeem
+  call and never enter a snapshot. Only the ambient (non-token-account) Codex login is used.
+- Auto-apply needs an awake Mac, so a day before a credit expires CodexBar offers, once per credit, to
+  **Keep Awake** (blocks idle sleep until the redemption) or **Wake for Reset** (`pmset schedule wake`, two minutes
+  before the redemption). Scheduling a wake-up needs root, so macOS asks for an administrator password each time.
+  Neither overrides a closed lid, and CodexBar must still be running. A scheduled wake-up is not removed if the
+  credit is used earlier. Claude resets get the same offer (see [claude.md](claude.md)).
 - `rate_limit.primary_window` / `secondary_window` map to the session/weekly lanes.
 - When a response explicitly reports a fixed 30-day window (`limit_window_seconds: 2592000`),
   pace uses those 43,200 minutes rather than inferring a calendar month from the reset date.

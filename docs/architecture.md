@@ -13,6 +13,7 @@ read_when:
 - `Sources/CodexBarWidget`: WidgetKit extension wired to the shared snapshot.
 - `Sources/CodexBarCLI`: bundled CLI for `codexbar` usage/status output.
 - `Sources/CodexBarClaudeWatchdog`: helper process for stable Claude CLI PTY sessions.
+- `Sources/CodexBarNotifier`: helper app that posts a provider's notifications under its own icon (Claude only).
 - `Sources/CodexBarClaudeWebProbe`: CLI helper to diagnose Claude web fetches.
 
 ## Entry points

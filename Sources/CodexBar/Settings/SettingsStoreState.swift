@@ -20,6 +20,12 @@ struct SettingsDefaultsState {
     var predictivePaceWarningNotificationsEnabled: Bool
     var limitResetNotificationsEnabled: Bool
     var codexResetCreditExpiryNotificationsEnabled: Bool
+    var autoApplyResetCreditsBeforeExpiryEnabled: Bool
+    /// Set only while providers differ from the shared switches above.
+    var resetCreditAutoApplyByProvider: [String: Bool]
+    var resetCreditRemindersByProvider: [String: Bool]
+    /// Chosen minutes before expiry, keyed by option and provider.
+    var resetCreditTimes: [String: String]
     var upcomingResetNotificationsEnabled: Bool
     var quotaWarningThresholdsRaw: [Int]
     var quotaWarningSessionThresholdsRaw: [Int]

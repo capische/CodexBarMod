@@ -137,6 +137,36 @@ enum ClaudeOAuthUsageFetcher {
         }
     }
 
+    /// Spends a saved reset for `ClaudeLimitResetClaim`, with the same client identity as the inventory read.
+    static func sendResetClaim(
+        _ body: Data,
+        organizationID: String?,
+        accessToken: String,
+        environment: [String: String],
+        transport: any ProviderHTTPTransport = ClaudeOAuthUsageFetcher
+            .usageTransport) async throws -> ClaudeLimitResetClaim.Reply
+    {
+        guard let organizationID, UUID(uuidString: organizationID) != nil,
+              let url = URL(string: "\(self.baseURL)/api/organizations/\(organizationID)/reset_rate_limits")
+        else { throw ClaudeOAuthFetchError.invalidResponse }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.timeoutInterval = 30
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(Self.betaHeader, forHTTPHeaderField: "anthropic-beta")
+        let userAgent = Self.claudeCodeUserAgent(
+            versionString: ProviderVersionDetector.claudeVersion(
+                environment: environment, allowCommandExecution: false))
+        request.setValue(
+            userAgent.replacingOccurrences(of: "claude-code/", with: "claude-cli/") + " (external, cli)",
+            forHTTPHeaderField: "User-Agent")
+        let response = try await transport.response(for: request)
+        return .init(statusCode: response.statusCode, data: response.data)
+    }
+
     static func usageSessionConfiguration() -> URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForResource = 90

@@ -43,6 +43,12 @@ struct NotificationsPane: View {
                         subtitle: L("codex_reset_credit_expiry_notifications_subtitle"))
                 }
 
+                Toggle(isOn: self.$settings.autoApplyResetCreditsBeforeExpiryEnabled) {
+                    SettingsRowLabel(
+                        L("auto_apply_reset_credits_title"),
+                        subtitle: L("auto_apply_reset_credits_subtitle"))
+                }
+
                 Toggle(isOn: self.$settings.upcomingResetNotificationsEnabled) {
                     SettingsRowLabel(
                         L("upcoming_reset_notifications_title"),

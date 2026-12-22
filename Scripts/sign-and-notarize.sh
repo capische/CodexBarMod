@@ -67,6 +67,9 @@ if [[ -f "$APP_BUNDLE/Contents/Helpers/CodexBarClaudeWatchdog" ]]; then
   codesign --force --timestamp --options runtime --sign "$APP_IDENTITY" \
     "$APP_BUNDLE/Contents/Helpers/CodexBarClaudeWatchdog"
 fi
+for notifier in "$APP_BUNDLE/Contents/Helpers/"CodexBarNotifier-*.app; do
+  codesign --force --timestamp --options runtime --sign "$APP_IDENTITY" "$notifier"
+done
 if [[ -d "$APP_BUNDLE/Contents/PlugIns/CodexBarWidget.appex" ]]; then
   codesign --force --timestamp --options runtime --sign "$APP_IDENTITY" \
     --entitlements "$WIDGET_ENTITLEMENTS" \

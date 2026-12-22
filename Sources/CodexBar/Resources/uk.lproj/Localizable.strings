@@ -2520,7 +2520,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Закінчення строку кредитів скидання Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Нагадує під час оновлення використання за 1 день і за 1 годину до завершення терміну дії.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Додає нагадування під час оновлення використання до завершення терміну дії.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Показувати використання OpenDesign";
@@ -2681,3 +2681,45 @@
 "Mistral billing budget request failed." = "Не вдалося отримати бюджет розрахунків Mistral.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ списано · %2$d запит (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ списано · %2$d запитів (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Автоматично застосовувати кредити скидання до завершення";
+"auto_apply_reset_credits_subtitle" = "Автоматично використовує збережене скидання Codex або Claude до завершення терміну дії.";
+"auto_apply_reset_credit_applied_title" = "Кредит скидання Codex застосовано";
+"auto_apply_reset_credit_applied_body" = "Кредит скидання, термін якого спливав, застосовано автоматично.";
+"auto_apply_reset_credit_failed_title" = "Кредит скидання Codex не застосовано";
+"auto_apply_reset_credit_failed_body" = "Автоматичне застосування не вдалося. Використайте його в Codex до завершення терміну.";
+"claude_reset_credit_last_call_title" = "Скидання Claude скоро завершиться";
+"claude_reset_credit_last_call_body" = "Збережене скидання Claude завершиться через %d хвилин. Використайте його на claude.ai або в Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Скидання Codex спливає протягом доби";
+"reset_wake_offer_body" = "CodexBar може застосувати його, лише поки цей Mac не спить. Не давайте йому заснути до того часу або заплануйте пробудження (потрібен пароль адміністратора). Не закривайте кришку.";
+"reset_wake_failed_body" = "Пробудження не заплановано. Не давайте цьому Mac заснути або спробуйте ще раз.";
+"reset_wake_action_keep_awake" = "Не давати заснути";
+"reset_wake_action_schedule" = "Розбудити для скидання";
+"reset_wake_admin_prompt" = "CodexBar хоче запланувати пробудження для скидання Codex.";
+"claude_reset_credit_applied_title" = "Кредит скидання Claude застосовано";
+"claude_reset_credit_needs_limit_body" = "Збережене скидання Claude завершиться через %d хвилин. Claude приймає його, лише коли досягнуто ліміту використання, тому CodexBar не зміг його застосувати.";
+"claude_reset_wake_offer_title" = "Скидання Claude спливає протягом доби";
+"claude_reset_wake_offer_note" = "Claude може відхилити його, якщо ліміту використання не досягнуто.";
+"claude_reset_wake_admin_prompt" = "CodexBar хоче запланувати пробудження для скидання Claude.";
+"limits_auto_reset_title" = "Автоматично скидати ліміти до завершення терміну дії";
+"limits_reminder_title" = "Нагадувати до завершення терміну дії скидання";
+"reset_credits_menu_auto" = "Автоскидання за %d хв до завершення";
+"reset_credits_menu_reminder" = "Нагадати через %@";
+"reset_kind_fable" = "Скидання Fable";
+"reset_kind_limits" = "Тижневе скидання";
+"reset_kind_other" = "Інше скидання";
+"reset_use_any" = "Використати скидання";
+"reset_use_weekly" = "Використати тижневе скидання";
+"reset_use_fable" = "Використати скидання Fable";
+"reset_use_button" = "Використати скидання";
+"reset_use_confirm_count" = "Буде використано 1 із %d доступних. Це не можна скасувати.";
+"reset_use_confirm_fable" = "Воно очищає 5-годинний ліміт і ліміт Fable та повертає використання Fable до тижневого ліміту.";
+"reset_use_confirm_limits" = "Воно відновлює ваші ліміти використання.";
+"reset_use_confirm_low_usage" = "Наразі використано лише %d%% цього ліміту.";
+"reset_use_result_used" = "Скидання використано.";
+"reset_use_result_needs_limit" = "Claude приймає це скидання лише після досягнення ліміту. Його не використано.";
+"reset_use_result_not_used" = "Скидання не використано. Можливо, його відхилено або скидати було нічого.";
+"reset_use_result_unconfirmed" = "Чіткої відповіді не надійшло, тож скидання могло бути використане. Перевірте ліміти, перш ніж пробувати знову.";

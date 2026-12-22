@@ -623,6 +623,7 @@ private struct UsageMenuCardUsageContentView: View {
     let showBottomDivider: Bool
     var showsSectionDividers = true
     var compactMetrics = false
+    var showsResetCredits = true
     @Environment(\.menuItemHighlighted) private var isHighlighted
 
     /// Doubao ships Coding Plan and Agent Plan subscriptions, each with personal
@@ -678,7 +679,7 @@ private struct UsageMenuCardUsageContentView: View {
             {
                 UsageNotesContent(notes: self.model.quotaSubscriptionNotes)
             }
-            if let resetCredits = self.model.limitResetCredits {
+            if self.showsResetCredits, let resetCredits = self.model.limitResetCredits {
                 if !self.model.metrics.isEmpty, self.showsSectionDividers {
                     Divider()
                 }
@@ -746,6 +747,7 @@ struct UsageMenuCardUsageSectionView: View {
     let width: CGFloat
     var showsSectionDividers = true
     var compactMetrics = false
+    var showsResetCredits = true
     @Environment(\.menuCardRefreshMonitor) private var refreshMonitor
 
     var body: some View {
@@ -755,7 +757,8 @@ struct UsageMenuCardUsageSectionView: View {
             layoutModel: self.layoutModel,
             showBottomDivider: self.showBottomDivider,
             showsSectionDividers: self.showsSectionDividers,
-            compactMetrics: self.compactMetrics)
+            compactMetrics: self.compactMetrics,
+            showsResetCredits: self.showsResetCredits)
             .padding(.horizontal, UsageMenuCardLayout.horizontalPadding)
             .padding(.top, UsageMenuCardLayout.usageSectionTopPadding)
             .padding(.bottom, self.bottomPadding)

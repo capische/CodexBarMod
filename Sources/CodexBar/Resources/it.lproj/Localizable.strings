@@ -2524,7 +2524,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Scadenza dei crediti di ripristino Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Aggiunge promemoria all’aggiornamento dell’utilizzo, 1 giorno e 1 ora prima della scadenza.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Aggiunge promemoria all’aggiornamento dell’utilizzo prima della scadenza.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Mostra utilizzo di OpenDesign";
@@ -2685,3 +2685,45 @@
 "Mistral billing budget request failed." = "La richiesta del budget di fatturazione di Mistral non è riuscita.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ addebitati · %2$d richiesta (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ addebitati · %2$d richieste (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Applica i crediti di ripristino prima della scadenza";
+"auto_apply_reset_credits_subtitle" = "Usa automaticamente un ripristino Codex o Claude salvato prima che scada.";
+"auto_apply_reset_credit_applied_title" = "Credito di ripristino Codex applicato";
+"auto_apply_reset_credit_applied_body" = "Un credito di ripristino in scadenza è stato applicato automaticamente.";
+"auto_apply_reset_credit_failed_title" = "Credito di ripristino Codex non applicato";
+"auto_apply_reset_credit_failed_body" = "Il riscatto automatico non è riuscito. Riscattalo in Codex prima della scadenza.";
+"claude_reset_credit_last_call_title" = "Il ripristino Claude scade a breve";
+"claude_reset_credit_last_call_body" = "Un ripristino Claude salvato scade tra %d minuti. Usalo su claude.ai o in Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Il ripristino Codex scade entro un giorno";
+"reset_wake_offer_body" = "CodexBar può applicarlo solo mentre questo Mac è attivo. Tienilo attivo fino ad allora o programma una riattivazione (serve una password di amministratore). Lascia aperto il coperchio.";
+"reset_wake_failed_body" = "La riattivazione non è stata programmata. Tieni attivo questo Mac oppure riprova.";
+"reset_wake_action_keep_awake" = "Tieni attivo";
+"reset_wake_action_schedule" = "Riattiva per il ripristino";
+"reset_wake_admin_prompt" = "CodexBar vuole programmare una riattivazione per il ripristino Codex.";
+"claude_reset_credit_applied_title" = "Credito di ripristino Claude applicato";
+"claude_reset_credit_needs_limit_body" = "Un ripristino Claude salvato scade tra %d minuti. Claude lo accetta solo quando hai raggiunto un limite di utilizzo, quindi CodexBar non ha potuto usarlo.";
+"claude_reset_wake_offer_title" = "Il ripristino Claude scade entro un giorno";
+"claude_reset_wake_offer_note" = "Claude potrebbe rifiutarlo se non hai raggiunto un limite di utilizzo.";
+"claude_reset_wake_admin_prompt" = "CodexBar vuole programmare una riattivazione per il ripristino Claude.";
+"limits_auto_reset_title" = "Reimposta i limiti automaticamente prima della scadenza";
+"limits_reminder_title" = "Ricordamelo prima che scada un ripristino";
+"reset_credits_menu_auto" = "Reimposta automaticamente %d min prima della scadenza";
+"reset_credits_menu_reminder" = "Ricorda tra %@";
+"reset_kind_fable" = "Ripristino Fable";
+"reset_kind_limits" = "Ripristino settimanale";
+"reset_kind_other" = "Altro ripristino";
+"reset_use_any" = "Usa ripristino";
+"reset_use_weekly" = "Usa ripristino settimanale";
+"reset_use_fable" = "Usa ripristino Fable";
+"reset_use_button" = "Usa ripristino";
+"reset_use_confirm_count" = "Questo usa 1 di %d disponibili e non può essere annullato.";
+"reset_use_confirm_fable" = "Azzera i limiti di 5 ore e di Fable e restituisce l’uso di Fable al limite settimanale.";
+"reset_use_confirm_limits" = "Ripristina i tuoi limiti di utilizzo.";
+"reset_use_confirm_low_usage" = "Finora hai usato solo il %d%% di questo limite.";
+"reset_use_result_used" = "Il ripristino è stato usato.";
+"reset_use_result_needs_limit" = "Claude accetta questo ripristino solo al raggiungimento di un limite. Non è stato usato.";
+"reset_use_result_not_used" = "Il ripristino non è stato usato. Forse è stato rifiutato o non c’era nulla da ripristinare.";
+"reset_use_result_unconfirmed" = "Nessuna risposta chiara: il ripristino potrebbe essere stato usato. Controlla i limiti prima di riprovare.";

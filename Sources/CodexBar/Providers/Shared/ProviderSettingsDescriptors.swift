@@ -303,6 +303,8 @@ struct ProviderSettingsOrganizationsDescriptor: Identifiable {
 enum ProviderSettingsPickerPlacement: Equatable {
     case menuBar
     case connection
+    /// Listed with the provider's toggles.
+    case options
 }
 
 @MainActor

@@ -2522,7 +2522,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Caducitat dels crèdits de reinici de Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Afegeix recordatoris en actualitzar l’ús 1 dia i 1 hora abans del venciment.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Afegeix recordatoris en actualitzar l’ús abans de la caducitat.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Mostra l’ús d’OpenDesign";
@@ -2683,3 +2683,45 @@
 "Mistral billing budget request failed." = "La sol·licitud del pressupost de facturació de Mistral ha fallat.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ cobrats · %2$d sol·licitud (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ cobrats · %2$d sol·licituds (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Aplica els crèdits de restabliment abans que caduquin";
+"auto_apply_reset_credits_subtitle" = "Fa servir automàticament un restabliment desat de Codex o Claude abans que caduqui.";
+"auto_apply_reset_credit_applied_title" = "Crèdit de restabliment de Codex aplicat";
+"auto_apply_reset_credit_applied_body" = "S’ha aplicat automàticament un crèdit de restabliment a punt de caducar.";
+"auto_apply_reset_credit_failed_title" = "Crèdit de restabliment de Codex no aplicat";
+"auto_apply_reset_credit_failed_body" = "El bescanvi automàtic ha fallat. Bescanvia’l a Codex abans que caduqui.";
+"claude_reset_credit_last_call_title" = "El restabliment de Claude caduca aviat";
+"claude_reset_credit_last_call_body" = "Un restabliment desat de Claude caduca d’aquí a %d minuts. Fes-lo servir a claude.ai o a Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "El restabliment de Codex caduca en menys d’un dia";
+"reset_wake_offer_body" = "CodexBar només el pot aplicar mentre aquest Mac estigui actiu. Mantén-lo actiu fins llavors o programa’n l’activació (cal una contrasenya d’administrador). Deixa la tapa oberta.";
+"reset_wake_failed_body" = "No s’ha programat l’activació. Mantén aquest Mac actiu o torna-ho a provar.";
+"reset_wake_action_keep_awake" = "Mantén actiu";
+"reset_wake_action_schedule" = "Activa per al restabliment";
+"reset_wake_admin_prompt" = "CodexBar vol programar una activació per al restabliment de Codex.";
+"claude_reset_credit_applied_title" = "Crèdit de restabliment de Claude aplicat";
+"claude_reset_credit_needs_limit_body" = "Un restabliment desat de Claude caduca d’aquí a %d minuts. Claude només l’accepta quan has arribat a un límit d’ús, i per això CodexBar no l’ha pogut fer servir.";
+"claude_reset_wake_offer_title" = "El restabliment de Claude caduca en menys d’un dia";
+"claude_reset_wake_offer_note" = "Claude el pot rebutjar si no has arribat a un límit d’ús.";
+"claude_reset_wake_admin_prompt" = "CodexBar vol programar una activació per al restabliment de Claude.";
+"limits_auto_reset_title" = "Restableix els límits automàticament abans que caduquin";
+"limits_reminder_title" = "Recorda-m'ho abans que caduqui un restabliment";
+"reset_credits_menu_auto" = "Restableix automàticament %d min abans de caducar";
+"reset_credits_menu_reminder" = "Recorda en %@";
+"reset_kind_fable" = "Restabliment de Fable";
+"reset_kind_limits" = "Restabliment setmanal";
+"reset_kind_other" = "Un altre restabliment";
+"reset_use_any" = "Fes servir el restabliment";
+"reset_use_weekly" = "Fes servir el restabliment setmanal";
+"reset_use_fable" = "Fes servir el restabliment de Fable";
+"reset_use_button" = "Fes-lo servir";
+"reset_use_confirm_count" = "Això fa servir 1 de %d disponibles i no es pot desfer.";
+"reset_use_confirm_fable" = "Esborra els límits de 5 hores i de Fable i retorna l’ús de Fable al límit setmanal.";
+"reset_use_confirm_limits" = "Restaura els teus límits d’ús.";
+"reset_use_confirm_low_usage" = "Fins ara només has fet servir el %d%% d’aquest límit.";
+"reset_use_result_used" = "S’ha fet servir el restabliment.";
+"reset_use_result_needs_limit" = "Claude només accepta aquest restabliment en arribar a un límit. No s’ha fet servir.";
+"reset_use_result_not_used" = "No s’ha fet servir el restabliment. Potser s’ha rebutjat o no hi havia res a restablir.";
+"reset_use_result_unconfirmed" = "No ha arribat cap resposta clara i potser s’ha fet servir el restabliment. Comprova els límits abans de tornar-ho a provar.";

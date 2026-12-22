@@ -233,7 +233,7 @@ stage_build_products() {
 
   stage_dir="$PRODUCT_STAGE_ROOT/$arch"
   mkdir -p "$stage_dir"
-  for name in CodexBar CodexBarCLI CodexBarClaudeWatchdog; do
+  for name in CodexBar CodexBarCLI CodexBarClaudeWatchdog CodexBarNotifier; do
     if ! product=$(codexbar_require_product_file "$bin_dir" "$name" "$arch"); then
       return 1
     fi
@@ -574,6 +574,36 @@ strip_release_binary "$APP/Contents/Helpers/CodexBarCLI"
 # Watchdog helper: ensures `claude` probes die when CodexBar crashes/gets killed.
 install_binary "CodexBarClaudeWatchdog" "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
 strip_release_binary "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
+
+# Notifier helper: macOS draws the icon of the sending app, so each provider listed here gets its own small app.
+install_notifier() {
+  local provider="$1" name="$2" logo="$3"
+  local helper="$APP/Contents/Helpers/CodexBarNotifier-${provider}.app"
+  mkdir -p "$helper/Contents/MacOS" "$helper/Contents/Resources"
+  install_binary "CodexBarNotifier" "$helper/Contents/MacOS/CodexBarNotifier"
+  strip_release_binary "$helper/Contents/MacOS/CodexBarNotifier"
+  swift "$ROOT/Scripts/build_notifier_icon.swift" "$ROOT/Sources/CodexBar/Resources/$logo" "$ICON_TARGET" \
+    "$helper/Contents/Resources/Icon.icns"
+  cat > "$helper/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>CodexBar ${name}</string>
+    <key>CFBundleDisplayName</key><string>CodexBar ${name}</string>
+    <key>CFBundleIdentifier</key><string>${BUNDLE_ID}.notifier.${provider}</string>
+    <key>CFBundleExecutable</key><string>CodexBarNotifier</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${MARKETING_VERSION}</string>
+    <key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>
+    <key>CFBundleIconFile</key><string>Icon</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+</dict>
+</plist>
+PLIST
+}
+install_notifier claude Claude Brand-ProviderIcon-claude.svg
 install_widget_extension
 strip_release_binary "$APP/Contents/PlugIns/CodexBarWidget.appex/Contents/MacOS/CodexBarWidget"
 
@@ -660,6 +690,10 @@ fi
 if [[ -f "${APP}/Contents/Helpers/CodexBarClaudeWatchdog" ]]; then
   codesign "${CODESIGN_ARGS[@]}" "${APP}/Contents/Helpers/CodexBarClaudeWatchdog"
 fi
+
+for notifier in "$APP/Contents/Helpers/"CodexBarNotifier-*.app; do
+  codesign "${CODESIGN_ARGS[@]}" "$notifier"
+done
 
 # Sign widget extension if present
 if [[ -d "${APP}/Contents/PlugIns/CodexBarWidget.appex" ]]; then

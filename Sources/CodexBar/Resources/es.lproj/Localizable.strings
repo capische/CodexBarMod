@@ -2518,7 +2518,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Caducidad de créditos de reinicio de Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Añade recordatorios al actualizar el uso 1 día y 1 hora antes de que caduquen.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Añade recordatorios al actualizar el uso antes de la caducidad.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Mostrar uso de OpenDesign";
@@ -2679,3 +2679,45 @@
 "Mistral billing budget request failed." = "Falló la solicitud del presupuesto de facturación de Mistral.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitud (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ cobrados · %2$d solicitudes (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Aplicar créditos de reinicio antes de que caduquen";
+"auto_apply_reset_credits_subtitle" = "Usa automáticamente un reinicio guardado de Codex o Claude antes de que caduque.";
+"auto_apply_reset_credit_applied_title" = "Crédito de reinicio de Codex aplicado";
+"auto_apply_reset_credit_applied_body" = "Se aplicó automáticamente un crédito de reinicio a punto de caducar.";
+"auto_apply_reset_credit_failed_title" = "Crédito de reinicio de Codex no aplicado";
+"auto_apply_reset_credit_failed_body" = "El canje automático falló. Canjéalo en Codex antes de que caduque.";
+"claude_reset_credit_last_call_title" = "El reinicio de Claude caduca pronto";
+"claude_reset_credit_last_call_body" = "Un reinicio guardado de Claude caduca en %d minutos. Úsalo en claude.ai o en Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "El restablecimiento de Codex caduca en menos de un día";
+"reset_wake_offer_body" = "CodexBar solo puede aplicarlo mientras este Mac esté activo. Mantenlo activo hasta entonces o programa su activación (requiere contraseña de administrador). Deja la tapa abierta.";
+"reset_wake_failed_body" = "No se programó la activación. Mantén este Mac activo o inténtalo de nuevo.";
+"reset_wake_action_keep_awake" = "Mantener activo";
+"reset_wake_action_schedule" = "Activar para restablecer";
+"reset_wake_admin_prompt" = "CodexBar quiere programar una activación para tu restablecimiento de Codex.";
+"claude_reset_credit_applied_title" = "Crédito de reinicio de Claude aplicado";
+"claude_reset_credit_needs_limit_body" = "Un reinicio guardado de Claude caduca en %d minutos. Claude solo lo acepta cuando has alcanzado un límite de uso, por lo que CodexBar no pudo usarlo.";
+"claude_reset_wake_offer_title" = "El restablecimiento de Claude caduca en menos de un día";
+"claude_reset_wake_offer_note" = "Claude puede rechazarlo si no has alcanzado un límite de uso.";
+"claude_reset_wake_admin_prompt" = "CodexBar quiere programar una activación para tu restablecimiento de Claude.";
+"limits_auto_reset_title" = "Restablecer los límites automáticamente antes de que caduquen";
+"limits_reminder_title" = "Recordarme antes de que caduque un restablecimiento";
+"reset_credits_menu_auto" = "Restablecer automáticamente %d min antes de caducar";
+"reset_credits_menu_reminder" = "Recordar en %@";
+"reset_kind_fable" = "Reinicio de Fable";
+"reset_kind_limits" = "Reinicio semanal";
+"reset_kind_other" = "Otro reinicio";
+"reset_use_any" = "Usar reinicio";
+"reset_use_weekly" = "Usar reinicio semanal";
+"reset_use_fable" = "Usar reinicio de Fable";
+"reset_use_button" = "Usar reinicio";
+"reset_use_confirm_count" = "Esto usa 1 de %d disponibles y no se puede deshacer.";
+"reset_use_confirm_fable" = "Borra tus límites de 5 horas y de Fable y devuelve el uso de Fable a tu límite semanal.";
+"reset_use_confirm_limits" = "Restaura tus límites de uso.";
+"reset_use_confirm_low_usage" = "Solo has usado el %d%% de este límite hasta ahora.";
+"reset_use_result_used" = "Se usó el reinicio.";
+"reset_use_result_needs_limit" = "Claude solo acepta este reinicio al alcanzar un límite. No se usó.";
+"reset_use_result_not_used" = "No se usó el reinicio. Puede que se rechazara o que no hubiera nada que reiniciar.";
+"reset_use_result_unconfirmed" = "No llegó una respuesta clara y puede que el reinicio se haya usado. Revisa tus límites antes de volver a intentarlo.";

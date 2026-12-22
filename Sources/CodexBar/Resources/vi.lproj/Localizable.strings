@@ -2521,7 +2521,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "Hạn sử dụng tín dụng đặt lại Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "Thêm lời nhắc khi làm mới mức sử dụng, 1 ngày và 1 giờ trước khi hết hạn.";
+"codex_reset_credit_expiry_notifications_subtitle" = "Thêm lời nhắc khi làm mới mức sử dụng trước khi hết hạn.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "Hiển thị mức sử dụng OpenDesign";
@@ -2682,3 +2682,45 @@
 "Mistral billing budget request failed." = "Yêu cầu ngân sách thanh toán Mistral thất bại.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ đã tính phí · %2$d yêu cầu (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ đã tính phí · %2$d yêu cầu (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "Tự động dùng tín dụng đặt lại trước khi hết hạn";
+"auto_apply_reset_credits_subtitle" = "Tự động dùng lượt đặt lại Codex hoặc Claude đã lưu trước khi hết hạn.";
+"auto_apply_reset_credit_applied_title" = "Đã dùng tín dụng đặt lại Codex";
+"auto_apply_reset_credit_applied_body" = "Một tín dụng đặt lại sắp hết hạn đã được dùng tự động.";
+"auto_apply_reset_credit_failed_title" = "Chưa dùng được tín dụng đặt lại Codex";
+"auto_apply_reset_credit_failed_body" = "Đổi tự động không thành công. Hãy đổi trong Codex trước khi hết hạn.";
+"claude_reset_credit_last_call_title" = "Lượt đặt lại Claude sắp hết hạn";
+"claude_reset_credit_last_call_body" = "Một lượt đặt lại Claude đã lưu sẽ hết hạn sau %d phút. Hãy dùng trên claude.ai hoặc Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "Lượt đặt lại Codex sẽ hết hạn trong vòng một ngày";
+"reset_wake_offer_body" = "CodexBar chỉ có thể áp dụng khi máy Mac này đang thức. Hãy giữ máy thức đến lúc đó hoặc lên lịch đánh thức (cần mật khẩu quản trị viên). Để nắp máy mở.";
+"reset_wake_failed_body" = "Chưa lên lịch đánh thức được. Hãy giữ máy Mac này thức hoặc thử lại.";
+"reset_wake_action_keep_awake" = "Giữ máy thức";
+"reset_wake_action_schedule" = "Đánh thức để đặt lại";
+"reset_wake_admin_prompt" = "CodexBar muốn lên lịch đánh thức máy cho lượt đặt lại Codex của bạn.";
+"claude_reset_credit_applied_title" = "Đã dùng tín dụng đặt lại Claude";
+"claude_reset_credit_needs_limit_body" = "Một lượt đặt lại Claude đã lưu sẽ hết hạn sau %d phút. Claude chỉ chấp nhận khi bạn đã chạm giới hạn sử dụng, nên CodexBar không thể dùng.";
+"claude_reset_wake_offer_title" = "Lượt đặt lại Claude sẽ hết hạn trong vòng một ngày";
+"claude_reset_wake_offer_note" = "Claude có thể từ chối nếu bạn chưa chạm giới hạn sử dụng.";
+"claude_reset_wake_admin_prompt" = "CodexBar muốn lên lịch đánh thức máy cho lượt đặt lại Claude của bạn.";
+"limits_auto_reset_title" = "Tự động đặt lại giới hạn trước khi hết hạn";
+"limits_reminder_title" = "Nhắc tôi trước khi lượt đặt lại hết hạn";
+"reset_credits_menu_auto" = "Tự động đặt lại %d phút trước khi hết hạn";
+"reset_credits_menu_reminder" = "Nhắc sau %@";
+"reset_kind_fable" = "Đặt lại Fable";
+"reset_kind_limits" = "Đặt lại hằng tuần";
+"reset_kind_other" = "Lượt đặt lại khác";
+"reset_use_any" = "Dùng lượt đặt lại";
+"reset_use_weekly" = "Dùng lượt đặt lại hằng tuần";
+"reset_use_fable" = "Dùng lượt đặt lại Fable";
+"reset_use_button" = "Dùng lượt đặt lại";
+"reset_use_confirm_count" = "Thao tác này dùng 1 trong %d lượt hiện có và không thể hoàn tác.";
+"reset_use_confirm_fable" = "Xóa giới hạn 5 giờ và giới hạn Fable, đồng thời hoàn lại mức dùng Fable vào giới hạn tuần.";
+"reset_use_confirm_limits" = "Làm đầy lại các giới hạn sử dụng của bạn.";
+"reset_use_confirm_low_usage" = "Đến nay bạn mới dùng %d%% giới hạn này.";
+"reset_use_result_used" = "Đã dùng lượt đặt lại.";
+"reset_use_result_needs_limit" = "Claude chỉ chấp nhận lượt đặt lại này khi đã chạm giới hạn. Lượt chưa được dùng.";
+"reset_use_result_not_used" = "Lượt đặt lại chưa được dùng. Có thể đã bị từ chối hoặc không có gì để đặt lại.";
+"reset_use_result_unconfirmed" = "Không có câu trả lời rõ ràng, lượt đặt lại có thể đã được dùng. Hãy kiểm tra giới hạn trước khi thử lại.";

@@ -2524,7 +2524,7 @@
 
 "codex_reset_credit_expiry_notifications_title" = "انتهاء صلاحية رصيد إعادة تعيين Codex";
 
-"codex_reset_credit_expiry_notifications_subtitle" = "يضيف تذكيرات عند تحديث الاستخدام قبل انتهاء الصلاحية بيوم واحد وساعة واحدة.";
+"codex_reset_credit_expiry_notifications_subtitle" = "يضيف تذكيرات عند تحديث الاستخدام قبل انتهاء الصلاحية.";
 /* OpenDesign */
 "OpenDesign" = "OpenDesign";
 "Show OpenDesign usage" = "إظهار استخدام OpenDesign";
@@ -2685,3 +2685,45 @@
 "Mistral billing budget request failed." = "فشل طلب ميزانية فوترة Mistral.";
 "Grok Bot: %@ charged · %d request (%@)" = "Grok Bot: %1$@ مفوترة · %2$d طلب (%3$@)";
 "Grok Bot: %@ charged · %d requests (%@)" = "Grok Bot: %1$@ مفوترة · %2$d طلبات (%3$@)";
+
+/* Reset credit auto-apply */
+"auto_apply_reset_credits_title" = "تطبيق أرصدة إعادة الضبط تلقائيًا قبل انتهائها";
+"auto_apply_reset_credits_subtitle" = "يستخدم إعادة ضبط Codex أو Claude المحفوظة تلقائيًا قبل انتهاء صلاحيتها.";
+"auto_apply_reset_credit_applied_title" = "تم تطبيق رصيد إعادة ضبط Codex";
+"auto_apply_reset_credit_applied_body" = "تم تطبيق رصيد إعادة ضبط على وشك الانتهاء تلقائيًا.";
+"auto_apply_reset_credit_failed_title" = "لم يتم تطبيق رصيد إعادة ضبط Codex";
+"auto_apply_reset_credit_failed_body" = "فشل الاستبدال التلقائي. استبدله في Codex قبل انتهائه.";
+"claude_reset_credit_last_call_title" = "إعادة ضبط Claude تنتهي قريبًا";
+"claude_reset_credit_last_call_body" = "تنتهي إعادة ضبط Claude محفوظة خلال %d دقائق. استخدمها على claude.ai أو في Claude Desktop.";
+
+/* Wake offer for reset credit auto-apply */
+"reset_wake_offer_title" = "تنتهي إعادة تعيين Codex خلال يوم";
+"reset_wake_offer_body" = "لا يستطيع CodexBar تطبيقها إلا وجهاز Mac هذا مستيقظ. أبقه مستيقظًا حتى ذلك الحين، أو جدوِل إيقاظه (يتطلب كلمة مرور مسؤول). اترك الغطاء مفتوحًا.";
+"reset_wake_failed_body" = "لم تتم جدولة الإيقاظ. أبقِ جهاز Mac هذا مستيقظًا بدلًا من ذلك، أو حاول مرة أخرى.";
+"reset_wake_action_keep_awake" = "إبقاء مستيقظًا";
+"reset_wake_action_schedule" = "إيقاظ لإعادة التعيين";
+"reset_wake_admin_prompt" = "يريد CodexBar جدولة إيقاظ لإعادة تعيين Codex.";
+"claude_reset_credit_applied_title" = "تم تطبيق رصيد إعادة ضبط Claude";
+"claude_reset_credit_needs_limit_body" = "تنتهي إعادة ضبط Claude محفوظة خلال %d دقائق. لا يقبلها Claude إلا عند بلوغ حد الاستخدام، لذلك لم يتمكن CodexBar من استخدامها.";
+"claude_reset_wake_offer_title" = "تنتهي إعادة تعيين Claude خلال يوم";
+"claude_reset_wake_offer_note" = "قد يرفضها Claude ما لم تكن قد بلغت حد الاستخدام.";
+"claude_reset_wake_admin_prompt" = "يريد CodexBar جدولة إيقاظ لإعادة تعيين Claude.";
+"limits_auto_reset_title" = "إعادة ضبط الحدود تلقائيًا قبل انتهاء الصلاحية";
+"limits_reminder_title" = "ذكّرني قبل انتهاء صلاحية إعادة الضبط";
+"reset_credits_menu_auto" = "إعادة الضبط تلقائيًا قبل %d دقائق من الانتهاء";
+"reset_credits_menu_reminder" = "تذكير خلال %@";
+"reset_kind_fable" = "إعادة ضبط Fable";
+"reset_kind_limits" = "إعادة ضبط أسبوعية";
+"reset_kind_other" = "إعادة ضبط أخرى";
+"reset_use_any" = "استخدام إعادة الضبط";
+"reset_use_weekly" = "استخدام إعادة الضبط الأسبوعية";
+"reset_use_fable" = "استخدام إعادة ضبط Fable";
+"reset_use_button" = "استخدام إعادة الضبط";
+"reset_use_confirm_count" = "يستخدم هذا 1 من %d متاحة ولا يمكن التراجع عنه.";
+"reset_use_confirm_fable" = "تمسح حد 5 ساعات وحد Fable وتعيد استخدام Fable إلى حدك الأسبوعي.";
+"reset_use_confirm_limits" = "تعيد ملء حدود الاستخدام.";
+"reset_use_confirm_low_usage" = "لم تستخدم سوى %d%% من هذا الحد حتى الآن.";
+"reset_use_result_used" = "تم استخدام إعادة الضبط.";
+"reset_use_result_needs_limit" = "لا يقبل Claude إعادة الضبط هذه إلا عند بلوغ حد الاستخدام. لم يتم استخدامها.";
+"reset_use_result_not_used" = "لم يتم استخدام إعادة الضبط. ربما رُفضت أو لم يكن هناك ما يُعاد ضبطه.";
+"reset_use_result_unconfirmed" = "لم تصل إجابة واضحة، وربما استُخدمت إعادة الضبط. تحقق من حدودك قبل المحاولة مجددًا.";

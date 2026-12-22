@@ -23,6 +23,7 @@ extension UsageStore {
             idPrefix: "permission-prompt-\(provider.rawValue)",
             title: L("%@ is waiting for permission", providerName),
             body: error.localizedDescription,
-            soundEnabled: false)
+            soundEnabled: false,
+            provider: provider)
     }
 }
