@@ -1,0 +1,119 @@
+codex	Codex	Brand-ProviderIcon-codex.png	FFFFFF
+openai	OpenAI	ProviderIcon-codex.svg	0F826E
+azureopenai	Azure OpenAI	ProviderIcon-codex.svg	0078D4
+claude	Claude	Brand-ProviderIcon-claude.svg	FFFFFF
+clinepass	ClinePass	ProviderIcon-clinepass.svg	5487C8
+cursor	Grok Build	ProviderIcon-cursor.svg	F54E00
+opencode	OpenCode	ProviderIcon-opencode.svg	3B82F6
+opencodego	OpenCode Go	ProviderIcon-opencodego.svg	3B82F6
+alibaba	Alibaba	ProviderIcon-alibaba.svg	FF6A00
+alibabatokenplan	Alibaba Token Plan	ProviderIcon-alibaba.svg	FF6A00
+qwencloud	Qwen Cloud	ProviderIcon-qwencloud.svg	615CED
+factory	Droid	ProviderIcon-factory.svg	FF6B35
+fireworks	Fireworks	ProviderIcon-fireworks.svg	F25B1C
+gemini	Gemini	ProviderIcon-gemini.svg	AB87EA
+antigravity	Antigravity	Brand-ProviderIcon-antigravity.png	FFFFFF
+copilot	Copilot	ProviderIcon-copilot.svg	A855F7
+devin	Devin	ProviderIcon-devin.svg	317CFF
+zai	z.ai / GLM	ProviderIcon-zai.svg	E85A6A
+minimax	MiniMax	ProviderIcon-minimax.svg	FE603C
+manus	Manus	ProviderIcon-manus.svg	34322D
+kimi	Kimi Code	ProviderIcon-kimi.svg	FE603C
+kilo	Kilo	ProviderIcon-kilo.svg	F27027
+kiro	Kiro	ProviderIcon-kiro.svg	9046FF
+vertexai	Vertex AI	Brand-ProviderIcon-vertexai.svg	FFFFFF
+augment	Augment	ProviderIcon-augment.svg	1AA049
+jetbrains	JetBrains AI	ProviderIcon-jetbrains.svg	FF3399
+moonshot	Moonshot / Kimi Open Platform	ProviderIcon-kimi.svg	205DEB
+amp	Amp	ProviderIcon-amp.svg	F34E3F
+t3chat	T3 Chat	ProviderIcon-t3chat.svg	F56647
+langdock	Langdock	ProviderIcon-langdock.svg	5A4AE7
+ollama	Ollama	ProviderIcon-ollama.svg	888888
+synthetic	Synthetic	ProviderIcon-synthetic.svg	141414
+openrouter	OpenRouter	ProviderIcon-openrouter.svg	6467F2
+elevenlabs	ElevenLabs	ProviderIcon-elevenlabs.svg	EBEBE6
+warp	Warp	ProviderIcon-warp.svg	938BB4
+windsurf	Windsurf	ProviderIcon-windsurf.svg	34E8BB
+zed	Zed	ProviderIcon-zed.svg	084EFF
+perplexity	Perplexity	ProviderIcon-perplexity.svg	20B2AA
+mimo	Xiaomi MiMo	ProviderIcon-mimo.svg	FF6900
+doubao	Doubao	ProviderIcon-doubao.svg	3370FF
+sakana	Sakana AI	ProviderIcon-sakana.svg	2975DB
+abacus	Abacus AI	ProviderIcon-abacus.svg	814EE8
+mistral	Mistral	Brand-ProviderIcon-mistral.svg	FFFFFF
+deepseek	DeepSeek	ProviderIcon-deepseek.svg	4D6BFE
+deepinfra	DeepInfra	ProviderIcon-deepinfra.svg	2A3275
+codebuff	Codebuff	ProviderIcon-codebuff.svg	00FF95
+venice	Venice	ProviderIcon-venice.svg	3C8FDD
+commandcode	Command Code	ProviderIcon-commandcode.svg	8C4EDD
+qoder	Qoder	ProviderIcon-qoder.svg	10B981
+stepfun	StepFun	ProviderIcon-stepfun.svg	2196F2
+bedrock	AWS Bedrock	Brand-ProviderIcon-bedrock.svg	FFFFFF
+grok	Grok	ProviderIcon-grok.svg	10A37F
+groq	Groq	ProviderIcon-groq.svg	F56844
+llmproxy	LLM Proxy	ProviderIcon-llmproxy.svg	24B47E
+litellm	LiteLLM	ProviderIcon-litellm.svg	4C89F0
+bifrost	Bifrost	ProviderIcon-bifrost.svg	33C09E
+aixy	Aixy	ProviderIcon-aixy.svg	123650
+deepgram	Deepgram	ProviderIcon-deepgram.svg	6467F2
+soniox	Soniox	ProviderIcon-soniox.svg	253772
+poe	Poe	ProviderIcon-poe.svg	5D5CDE
+chutes	Chutes	ProviderIcon-chutes.svg	3184FF
+neuralwatt	Neuralwatt	ProviderIcon-neuralwatt.svg	D55934
+helmcode	Helmcode	ProviderIcon-helmcode.svg	4934E1
+clawrouter	ClawRouter	ProviderIcon-clawrouter.svg	596EF6
+longcat	LongCat	ProviderIcon-longcat.svg	29E154
+sub2api	sub2api	ProviderIcon-sub2api.svg	14B8A6
+wayfinder	Wayfinder	ProviderIcon-wayfinder.svg	10A37F
+zenmux	ZenMux	ProviderIcon-zenmux.svg	6C5CE7
+aiand	ai&	ProviderIcon-aiand.svg	E25C2B
+zoommate	ZoomMate	ProviderIcon-zoommate.svg	0B5CFF
+xai	xAI	ProviderIcon-xai.svg	8E8E93
+xapi	X API	ProviderIcon-xapi.svg	71767B
+notion	Notion AI	ProviderIcon-notion.svg	337EA9
+ibmbob	IBM Bob	ProviderIcon-ibmbob.svg	0E61FA
+nous	Nous Portal	ProviderIcon-nous.svg	D6A55C
+muse	Muse Code	Brand-ProviderIcon-muse.svg	FFFFFF
+coderabbit	CodeRabbit	ProviderIcon-coderabbit.svg	FF5C35
+replicate	Replicate	ProviderIcon-replicate.svg	000000
+huggingface	Hugging Face	ProviderIcon-huggingface.svg	FFD21E
+raycast	Raycast	ProviderIcon-raycast.svg	FF6363
+pi	Pi	ProviderIcon-pi.svg	4D9ABF
+v0	v0	ProviderIcon-v0.svg	111111
+typesafe	TypeSafe	ProviderIcon-typesafe.svg	111111
+hyper	Charm Hyper	ProviderIcon-hyper.svg	FF60FF
+gitkraken	GitKraken AI	ProviderIcon-gitkraken.svg	179287
+futureagi	Future AGI	ProviderIcon-futureagi.svg	7857FC
+devpass	DevPass	ProviderIcon-devpass.svg	2563EB
+atlascloud	Atlas Cloud	ProviderIcon-atlascloud.svg	5975F5
+vercel	Vercel AI Gateway	ProviderIcon-vercel.svg	FFFFFF
+llmman	llmman	ProviderIcon-llmman.svg	6CC5B0
+xkiro	xKiro	ProviderIcon-xkiro.svg	52C99B
+museai	Muse (muse.ai)	ProviderIcon-museai.svg	0668E1
+lithosai	LithosAI	ProviderIcon-lithosai.svg	6B7280
+workbuddy	WorkBuddy	ProviderIcon-workbuddy.svg	0DC8A6
+tavily	Tavily	ProviderIcon-tavily.svg	78B0A1
+linkup	Linkup	ProviderIcon-linkup.svg	202020
+tinyapi	TinyApi	ProviderIcon-tinyapi.svg	F97316
+exa	Exa	ProviderIcon-exa.svg	0143D9
+cosmic	Cosmic AI	ProviderIcon-cosmic.svg	29ABE2
+aerostack	Aerostack	ProviderIcon-aerostack.svg	6366F1
+sailresearch	Sail Research	ProviderIcon-sailresearch.svg	2C4681
+sofya	Sofya	ProviderIcon-sofya.svg	B0B820
+fal	fal	ProviderIcon-fal.svg	7C3AED
+flora	FLORA	ProviderIcon-flora.svg	111111
+parallel	Parallel	ProviderIcon-parallel.svg	1D1C1A
+claudeplatform	Claude Platform	ProviderIcon-claudeplatform.svg	CC7C5E
+munito	Munito	ProviderIcon-munito.svg	702CF6
+traecn	Trae CN	ProviderIcon-traecn.svg	4D7CFE
+chatbox	Chatbox AI	ProviderIcon-chatbox.svg	228BE6
+abliteration	abliteration.ai	ProviderIcon-abliteration.svg	1B1B1B
+opendesign	OpenDesign	ProviderIcon-opendesign.svg	202020
+siliconflow	SiliconFlow	ProviderIcon-siliconflow.svg	6E29F5
+tripo	Tripo	ProviderIcon-tripo.svg	F8CF00
+googledeveloper	Google Developer Program	ProviderIcon-googledeveloper.svg	5B8DEF
+trustedrouter	TrustedRouter	ProviderIcon-trustedrouter.svg	A9CDB9
+morse	Morse	ProviderIcon-morse.svg	44566B
+meshy	Meshy	ProviderIcon-meshy.svg	B3F12A
+higgsfield	Higgsfield	ProviderIcon-higgsfield.svg	C4FF38
+googleaiultra	Google AI Ultra	ProviderIcon-googleaiultra.svg	4285F4

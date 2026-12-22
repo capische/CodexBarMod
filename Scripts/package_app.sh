@@ -575,15 +575,14 @@ strip_release_binary "$APP/Contents/Helpers/CodexBarCLI"
 install_binary "CodexBarClaudeWatchdog" "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
 strip_release_binary "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
 
-# Notifier helper: macOS draws the icon of the sending app, so each provider listed here gets its own small app.
+# Notifier helper: macOS draws the icon of the sending app, so each provider gets its own small app.
 install_notifier() {
-  local provider="$1" name="$2" logo="$3"
+  local provider="$1" name="${2//&/&amp;}"
   local helper="$APP/Contents/Helpers/CodexBarNotifier-${provider}.app"
   mkdir -p "$helper/Contents/MacOS" "$helper/Contents/Resources"
   install_binary "CodexBarNotifier" "$helper/Contents/MacOS/CodexBarNotifier"
   strip_release_binary "$helper/Contents/MacOS/CodexBarNotifier"
-  swift "$ROOT/Scripts/build_notifier_icon.swift" "$ROOT/Sources/CodexBar/Resources/$logo" "$ICON_TARGET" \
-    "$helper/Contents/Resources/Icon.icns"
+  cp "$NOTIFIER_ICONS/${provider}.icns" "$helper/Contents/Resources/Icon.icns"
   cat > "$helper/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -603,7 +602,14 @@ install_notifier() {
 </plist>
 PLIST
 }
-install_notifier claude Claude Brand-ProviderIcon-claude.svg
+NOTIFIER_ICONS="$ROOT/.build/notifier-icons"
+rm -rf "$NOTIFIER_ICONS"
+swift "$ROOT/Scripts/build_notifier_icons.swift" "$ROOT/Scripts/notifier_providers.tsv" \
+  "$ROOT/Sources/CodexBar/Resources" "$ICON_TARGET" "$NOTIFIER_ICONS"
+# Kept current by NotifierProviderManifestTests.
+while IFS=$'\t' read -r notifier_provider notifier_name _; do
+  install_notifier "$notifier_provider" "$notifier_name" </dev/null
+done <"$ROOT/Scripts/notifier_providers.tsv"
 install_widget_extension
 strip_release_binary "$APP/Contents/PlugIns/CodexBarWidget.appex/Contents/MacOS/CodexBarWidget"
 
