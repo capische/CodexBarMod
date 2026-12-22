@@ -8,6 +8,7 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AppNotifications()
     nonisolated static let updateCategoryIdentifier = "codexbar-update-available"
     nonisolated static let resetWakeCategoryIdentifier = "codexbar-reset-wake"
+    nonisolated static let quotaWarningCategoryIdentifier = "codexbar-quota-warning"
 
     private let centerProvider: @Sendable () -> UNUserNotificationCenter
     private let logger = CodexBarLog.logger(LogCategories.notifications)
@@ -116,17 +117,39 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         self.openUpdateSettings?()
     }
 
-    nonisolated static func presentationOptions(categoryIdentifier: String) -> UNNotificationPresentationOptions {
-        [self.updateCategoryIdentifier, self.resetWakeCategoryIdentifier].contains(categoryIdentifier)
-            ? [.banner, .list]
-            : []
+    nonisolated static func presentationOptions(
+        categoryIdentifier: String,
+        hasSound: Bool) -> UNNotificationPresentationOptions
+    {
+        switch categoryIdentifier {
+        case self.updateCategoryIdentifier, self.resetWakeCategoryIdentifier: [.banner, .list]
+        case self.quotaWarningCategoryIdentifier where hasSound: [.sound]
+        default: []
+        }
+    }
+
+    nonisolated static func makeNotificationContent(
+        title: String,
+        body: String,
+        badge: NSNumber? = nil,
+        soundEnabled: Bool,
+        categoryIdentifier: String) -> UNMutableNotificationContent
+    {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = soundEnabled ? .default : nil
+        content.badge = badge
+        content.categoryIdentifier = categoryIdentifier
+        return content
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification) async -> UNNotificationPresentationOptions
     {
-        Self.presentationOptions(categoryIdentifier: notification.request.content.categoryIdentifier)
+        let content = notification.request.content
+        return Self.presentationOptions(categoryIdentifier: content.categoryIdentifier, hasSound: content.sound != nil)
     }
 
     nonisolated func userNotificationCenter(
@@ -164,12 +187,12 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         let logger = self.logger
 
         Task { @MainActor in
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = soundEnabled ? .default : nil
-            content.badge = badge
-            content.categoryIdentifier = categoryIdentifier
+            let content = Self.makeNotificationContent(
+                title: title,
+                body: body,
+                badge: badge,
+                soundEnabled: soundEnabled,
+                categoryIdentifier: categoryIdentifier)
             // Show the provider logo as the banner thumbnail so the provider is recognizable at a glance.
             if let provider, let attachment = ProviderNotificationIcon.attachment(for: provider) {
                 content.attachments = [attachment]
@@ -206,12 +229,14 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// Buttons and badges belong to CodexBar itself, so those notifications never go through a helper.
+    /// Quota warnings have neither; their category only routes the foreground sound.
     private func postWithNotifier(
         _ content: UNNotificationContent,
         identifier: String,
         provider: UsageProvider?) async -> Bool
     {
-        guard let provider, content.categoryIdentifier.isEmpty, content.badge == nil,
+        guard let provider, content.badge == nil,
+              ["", Self.quotaWarningCategoryIdentifier].contains(content.categoryIdentifier),
               let notifier = ProviderNotifier(provider: provider)
         else { return false }
         switch await notifier.post(.init(

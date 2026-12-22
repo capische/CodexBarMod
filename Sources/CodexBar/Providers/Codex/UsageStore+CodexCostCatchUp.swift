@@ -59,8 +59,6 @@ extension UsageStore {
         self.codexCostCatchUpToken = token
         self.codexCostCatchUpScopeSignature = scopeSignature
         self.codexCostCatchUpMode = mode
-        self.codexCostCatchUpStopRequested = false
-        self.codexCostCatchUpPassIsRunning = false
         let priority: TaskPriority = mode == .accelerated ? .utility : .background
         self.codexCostCatchUpTask = Task(priority: priority) { @MainActor [weak self] in
             guard let self else { return }
@@ -210,8 +208,7 @@ extension UsageStore {
                         .warning("Codex cost catch-up final snapshot failed: \(message)")
                     return
                 }
-                status = publishedStatus
-                guard status.pending else { return }
+                guard publishedStatus.pending else { return }
             } catch is CancellationError {
                 return
             } catch {
@@ -272,7 +269,7 @@ extension UsageStore {
             throw CancellationError()
         }
         guard let result,
-              result.snapshot.historyCoverageIsEstablished,
+              result.snapshot.historyCoverageIsEstablished || result.snapshot.hasSettledMissingParentGap,
               result.staleSnapshotUpdatedAt == nil,
               self.tokenAccountingScopeIsCurrent(result.accounting, for: .codex)
         else { return nil }
@@ -282,7 +279,8 @@ extension UsageStore {
             self.lastTokenFetchAt[.codex] = lastRefreshAt
             self.lastTokenFetchScope[.codex] = context.scopeSignature
         }
-        if snapshot.daily.isEmpty, snapshot.meteredCostUSD == nil {
+        // A settled fork gap with no rows is a zero lower bound, so it is published like usage.
+        if snapshot.daily.isEmpty, snapshot.meteredCostUSD == nil, !snapshot.hasSettledMissingParentGap {
             self.publishTokenSnapshot(nil, for: .codex, accounting: result.accounting)
             self.tokenErrors[.codex] = Self.tokenCostNoDataMessage(for: .codex)
         } else {
@@ -406,6 +404,8 @@ extension UsageStore {
             await Task.yield()
             return
         }
+        // Automatic bursts are followed by a long rest; do not keep the decoded ledger for it.
+        self.scheduleMemoryPressureRelief()
         try await Task.sleep(for: .seconds(seconds))
     }
 }

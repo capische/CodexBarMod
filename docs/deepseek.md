@@ -16,8 +16,9 @@ endpoints.
 ## Data sources
 
 1. **Optional API key** supplied via `DEEPSEEK_API_KEY` / `DEEPSEEK_KEY`, or selected from DeepSeek token accounts in `~/.codexbar/config.json`.
-   Auto uses the API balance path when a key is configured, including on Linux. Explicit Web mode
-   still requires macOS browser support; an API key alone does not provide detailed website usage.
+   Auto uses the API balance path when a key is configured, including on Linux. An API key alone
+   does not provide detailed website usage. Without an API key, Linux Auto and Web can use an explicit
+   Platform token. Browser profile discovery requires macOS.
 2. **API-key balance endpoint**
    - `GET https://api.deepseek.com/user/balance`
    - Request headers: `Authorization: Bearer <api key>`, `Accept: application/json`
@@ -102,6 +103,8 @@ Full Disk Access grants broad access to files on your Mac. It is not necessarily
   **Usage & Spend**. Amounts retain their reported billing currency; the monthly fallback keeps its **This month**
   label and Gregorian UTC reporting dates. A balance-only refresh does not establish zero spend. Missing detailed
   usage and browser-profile changes clear the spend projection, while the remaining balance stays independent.
+- Shorter cost windows retain each feed's billing calendar and signed daily adjustments. The UTC monthly fallback does not shift to the local-log bucket time zone, and credits are not turned into zero-dollar days.
+- Signed adjustments contribute to net totals. Existing cost charts plot non-negative spend; they do not draw negative adjustment bars.
 - Per-model spend uses the same reporting period and currency as detailed usage: **Last 30 days** for the preferred
   endpoints, or **This month** for monthly fallback. These are Platform-account totals across API keys. Missing or
   invalid model costs are omitted; a reported zero is retained.
@@ -114,7 +117,8 @@ Full Disk Access grants broad access to files on your Mac. It is not necessarily
 - When multiple currencies are present, USD is shown preferentially.
 - If total balance is zero, CodexBar shows an add-credits message. If balance is nonzero but `is_available` is false, it shows "Balance unavailable for API calls".
 - There is no session or weekly window — DeepSeek does not expose per-window quota via API. The legacy menu-bar icon
-  uses the neutral DeepSeek glyph instead of interpreting balance availability as quota progress. Numeric balance,
+  uses the neutral DeepSeek glyph instead of interpreting balance availability as quota progress. The provider-switcher
+  tab likewise omits the percentage meter for balance-only readings, which have no quota denominator. Numeric balance,
   add-credits warnings, and the binary `primary` window in JSON remain unchanged.
 - Token-account selection injects the selected key into the fetch environment; otherwise CodexBar reads `DEEPSEEK_API_KEY` / `DEEPSEEK_KEY`.
 

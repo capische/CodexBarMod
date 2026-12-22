@@ -161,6 +161,11 @@
 "Gateway region" = "Ağ geçidi bölgesi";
 "Gemini CLI not found" = "Gemini CLI bulunamadı";
 "General" = "Genel";
+
+"Network proxy" = "Ağ proxy’si";
+"Proxy (optional)" = "Proxy (isteğe bağlı)";
+"Leave empty to use the system proxy. Restart CodexBar to apply changes." = "Sistem proxy’sini kullanmak için boş bırakın. Değişiklikleri uygulamak için CodexBar’ı yeniden başlatın.";
+"HTTP, HTTPS or SOCKS5 host:port. No proxy authentication. Remote requests fail if the proxy is unavailable. Localhost, loopback, link-local and .local destinations connect directly." = "HTTP, HTTPS veya SOCKS5 host:port. Proxy kimlik doğrulaması desteklenmez. Proxy kullanılamıyorsa uzak istekler başarısız olur. Localhost, loopback, link-local ve .local hedeflerine doğrudan bağlanılır.";
 "GitHub" = "GitHub";
 "GitHub Copilot Login" = "GitHub Copilot girişi";
 "GitHub Login" = "GitHub girişi";
@@ -362,6 +367,7 @@
 "cost_comparison_periods_title" = "Daha kısa karşılaştırma dönemlerini göster";
 "cost_comparison_periods_subtitle" = "Seçilen geçmiş aralığına sığdığında 7, 30 ve 90 günlük toplamları ekler. Bu toplamlar aynı yerel taramayı yeniden kullanır.";
 "cost_auto_refresh_info" = "Otomatik yenileme: genel aralık (en az 5 dk) · Zaman aşımı: 10 dk";
+"claude_cli_refresh_caption" = "Daha kısa bir aralık seçseniz bile arka planda yenileme sırasında CLI verileri 15 dakikaya kadar yeniden kullanılabilir. Şimdi kontrol etmek için Yenile’ye tıklayın.";
 "refresh_interval_title" = "Yenileme aralığı";
 "manual_refresh_hint" = "Otomatik yenileme kapalı; menüdeki Yenile komutunu kullanın.";
 "refresh_on_open_title" = "Menü açıldığında yenile";
@@ -617,9 +623,11 @@
 "openai_cookies_caption" = "Son OpenAI çerez alma girişimindeki içe aktarma ve WebKit tarama günlükleri.";
 "no_log_yet" = "Henüz günlük yok. Bir içe aktarım çalıştırmak için Sağlayıcılar → Codex bölümünde OpenAI çerezlerini güncelleyin.";
 "section_caches" = "Önbellekler";
-"caches_caption" = "Önbelleğe alınmış maliyet tarama sonuçlarını veya tarayıcı çerez önbelleklerini temizleyin.";
+"caches_caption" = "Yerel maliyet geçmişini veya önbellekteki tarayıcı çerezlerini temizleyin.";
 "clear_cookie_cache" = "Çerez önbelleğini temizle";
-"clear_cost_cache" = "Maliyet önbelleğini temizle";
+"clear_cost_cache" = "Maliyet geçmişini temizle";
+"clear_cost_cache_confirmation" = "Tüm hesapların maliyet geçmişi temizlensin mi?";
+"clear_cost_cache_warning" = "Sıkıştırılmış Codex oturumlarının maliyet bilgileri geri yüklenemez.";
 "section_notifications" = "Bildirimler";
 "notifications_caption" = "5 saatlik oturum penceresi için test bildirimlerini tetikleyin (tükendi/geri yüklendi).";
 "post_depleted" = "Tükendi bildirimi gönder";
@@ -937,6 +945,9 @@
 "Access key ID" = "Erişim anahtarı kimliği";
 "Add Account" = "Hesap ekle";
 "Adding Account…" = "Hesap ekleniyor…";
+"Weekly limit reached" = "Haftalık sınıra ulaşıldı";
+"antigravity_cli_install" = "Antigravity CLI için agy v1.5.22 veya üzerini yükleyin ya da bu sürüme güncelleyin.";
+"antigravity_cli_run_command" = "Terminalde %@ komutunu çalıştırın, ardından CodexBar’ı yenileyin.";
 "Antigravity login failed" = "Antigravity girişi başarısız";
 "Antigravity login timed out" = "Antigravity girişi zaman aşımına uğradı";
 "Auth source" = "Kimlik doğrulama kaynağı";
@@ -1987,6 +1998,7 @@
 "Current" = "Mevcut";
 "Refill" = "Yeniden doldurma";
 "Monthly credits" = "Aylık Krediler";
+"No cap" = "Sınır yok";
 "Nous Portal cost summary is not available." = "Nous Portal maliyet özeti mevcut değil.";
 "Rolling" = "Yuvarlanma";
 "Voices" = "Sesler";
@@ -2034,6 +2046,7 @@
 "Five-hour quota" = "Beş saatlik Kota";
 "Weekly tokens" = "Haftalık token";
 "Synthetic cost summary is not supported." = "Synthetic maliyet özeti desteklenmiyor.";
+"Unlimited" = "Sınırsız";
 "Add-on credits" = "Eklenti Krediler";
 "Store multiple Replicate Cookie headers." = "Birden fazla Replicate Cookie başlığını saklayın.";
 "Fuel Pack" = "Yakıt Paketi";
@@ -2158,7 +2171,7 @@
 
 "Add folder…" = "Klasör ekle…";
 "Additional Gemini profile homes" = "Ek Gemini profil ana dizinleri";
-"Optional. Select each profile's .gemini folder to combine local token and cost history. The primary home is always included. Does not change sign-in or quotas." = "İsteğe bağlı. Yerel token ve maliyet geçmişini birleştirmek için her profilin .gemini klasörünü seçin. Birincil ana dizin her zaman dahil edilir. Oturum açma bilgilerini veya kotaları değiştirmez.";
+"Optional. Select each profile's Gemini folder (usually .gemini; for T3 Code, the profile folder containing antigravity-acp) to combine local token and cost history. The primary home is always included. Does not change sign-in or quotas." = "İsteğe bağlı. Yerel token ve maliyet geçmişini birleştirmek için her profilin Gemini klasörünü (genellikle .gemini; T3 Code'da antigravity-acp içeren profil klasörünü) seçin. Birincil ana dizin her zaman dahil edilir. Oturum açma bilgilerini veya kotaları değiştirmez.";
 
 /* Selected browser profile */
 "Browser profile" = "Tarayıcı profili";
@@ -2632,6 +2645,7 @@
 "TrustedRouter request failed. Try refreshing later." = "TrustedRouter isteği başarısız oldu. Daha sonra yeniden yenileyin.";
 "TrustedRouter returned an unrecognized response. Update CodexBar and try again." = "TrustedRouter tanınmayan bir yanıt döndürdü. CodexBar’ı güncelleyip tekrar deneyin.";
 "MiMo returned an unrecognized response. Update CodexBar and try again." = "MiMo tanınmayan bir yanıt döndürdü. CodexBar’ı güncelleyip tekrar deneyin.";
+"International" = "Uluslararası";
 "China mainland" = "Çin ana karası";
 "Singapore" = "Singapur";
 "MiMo is rate limiting requests. Try again later." = "MiMo istek sıklığını sınırlıyor. Daha sonra tekrar deneyin.";
@@ -2652,6 +2666,16 @@
 "Morse is rate limiting requests. Try again later." = "Morse istek sıklığını sınırlıyor. Daha sonra tekrar deneyin.";
 "Morse request failed. Try refreshing later." = "Morse isteği başarısız oldu. Daha sonra yeniden yenileyin.";
 "Morse returned an unrecognized response. Update CodexBar and try again." = "Morse tanınmayan bir yanıt döndürdü. CodexBar’ı güncelleyip tekrar deneyin.";
+"Higgsfield" = "Higgsfield";
+"Show Higgsfield usage" = "Higgsfield kullanımını göster";
+"Run higgsfield auth login and select a workspace with higgsfield workspace set <id>." = "higgsfield auth login komutunu çalıştırın ve higgsfield workspace set <id> ile bir çalışma alanı seçin.";
+"Higgsfield is rate limiting requests. Try again later." = "Higgsfield istek sıklığını sınırlıyor. Daha sonra tekrar deneyin.";
+"Higgsfield request failed. Try refreshing later." = "Higgsfield isteği başarısız oldu. Daha sonra yeniden yenileyin.";
+"Higgsfield returned an unrecognized response. Update CodexBar and try again." = "Higgsfield tanınmayan bir yanıt döndürdü. CodexBar’ı güncelleyip tekrar deneyin.";
+"Google AI Ultra" = "Google AI Ultra";
+"Show Google AI Ultra usage" = "Google AI Ultra kullanımını göster";
+"Monthly allowance" = "Aylık kota";
+"Google AI Ultra cost summary is not available." = "Google AI Ultra maliyet özeti kullanılamıyor.";
 "cache_savings_title" = "API liste fiyatlarıyla önbellek tasarrufu";
 "cache_savings_help" = "Aynı istemlerin API liste fiyatlarıyla normal girdi olarak ücretlendirilme tahmini; abonelik ücretlerinden ayrıdır. Bilinmeyen önbellek yazma süreleri için bir saatlik tarife kullanılır. Fiyatı veya API fiyatı olmayan istekler hariç tutulur.";
 "cache_savings_ratio" = "Tasarruf / aynı isteklerin API maliyeti: %@×.";
@@ -2666,6 +2690,8 @@
 "Weekly reset" = "Haftalık sıfırlama";
 "G W" = "G H";
 "C/G W" = "C/G H";
+"G 5h" = "G 5sa";
+"C/G 5h" = "C/G 5sa";
 "Gemini weekly" = "Gemini haftalık";
 "Claude/GPT weekly" = "Claude/GPT haftalık";
 "Gemini 5-hour" = "Gemini 5 saatlik";

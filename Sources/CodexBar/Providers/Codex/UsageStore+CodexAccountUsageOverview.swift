@@ -1,6 +1,17 @@
 import CodexBarCore
 import Foundation
 
+@MainActor
+final class CodexAccountRefreshBatch {
+    let accountIDs: Set<String>
+    var completed = false
+    var generation: UInt64?
+
+    init(accountIDs: Set<String>) {
+        self.accountIDs = accountIDs
+    }
+}
+
 extension UsageStore {
     func codexAccountUsageOverview(
         onRefresh: @escaping (Set<String>) -> Void) -> ProviderAccountUsageOverview?
@@ -11,12 +22,13 @@ extension UsageStore {
         let projection = self.codexVisibleAccountProjectionWithCurrentManagedAuth()
         let accounts = projection.visibleAccounts
         guard accounts.count > 1 else { return nil }
-        let labels = CodexAccountSwitcherLabeling.labels(
-            for: accounts, hidePersonalInfo: self.settings.hidePersonalInfo)
         let ordinals = CodexAccountSwitcherLabeling.ordinals(for: accounts)
-        let records = Self.codexAccountSnapshots(self.codexAccountSnapshots, reconciledWith: projection)
+        let labels = CodexAccountSwitcherLabeling.labels(
+            for: accounts, ordinals: ordinals, hidePersonalInfo: self.settings.hidePersonalInfo)
+        let records = Dictionary(grouping: Self.codexAccountSnapshots(
+            self.codexAccountSnapshots, reconciledWith: projection), by: \.id)
         let rows = accounts.map { account in
-            let matches = records.filter { $0.id == account.id }
+            let matches = records[account.id] ?? []
             let record = matches.count == 1 ? matches.first : nil
             let sourceLabel = PersonalInfoRedactor.redactEmails(
                 in: record?.sourceLabel, isEnabled: self.settings.hidePersonalInfo)
@@ -64,7 +76,7 @@ extension UsageStore {
             onRefresh: onRefresh)
     }
 
-    func refreshCodexAccountsForSettings(_ accountIDs: Set<String>, allowDisabled: Bool = false) async {
+    func refreshCodexAccounts(_ accountIDs: Set<String>, allowDisabled: Bool = false) async {
         guard !accountIDs.isEmpty, !self.shouldUseAmbientCodexPATForUsage(),
               self.codexSettingsRefreshingAccountIDs.isEmpty,
               allowDisabled || self.isEnabled(.codex)
@@ -73,8 +85,13 @@ extension UsageStore {
         var remaining = projection.visibleAccounts.filter { accountIDs.contains($0.id) }
         guard !remaining.isEmpty else { return }
         let configRevision = self.settings.providerConfigRevision(for: .codex)
-        self.codexSettingsRefreshingAccountIDs = Set(remaining.map(\.id))
-        defer { self.codexSettingsRefreshingAccountIDs = [] }
+        let refresh = CodexAccountRefreshBatch(accountIDs: Set(remaining.map(\.id)))
+        self.codexAccountRefreshBatch = refresh
+        self.codexSettingsRefreshingAccountIDs = refresh.accountIDs
+        defer {
+            self.codexSettingsRefreshingAccountIDs = []
+            self.codexAccountRefreshBatch = nil
+        }
         while !remaining.isEmpty, !Task.isCancelled,
               self.settings.providerConfigRevision(for: .codex) == configRevision,
               allowDisabled || self.isEnabled(.codex)
@@ -82,11 +99,18 @@ extension UsageStore {
             let batch = self.limitedCodexVisibleAccounts(
                 remaining,
                 snapshots: self.codexAccountSnapshots,
-                activeVisibleAccountID: projection.activeVisibleAccountID)
+                activeVisibleAccountID: projection.activeVisibleAccountID,
+                pinnedIDs: [])
             let batchIDs = Set(batch.map(\.id))
-            await self.refreshProvider(.codex, allowDisabled: allowDisabled, codexAccountIDs: batchIDs)
+            await self.refreshProvider(
+                .codex, allowDisabled: allowDisabled, codexAccountIDs: batchIDs, codexAccountBatch: refresh)
+            guard let generation = refresh.generation,
+                  self.providerRefreshCoordinator.isCurrent(generation, for: .codex)
+            else { return }
             remaining.removeAll { batchIDs.contains($0.id) }
             self.codexSettingsRefreshingAccountIDs.subtract(batchIDs)
         }
+        refresh.completed = remaining.isEmpty && !Task.isCancelled &&
+            self.settings.providerConfigRevision(for: .codex) == configRevision
     }
 }

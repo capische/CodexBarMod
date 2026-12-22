@@ -231,7 +231,10 @@ public enum ClaudeProviderDescriptor {
                     supportsInlineTokenCostDashboard: true,
                     showsQuotaWeekCost: true),
                 optionalDetails: ProviderOptionalDetailsPresentation(
-                    hiddenTitlesWithoutOptionalUsage: [ClaudeCloudCreditsSnapshot.detailTitle],
+                    hiddenTitlesWithoutOptionalUsage: [
+                        ClaudeCloudCreditsSnapshot.detailTitle,
+                        ClaudeDuetCreditSnapshot.detailTitle,
+                    ],
                     costSummaryTitles: ["Usage summary", "Cost items"])),
             fetchPlan: ProviderFetchPlan(
                 sourceModes: [.auto, .api, .web, .cli, .oauth],
@@ -267,6 +270,11 @@ public enum ClaudeProviderDescriptor {
     private static func resolveFallbackError(_ previous: Error?, _ current: Error) -> Error {
         if ClaudeOAuthFetchError.isCancellation(current) { return current }
         if let previous, case ClaudeOAuthCredentialsError.credentialsChanged = previous { return previous }
+        if let unreadable = previous as? ClaudeOAuthUnreadableCredentialsError,
+           unreadable.message.hasPrefix(ClaudeOAuthUnreadableCredentialsError.changedWithoutConsentDescriptionPrefix)
+        {
+            return unreadable
+        }
         return current
     }
 
@@ -471,7 +479,7 @@ public enum ClaudeProviderDescriptor {
         return plan.compatibilityStrategy ?? ClaudeUsageStrategy(dataSource: selectedDataSource, useWebExtras: false)
     }
 
-    private static func sourceDataSource(from mode: ProviderSourceMode) -> ClaudeUsageDataSource {
+    package static func sourceDataSource(from mode: ProviderSourceMode) -> ClaudeUsageDataSource {
         switch mode {
         case .auto, .statusline:
             .auto
@@ -640,7 +648,7 @@ struct ClaudeOAuthFetchStrategy: ProviderFetchStrategy {
             return false
         } catch ClaudeOAuthCredentialsError.notFound, ClaudeOAuthCredentialsError.mcpOAuthOnlyKeychain {
             return true
-        } catch ClaudeOAuthCredentialsError.credentialsChanged {
+        } catch ClaudeOAuthCredentialsError.credentialsChanged, is ClaudeOAuthUnreadableCredentialsError {
             return true
         } catch {
             // A malformed, unreadable, or otherwise unusable direct credential remains an explicit
@@ -804,7 +812,7 @@ struct ClaudeOAuthFetchStrategy: ProviderFetchStrategy {
         #endif
     }
 
-    fileprivate static func snapshot(
+    static func snapshot(
         from usage: ClaudeUsageSnapshot,
         dataConfidence: UsageDataConfidence = .unknown,
         includeOptionalUsage: Bool = true) -> UsageSnapshot
@@ -826,6 +834,9 @@ struct ClaudeOAuthFetchStrategy: ProviderFetchStrategy {
         }
         if includeOptionalUsage {
             details += usage.cloudCredits?.detailSections(now: usage.updatedAt) ?? []
+            if let duetCredit = usage.duetCredit?.detailSection(now: usage.updatedAt) {
+                details.append(duetCredit)
+            }
         }
         let snapshot = UsageSnapshot(
             primary: usage.primary,
@@ -839,14 +850,6 @@ struct ClaudeOAuthFetchStrategy: ProviderFetchStrategy {
             identity: identity,
             dataConfidence: dataConfidence)
         return usage.subscriptionMetadata?.applying(to: snapshot) ?? snapshot
-    }
-
-    static func _snapshotForTesting(
-        from usage: ClaudeUsageSnapshot,
-        dataConfidence: UsageDataConfidence = .unknown,
-        includeOptionalUsage: Bool = true) -> UsageSnapshot
-    {
-        self.snapshot(from: usage, dataConfidence: dataConfidence, includeOptionalUsage: includeOptionalUsage)
     }
 }
 

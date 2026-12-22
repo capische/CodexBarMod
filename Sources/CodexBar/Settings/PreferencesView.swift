@@ -64,6 +64,7 @@ struct PreferencesView: View {
     /// than from a `GeometryReader`: SwiftUI hands the top safe-area inset to the detail scroll view as
     /// a content inset, so a proxy read inside this column returns zero and collapses the cover.
     @State private var detailTitlebarInset: CGFloat = 0
+    @FocusState private var searchFocused: Bool
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     /// The persisted width, guarded against out-of-range values (edited defaults,
@@ -114,8 +115,11 @@ struct PreferencesView: View {
         .id(self.settings.appLanguage)
         .codexBarLocalized()
         .background {
-            SettingsWindowAppearanceBridge(colorScheme: self.colorScheme, windowTitle: self.selection.title)
-                .allowsHitTesting(false)
+            SettingsWindowAppearanceBridge(colorScheme: self.colorScheme, windowTitle: self.selection.title) {
+                self.columnVisibility = .all
+                self.searchFocused = true
+            }
+            .allowsHitTesting(false)
         }
         .onAppear {
             self.ensureValidSelection()
@@ -129,17 +133,22 @@ struct PreferencesView: View {
         }
     }
 
+    private var sidebar: some View {
+        SettingsSidebarView(
+            settings: self.settings,
+            store: self.store,
+            selection: self.$selection.pane,
+            onSelectAbout: { self.selection.requestAboutRoot() },
+            showsSortToolbar: self.columnVisibility != .detailOnly,
+            searchFocused: self.$searchFocused)
+    }
+
     /// macOS 26+: a standard split view, so the sidebar, toolbar, search field and scroll edge
     /// effects all come from the system and adopt Liquid Glass natively.
     @available(macOS 26.0, *)
     private var splitViewLayout: some View {
         NavigationSplitView(columnVisibility: self.$columnVisibility) {
-            SettingsSidebarView(
-                settings: self.settings,
-                store: self.store,
-                selection: self.$selection.pane,
-                onSelectAbout: { self.selection.requestAboutRoot() },
-                showsSortToolbar: self.columnVisibility != .detailOnly)
+            self.sidebar
                 .modifier(SettingsSidebarSizing(width: self.$sidebarWidth))
         } detail: {
             self.detailView
@@ -171,14 +180,10 @@ struct PreferencesView: View {
             // no floating card chrome. The material ignores the safe area so it runs up
             // behind the transparent titlebar. The width is user-resizable via the
             // input-only drag strip overlaid on the detail pane's leading edge.
-            SettingsSidebarView(
-                settings: self.settings,
-                store: self.store,
-                selection: self.$selection.pane,
-                onSelectAbout: { self.selection.requestAboutRoot() })
+            self.sidebar
                 .frame(width: self.clampedSidebarWidth)
                 .background {
-                    SettingsSidebarMaterial()
+                    SettingsMaterial(.sidebar)
                         .ignoresSafeArea()
                 }
 
@@ -197,7 +202,7 @@ struct PreferencesView: View {
                 // detail-side titlebar region has a stable backing in every pane and appearance. The
                 // zero-sized reader reports the window's titlebar height so the cover below matches it.
                 .background {
-                    SettingsDetailMaterial()
+                    SettingsMaterial(.windowBackground)
                         .ignoresSafeArea()
                         .overlay {
                             SettingsTitlebarInsetReader(inset: self.$detailTitlebarInset)
@@ -208,7 +213,7 @@ struct PreferencesView: View {
                 // below it — matching the sidebar's clean top edge instead of riding up over the window
                 // title. The window draws its title above this cover.
                 .overlay(alignment: .top) {
-                    SettingsDetailTitlebarCoverMaterial()
+                    SettingsMaterial(.headerView, blendingMode: .withinWindow)
                         .frame(height: self.detailTitlebarInset)
                         .frame(maxWidth: .infinity)
                         .ignoresSafeArea(edges: .top)
@@ -256,7 +261,7 @@ struct PreferencesView: View {
         case .menu:
             MenuPane(settings: self.settings, store: self.store)
         case .advanced:
-            AdvancedPane(settings: self.settings, store: self.store)
+            AdvancedPane(settings: self.settings)
         case .hooks:
             HooksPane(settings: self.settings)
         case .plugins:
@@ -351,11 +356,10 @@ enum SettingsWindowAppearance {
         // dropping inherited accessibility attributes, then restore KVO inheritance.
         window.appearance = application.effectiveAppearance
         scheduleReset { [weak window] in
-            if let window {
-                SettingsWindowSizing.enforceMinimumSize(window)
-            }
-            window?.appearance = nil
-            window?.viewsNeedDisplay = true
+            guard let window else { return }
+            SettingsWindowSizing.enforceMinimumSize(window)
+            window.appearance = nil
+            window.viewsNeedDisplay = true
         }
     }
 
@@ -371,12 +375,14 @@ enum SettingsWindowAppearance {
 struct SettingsWindowAppearanceBridge: NSViewRepresentable {
     let colorScheme: ColorScheme
     let windowTitle: String
+    let focusSearch: () -> Void
 
     func makeNSView(context: Context) -> SettingsWindowAppearanceView {
         SettingsWindowAppearanceView()
     }
 
     func updateNSView(_ nsView: SettingsWindowAppearanceView, context: Context) {
+        nsView.focusSearch = self.focusSearch
         nsView.refreshWindowAppearance(for: self.colorScheme, windowTitle: self.windowTitle)
     }
 }
@@ -386,6 +392,17 @@ final class SettingsWindowAppearanceView: NSView {
     private let scheduleReset: SettingsWindowAppearance.ResetScheduler
     private var colorScheme: ColorScheme?
     private var windowTitle: String?
+    var focusSearch: (() -> Void)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard let window, window.isKeyWindow, event.window === window,
+              event.type == .keyDown, event.charactersIgnoringModifiers == "f",
+              event.modifierFlags.intersection([.command, .control, .option, .shift, .function]) == .command,
+              !(window.firstResponder is NSText), let focusSearch
+        else { return super.performKeyEquivalent(with: event) }
+        focusSearch()
+        return true
+    }
 
     init(scheduleReset: @escaping SettingsWindowAppearance.ResetScheduler = SettingsWindowAppearance.scheduleReset) {
         self.scheduleReset = scheduleReset
@@ -411,7 +428,6 @@ final class SettingsWindowAppearanceView: NSView {
                 name: NSWindow.didUpdateNotification,
                 object: window)
         }
-        self.configureWindowStyle()
         self.refreshWindowAppearance()
     }
 
@@ -520,42 +536,24 @@ struct SettingsHistoryButtons: View {
 }
 
 @MainActor
-private struct SettingsSidebarMaterial: NSViewRepresentable {
+private struct SettingsMaterial: NSViewRepresentable {
+    let material: NSVisualEffectView.Material
+    let blendingMode: NSVisualEffectView.BlendingMode
+
+    init(_ material: NSVisualEffectView.Material, blendingMode: NSVisualEffectView.BlendingMode = .behindWindow) {
+        self.material = material
+        self.blendingMode = blendingMode
+    }
+
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
-        self.configure(view)
+        self.updateNSView(view, context: context)
         return view
     }
 
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        self.configure(nsView)
-    }
-
-    private func configure(_ view: NSVisualEffectView) {
-        view.material = .sidebar
-        view.blendingMode = .behindWindow
-        view.state = .followsWindowActiveState
-    }
-}
-
-/// Opaque window-background backing for the detail column. Because the detail panes hide their
-/// grouped-Form scroll background and the window uses a transparent full-size titlebar, the detail
-/// needs its own backing so scrolling content cannot render through the titlebar region.
-@MainActor
-private struct SettingsDetailMaterial: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        self.configure(view)
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        self.configure(nsView)
-    }
-
-    private func configure(_ view: NSVisualEffectView) {
-        view.material = .windowBackground
-        view.blendingMode = .behindWindow
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.material = self.material
+        view.blendingMode = self.blendingMode
         view.state = .followsWindowActiveState
     }
 }
@@ -604,27 +602,5 @@ private struct SettingsTitlebarInsetReader: NSViewRepresentable {
                 self.inset = value
             }
         }
-    }
-}
-
-/// The titlebar strip over the detail column. Blends *within* the window so scrolled Form content frosts
-/// as it passes underneath, the way a standard macOS toolbar treats content scrolling under it, instead of
-/// being cut off against a flat fill.
-@MainActor
-private struct SettingsDetailTitlebarCoverMaterial: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        self.configure(view)
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        self.configure(nsView)
-    }
-
-    private func configure(_ view: NSVisualEffectView) {
-        view.material = .headerView
-        view.blendingMode = .withinWindow
-        view.state = .followsWindowActiveState
     }
 }

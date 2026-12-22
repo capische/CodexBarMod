@@ -52,7 +52,9 @@ Plugin permission errors retain recovery advice for each blocked browser. A decr
 denial only for that same browser; Safari points to Full Disk Access while Chromium profile denials point to
 Files & Folders. A working session from another browser still wins over these permission errors.
 Safari needs filesystem access (potentially Full Disk Access), while Firefox and Zen read unencrypted cookie stores;
-none of those browsers needs a Safe Storage Keychain grant. A denied or unavailable store remains skippable.
+none of those browsers needs a Safe Storage Keychain grant. Firefox and Zen detection checks visible folders
+under `Profiles/` for `cookies.sqlite`, including custom profile names, without opening the database.
+A denied or unavailable store remains skippable.
 Restrict a provider to a browser subset only with a documented technical reason next to the code. WorkBuddy retains
 Chrome because its sessions bind to the Chrome User-Agent supplied by the host; Devin reads Chromium local storage
 rather than cookies. Preserve explicit browser/profile pickers and full-catalog preferred orderings.
@@ -171,6 +173,10 @@ A provider declares a pipeline of strategies, in priority order. Each strategy:
 - fetches `UsageSnapshot` (and optional credits/dashboard)
 - can be filtered by CLI `--source` or app settings
 
+For direct HTTPS web requests, `hasDirectWebSource` checks the same credentials as the fetch strategy.
+Keep it free of browser discovery and cache reads. The Linux CLI checks this before allowing a web source.
+Auto can also use an available non-web strategy.
+
 The pipeline resolves to the best available strategy, and falls back on failure when allowed.
 Each run returns a `ProviderFetchOutcome` with **attempts + errors** for debug UI and CLI `--verbose`.
 Strategies are available and stop after a fetch error by default, letting fetch-time validation report precise errors.
@@ -189,6 +195,12 @@ Expose a narrow set of protocols/structs that provider implementations can use:
 - `LoggerAPI`: scoped logger + redaction helpers
 
 Rule: providers do not talk to `FileManager`, `Security`, or “browser internals” directly unless they *are* the host API implementation.
+
+Provider-owned URLSession requests use `proxyData(for:delegate:)` (also used by `ProviderHTTPClient`) so
+app and CLI proxy selection cannot bypass a provider's cookie, redirect or credential policy. Callback-based
+clients use `ProviderNetworkProxy.session(for:copying:)` and invalidate any returned replacement after the
+request. Redirect delegates that permit cross-origin navigation also check
+`ProviderNetworkProxy.allowsRedirect(from:to:)` before forwarding. See [network proxy settings](configuration.md#network-proxy).
 
 ## Provider-specific code layout
 - `Sources/CodexBarCore/Providers/<ProviderID>/`

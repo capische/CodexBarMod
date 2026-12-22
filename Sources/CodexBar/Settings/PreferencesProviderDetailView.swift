@@ -1,11 +1,6 @@
 import CodexBarCore
 import SwiftUI
 
-enum ProviderMetricInlinePresentation: Equatable {
-    case progress
-    case status(String)
-}
-
 @MainActor
 struct ProviderDetailView<SupplementaryContent: View>: View {
     private struct ModelLimitsIdentity: Hashable {
@@ -18,75 +13,21 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
     @Binding var isEnabled: Bool
     let subtitle: String
     let model: UsageMenuCardView.Model
-    let accountUsageOverview: ProviderAccountUsageOverview?
-    let usageItems: [ProviderUsageItemDescriptor]
+    var accountUsageOverview: ProviderAccountUsageOverview?
+    var usageItems: [ProviderUsageItemDescriptor] = []
     let openAIWebDiagnostic: String?
     let settingsPickers: [ProviderSettingsPickerDescriptor]
     let settingsToggles: [ProviderSettingsToggleDescriptor]
     let settingsFields: [ProviderSettingsFieldDescriptor]
-    let settingsModelLimits: [ProviderSettingsModelLimitsDescriptor]
-    let settingsDirectoryLists: [ProviderSettingsDirectoryListDescriptor]
-    let settingsActions: [ProviderSettingsActionsDescriptor]
+    var settingsDirectoryLists: [ProviderSettingsDirectoryListDescriptor] = []
+    var settingsModelLimits: [ProviderSettingsModelLimitsDescriptor] = []
+    var settingsActions: [ProviderSettingsActionsDescriptor] = []
     let settingsTokenAccounts: ProviderSettingsTokenAccountsDescriptor?
-    let settingsOrganizations: ProviderSettingsOrganizationsDescriptor?
+    var settingsOrganizations: ProviderSettingsOrganizationsDescriptor?
     let errorDisplay: ProviderErrorDisplay?
     @Binding var isErrorExpanded: Bool
-    let onCopyError: (String) -> Void
     let onRefresh: () -> Void
-    let supplementarySettingsContent: SupplementaryContent
-    let showsSupplementarySettingsContent: Bool
-
-    init(
-        provider: UsageProvider,
-        store: UsageStore,
-        isEnabled: Binding<Bool>,
-        subtitle: String,
-        model: UsageMenuCardView.Model,
-        accountUsageOverview: ProviderAccountUsageOverview? = nil,
-        usageItems: [ProviderUsageItemDescriptor] = [],
-        openAIWebDiagnostic: String?,
-        settingsPickers: [ProviderSettingsPickerDescriptor],
-        settingsToggles: [ProviderSettingsToggleDescriptor],
-        settingsFields: [ProviderSettingsFieldDescriptor],
-        settingsDirectoryLists: [ProviderSettingsDirectoryListDescriptor] = [],
-        settingsModelLimits: [ProviderSettingsModelLimitsDescriptor] = [],
-        settingsActions: [ProviderSettingsActionsDescriptor] = [],
-        settingsTokenAccounts: ProviderSettingsTokenAccountsDescriptor?,
-        settingsOrganizations: ProviderSettingsOrganizationsDescriptor? = nil,
-        errorDisplay: ProviderErrorDisplay?,
-        isErrorExpanded: Binding<Bool>,
-        onCopyError: @escaping (String) -> Void,
-        onRefresh: @escaping () -> Void,
-        showsSupplementarySettingsContent: Bool = false,
-        @ViewBuilder supplementarySettingsContent: () -> SupplementaryContent)
-    {
-        self.provider = provider
-        self.store = store
-        self._isEnabled = isEnabled
-        self.subtitle = subtitle
-        self.model = model
-        self.accountUsageOverview = accountUsageOverview
-        self.usageItems = usageItems
-        self.openAIWebDiagnostic = openAIWebDiagnostic
-        self.settingsPickers = settingsPickers
-        self.settingsToggles = settingsToggles
-        self.settingsFields = settingsFields
-        self.settingsDirectoryLists = settingsDirectoryLists
-        self.settingsModelLimits = settingsModelLimits
-        self.settingsActions = settingsActions
-        self.settingsTokenAccounts = settingsTokenAccounts
-        self.settingsOrganizations = settingsOrganizations
-        self.errorDisplay = errorDisplay
-        self._isErrorExpanded = isErrorExpanded
-        self.onCopyError = onCopyError
-        self.onRefresh = onRefresh
-        self.showsSupplementarySettingsContent = showsSupplementarySettingsContent
-        self.supplementarySettingsContent = supplementarySettingsContent()
-    }
-
-    static func metricTitle(provider: UsageProvider, metric: UsageMenuCardView.Model.Metric) -> String {
-        L(UsageMenuCardView.popupMetricTitle(provider: provider, metric: metric))
-    }
+    @ViewBuilder let supplementarySettingsContent: SupplementaryContent
 
     static func versionText(provider: UsageProvider, store: UsageStore) -> String? {
         let context = ProviderPresentationContext(
@@ -98,15 +39,6 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
             ?? ProviderPresentation(detailLine: ProviderPresentation.standardDetailLine)
         guard presentation.showsVersionInSettings else { return nil }
         return store.version(for: provider) ?? L("not detected")
-    }
-
-    static func metricInlinePresentation(
-        _ metric: UsageMenuCardView.Model.Metric) -> ProviderMetricInlinePresentation
-    {
-        if let statusText = metric.statusText {
-            return .status(statusText)
-        }
-        return .progress
     }
 
     static func planRow(provider: UsageProvider, planText: String?) -> (label: String, value: String)? {
@@ -124,19 +56,13 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
         return (label: L(presentation.label), value: rawPlan)
     }
 
-    private var menuBarSettingsPickers: [ProviderSettingsPickerDescriptor] {
-        self.settingsPickers.filter { $0.placement == .menuBar }
-    }
-
-    private var connectionSettingsPickers: [ProviderSettingsPickerDescriptor] {
-        self.settingsPickers.filter { $0.placement == .connection }
-    }
-
     private var optionSettingsPickers: [ProviderSettingsPickerDescriptor] {
         self.settingsPickers.filter { $0.placement == .options }
     }
 
     var body: some View {
+        let menuBarPickers = self.settingsPickers.filter { $0.placement == .menuBar }
+        let connectionPickers = self.settingsPickers.filter { $0.placement == .connection }
         Form {
             Section {
                 ProviderDetailHeaderRow(
@@ -149,7 +75,6 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
                 ProviderDetailInfoRows(
                     provider: self.provider,
                     store: self.store,
-                    isEnabled: self.isEnabled,
                     versionText: Self.versionText(provider: self.provider, store: self.store),
                     model: self.model,
                     showsAccountInfo: self.accountUsageOverview == nil)
@@ -219,7 +144,7 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
                             self.store.metadata(for: self.provider).displayName),
                         display: errorDisplay,
                         isExpanded: self.$isErrorExpanded,
-                        onCopy: { self.onCopyError(errorDisplay.full) })
+                        onCopy: { copySettingsText(errorDisplay.full) })
                 }
             }
 
@@ -228,9 +153,9 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
                 settings: self.store.settings,
                 snapshot: self.store.snapshot(for: self.provider.instanceID))
 
-            if !self.menuBarSettingsPickers.isEmpty {
+            if !menuBarPickers.isEmpty {
                 Section {
-                    ForEach(self.menuBarSettingsPickers) { picker in
+                    ForEach(menuBarPickers) { picker in
                         ProviderSettingsPickerRowView(picker: picker)
                     }
                 } header: {
@@ -238,9 +163,9 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
                 }
             }
 
-            if !self.connectionSettingsPickers.isEmpty || !self.settingsActions.isEmpty {
+            if !connectionPickers.isEmpty || !self.settingsActions.isEmpty {
                 Section {
-                    ForEach(self.connectionSettingsPickers) { picker in
+                    ForEach(connectionPickers) { picker in
                         ProviderSettingsPickerRowView(picker: picker)
                     }
                     ForEach(self.settingsActions) { descriptor in
@@ -274,9 +199,7 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
                 ProviderSettingsOrganizationsRowView(descriptor: organizations)
             }
 
-            if self.showsSupplementarySettingsContent {
-                self.supplementarySettingsContent
-            }
+            self.supplementarySettingsContent
 
             ProviderAccentColorSettingsView(provider: self.provider, settings: self.store.settings)
 
@@ -366,9 +289,7 @@ struct ProviderDetailHeaderRow: View {
 
             Spacer(minLength: 12)
 
-            Button {
-                self.onRefresh()
-            } label: {
+            Button(action: self.onRefresh) {
                 Image(systemName: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
@@ -383,15 +304,10 @@ struct ProviderDetailHeaderRow: View {
     }
 
     private var detailSubtitle: String {
-        let lines = self.subtitle.split(separator: "\n", omittingEmptySubsequences: false)
-        guard lines.count >= 2 else { return self.subtitle }
-        let first = lines[0]
-        let rest = lines.dropFirst().joined(separator: "\n")
-        let tail = rest.trimmingCharacters(in: .whitespacesAndNewlines)
-        if tail.isEmpty {
-            return String(first)
-        }
-        return "\(first) • \(tail)"
+        let lines = self.subtitle.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+        guard lines.count == 2 else { return self.subtitle }
+        let tail = lines[1].trimmingCharacters(in: .whitespacesAndNewlines)
+        return tail.isEmpty ? String(lines[0]) : "\(lines[0]) • \(tail)"
     }
 }
 
@@ -420,10 +336,9 @@ private struct ProviderDetailBrandIcon: View {
 struct ProviderDetailInfoRows: View {
     let provider: UsageProvider
     @Bindable var store: UsageStore
-    let isEnabled: Bool
     let versionText: String?
     let model: UsageMenuCardView.Model
-    var showsAccountInfo: Bool = true
+    let showsAccountInfo: Bool
 
     var body: some View {
         if self.showsAccountInfo {
@@ -508,36 +423,14 @@ struct ProviderMetricsInlineView: View {
         let value: String
     }
 
-    struct ContentState: Equatable {
-        let hasMetrics: Bool
-        let hasUsageNotes: Bool
-        let hasProviderCost: Bool
-        let hasInfoRows: Bool
-        let hasTokenUsage: Bool
-        let hasResetCredits: Bool
-        let hasCloudCredits: Bool
-        let hasProviderDetails: Bool
+    struct ContentState {
+        let showsPlaceholder: Bool
 
         init(model: UsageMenuCardView.Model, infoRows: [InfoRow]) {
-            self.hasMetrics = !model.metrics.isEmpty
-            self.hasUsageNotes = !model.usageNotes.isEmpty
-            self.hasProviderCost = model.providerCost?.showsInProviderDetails == true
-            self.hasInfoRows = !infoRows.isEmpty
-            self.hasTokenUsage = model.tokenUsage != nil
-            self.hasResetCredits = model.limitResetCredits != nil
-            self.hasCloudCredits = model.cloudCredits != nil
-            self.hasProviderDetails = !model.providerDetails.isEmpty
-        }
-
-        var showsPlaceholder: Bool {
-            !self.hasMetrics &&
-                !self.hasUsageNotes &&
-                !self.hasProviderCost &&
-                !self.hasInfoRows &&
-                !self.hasTokenUsage &&
-                !self.hasResetCredits &&
-                !self.hasCloudCredits &&
-                !self.hasProviderDetails
+            self.showsPlaceholder = model.metrics.isEmpty && model.usageNotes.isEmpty
+                && model.providerCost?.showsInProviderDetails != true && infoRows.isEmpty
+                && model.tokenUsage == nil && model.limitResetCredits == nil
+                && model.cloudCredits == nil && model.providerDetails.isEmpty
         }
     }
 
@@ -560,18 +453,21 @@ struct ProviderMetricsInlineView: View {
         let contentState = ContentState(model: self.model, infoRows: infoRows)
 
         if contentState.showsPlaceholder {
-            Text(self.placeholderText)
+            Text(Self.placeholderText(
+                isEnabled: self.isEnabled,
+                isRefreshing: self.isRefreshing,
+                modelPlaceholder: self.model.placeholder))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         } else {
             ForEach(self.model.metrics, id: \.id) { metric in
                 ProviderMetricInlineRow(
                     metric: metric,
-                    title: ProviderDetailView<EmptyView>.metricTitle(provider: self.provider, metric: metric),
+                    title: L(UsageMenuCardView.popupMetricTitle(provider: self.provider, metric: metric)),
                     progressColor: self.model.progressColor)
             }
 
-            if contentState.hasUsageNotes {
+            if !self.model.usageNotes.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(self.model.usageNotes.enumerated()), id: \.offset) { _, note in
                         Text(note)
@@ -605,20 +501,13 @@ struct ProviderMetricsInlineView: View {
                 ProviderTokenUsageInlineView(provider: self.model.provider, tokenUsage: tokenUsage)
             }
 
-            if contentState.hasProviderDetails {
+            if !self.model.providerDetails.isEmpty {
                 ProviderDetailSectionsContent(
                     sections: self.model.providerDetails,
                     chartColor: self.model.progressColor,
                     paceVisible: self.model.detailPaceVisible)
             }
         }
-    }
-
-    private var placeholderText: String {
-        Self.placeholderText(
-            isEnabled: self.isEnabled,
-            isRefreshing: self.isRefreshing,
-            modelPlaceholder: self.model.placeholder)
     }
 
     static func placeholderText(
@@ -660,8 +549,7 @@ private struct ProviderMetricInlineRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            switch ProviderDetailView<EmptyView>.metricInlinePresentation(self.metric) {
-            case let .status(statusText):
+            if let statusText = self.metric.statusText {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(self.title)
                         .font(.subheadline.weight(.semibold))
@@ -671,7 +559,7 @@ private struct ProviderMetricInlineRow: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-            case .progress:
+            } else {
                 let presentation = self.metric.linePresentation(title: self.title)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(presentation.titleText)

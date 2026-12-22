@@ -1,5 +1,4 @@
 import CodexBarCore
-import CryptoKit
 import Foundation
 
 @MainActor
@@ -125,9 +124,7 @@ struct CodexResetCreditExpiryNotifier {
         }.joined(separator: "\u{1e}") + (threshold.map { "\u{1f}\($0)" } ?? "")
         // Codex receipts keep their original material so upgrades do not replay recorded notices.
         let namespaced = namespace == Self.notificationPrefix ? material : "\(namespace)\u{1d}\(material)"
-        return SHA256.hash(data: Data(namespaced.utf8))
-            .map { String(format: "%02x", $0) }
-            .joined()
+        return UsageStore.sha256Hex(namespaced)
     }
 }
 

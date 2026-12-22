@@ -66,49 +66,43 @@ extension UsageStore {
         } else {
             nil
         }
-        let primaryWindow: RateWindow?
-        let secondaryWindow: RateWindow?
-        if provider == .antigravity {
-            primaryWindow = Self.antigravityWindow(snapshot: snapshot, windowMinutes: 5 * 60)
-            secondaryWindow = Self.antigravityWindow(snapshot: snapshot, windowMinutes: 7 * 24 * 60)
-        } else if provider == .cursor, let weekly = CursorProviderDescriptor.sharedWeeklyPool(snapshot: snapshot) {
-            primaryWindow = nil
-            secondaryWindow = weekly
-        } else {
-            let suppressWindows = provider == .mimo || provider == .qoder
-            primaryWindow = suppressWindows ? nil : snapshot.primary
-            secondaryWindow = suppressWindows ? nil : snapshot.secondary
-        }
-        let primaryWindowDisplayLabel = provider == .amp
-            ? AmpProviderDescriptor.primaryLabel(snapshot: snapshot)
-            : nil
-        let secondaryWindowDisplayLabel = provider == .amp
-            ? AmpProviderDescriptor.secondaryLabel(snapshot: snapshot)
-            : nil
         let extraWindows = provider == .claude
             ? (snapshot.extraRateWindows ?? []).filter(Self.isClaudeNotifiableExtraWindow)
             : []
-        let usesFamilyWindows = source == .antigravityQuotaSummary
-        let familyWindows = usesFamilyWindows
-            ? (snapshot.extraRateWindows ?? []).filter {
-                $0.id.hasPrefix("antigravity-quota-summary-") && $0.usageKnown
-            }
-            : []
-        // Every model family owns its own threshold history; do not also warn on the aggregate minimum.
-        let windows: [(QuotaWarningWindow, RateWindow?, String?, String?)] = usesFamilyWindows
-            ? familyWindows.compactMap { named in
+        let windows: [WarningLane]
+        if source == .antigravityQuotaSummary {
+            // Every model family owns its own threshold history; do not also warn on the aggregate minimum.
+            windows = (snapshot.extraRateWindows ?? []).compactMap { named in
+                guard named.usageKnown, named.id.hasPrefix("antigravity-quota-summary-") else { return nil }
                 let lane: QuotaWarningWindow
                 switch named.window.windowMinutes {
-                case 300: lane = .session
-                case 10080: lane = .weekly
+                case Self.sessionWindowMinutes: lane = .session
+                case Self.weeklyWindowMinutes: lane = .weekly
                 default: return nil
                 }
                 return (lane, named.window, named.id, named.title)
             }
-            : [
-                (.session, primaryWindow, nil, primaryWindowDisplayLabel),
-                (.weekly, secondaryWindow, nil, secondaryWindowDisplayLabel),
+        } else {
+            let primary: RateWindow?
+            let secondary: RateWindow?
+            if source == .antigravityLegacy {
+                primary = Self.antigravityWindow(snapshot: snapshot, windowMinutes: Self.sessionWindowMinutes)
+                secondary = Self.antigravityWindow(snapshot: snapshot, windowMinutes: Self.weeklyWindowMinutes)
+            } else if provider == .cursor, let weekly = CursorProviderDescriptor.sharedWeeklyPool(snapshot: snapshot) {
+                primary = nil
+                secondary = weekly
+            } else {
+                let suppressWindows = provider == .mimo || provider == .qoder
+                primary = suppressWindows ? nil : snapshot.primary
+                secondary = suppressWindows ? nil : snapshot.secondary
+            }
+            let isAmp = provider == .amp
+            windows = [
+                (.session, primary, nil, isAmp ? AmpProviderDescriptor.primaryLabel(snapshot: snapshot) : nil),
+                (.weekly, secondary, nil, isAmp ? AmpProviderDescriptor.secondaryLabel(snapshot: snapshot) : nil),
             ] + extraWindows.map { (.weekly, $0.window, $0.id, $0.title) }
+        }
+
         // Family and aggregate lanes use different keys but share the source-transition baseline.
         if source != nil {
             let priorSource = self.quotaWarningState
@@ -120,15 +114,12 @@ extension UsageStore {
             accountContext.changedAntigravitySource = priorSource.map { $0.source != source } == true
         }
         if notificationsEnabled {
-            for (window, rateWindow, windowID, label) in windows {
+            for lane in windows {
                 self.handleQuotaWarningTransition(
                     provider: provider,
-                    window: window,
-                    rateWindow: rateWindow,
+                    lane: lane,
                     source: source,
-                    accountContext: accountContext,
-                    windowID: windowID,
-                    windowDisplayLabel: label)
+                    accountContext: accountContext)
             }
             // A missing extras payload is not authoritative; prune only when another extra window remains.
             if !extraWindows.isEmpty, self.settings.quotaWarningEnabled(provider: provider, window: .weekly) {
@@ -163,15 +154,15 @@ extension UsageStore {
         return named.id.hasPrefix("claude-weekly-scoped-") || named.id == "claude-routines"
     }
 
+    private typealias WarningLane = (QuotaWarningWindow, RateWindow?, String?, String?)
+
     private func handleQuotaWarningTransition(
         provider: UsageProvider,
-        window: QuotaWarningWindow,
-        rateWindow: RateWindow?,
+        lane: WarningLane,
         source: SessionQuotaWindowSource?,
-        accountContext: QuotaWarningAccountContext,
-        windowID: String? = nil,
-        windowDisplayLabel: String? = nil)
+        accountContext: QuotaWarningAccountContext)
     {
+        let (window, rateWindow, windowID, windowDisplayLabel) = lane
         var key = QuotaWarningStateKey(
             provider: provider.instanceID,
             window: window,
@@ -258,10 +249,6 @@ extension UsageStore {
     }
 
     func warningAccountDisplayName(provider: UsageProvider, snapshot: UsageSnapshot) -> String? {
-        guard !self.settings.hidePersonalInfo else { return nil }
-        let account = snapshot.accountEmail(for: provider)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let account, !account.isEmpty else { return nil }
-        return account
+        self.hookAccountDisplayName(provider: provider.instanceID, snapshot: snapshot)
     }
 }

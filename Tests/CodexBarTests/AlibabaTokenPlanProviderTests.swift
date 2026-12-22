@@ -62,7 +62,7 @@ struct AlibabaTokenPlanSettingsReaderTests {
 
     @Test
     func `default quota URL targets subscription summary API`() {
-        let url = AlibabaTokenPlanUsageFetcher.defaultQuotaURL
+        let url = AlibabaTokenPlanUsageFetcher.defaultQuotaURL(region: .international)
         #expect(url.host == "modelstudio.console.alibabacloud.com")
         #expect(url.absoluteString.contains("GetSubscriptionSummary"))
         #expect(url.absoluteString.contains("BssOpenAPI-V3"))
@@ -613,9 +613,7 @@ struct AlibabaTokenPlanUsageParsingTests {
             }
         }
 
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [AlibabaTokenPlanStubURLProtocol.self]
-        let session = URLSession(configuration: configuration)
+        let session = Self.stubSession()
         let snapshot = try await AlibabaTokenPlanUsageFetcher.fetchUsage(
             apiCookieHeader: apiCookieHeader,
             dashboardCookieHeader: "dashboard_only=dashboard",
@@ -660,9 +658,7 @@ struct AlibabaTokenPlanUsageParsingTests {
             }
         }
 
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [AlibabaTokenPlanStubURLProtocol.self]
-        let session = URLSession(configuration: configuration)
+        let session = Self.stubSession()
         let snapshot = try await AlibabaTokenPlanUsageFetcher.fetchUsage(
             apiCookieHeader: "quota_only=quota",
             dashboardCookieHeader: "dashboard_only=dashboard",
@@ -675,7 +671,7 @@ struct AlibabaTokenPlanUsageParsingTests {
     }
 
     @Test
-    func `nested workspace authorization failure remains a provider error instead of API error 200`() throws {
+    func `nested workspace authorization failure remains a provider error instead of API error 200`() {
         // Live envelope observed for Personal/Solo requests missing valid
         // workspace state (issue #2500): the outer envelope claims success
         // while the nested frame carries the real gateway error.
@@ -699,7 +695,7 @@ struct AlibabaTokenPlanUsageParsingTests {
     }
 
     @Test
-    func `nested gateway failure surfaces the real error message`() throws {
+    func `nested gateway failure surfaces the real error message`() {
         let payload: [String: Any] = [
             "code": "200",
             "data": [
@@ -787,9 +783,7 @@ struct AlibabaTokenPlanUsageParsingTests {
             throw URLError(.unsupportedURL)
         }
 
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [AlibabaTokenPlanStubURLProtocol.self]
-        let session = URLSession(configuration: configuration)
+        let session = Self.stubSession()
         let snapshot = try await AlibabaTokenPlanUsageFetcher.fetchUsage(
             apiCookieHeader: "login_aliyunid_ticket=ticket; raw_only=keep",
             dashboardCookieHeader: "login_aliyunid_ticket=ticket; raw_only=keep",
@@ -836,9 +830,7 @@ struct AlibabaTokenPlanUsageParsingTests {
             AlibabaTokenPlanStubURLProtocol.handler = nil
         }
 
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [AlibabaTokenPlanStubURLProtocol.self]
-        let session = URLSession(configuration: configuration)
+        let session = Self.stubSession()
         let snapshot = try await AlibabaTokenPlanUsageFetcher.fetchUsage(
             apiCookieHeader: "login_aliyunid_ticket=ticket",
             dashboardCookieHeader: "login_aliyunid_ticket=ticket",
@@ -863,6 +855,7 @@ struct AlibabaTokenPlanUsageParsingTests {
         var sameHostRequest = URLRequest(url: sameHostURL)
         sameHostRequest.setValue("old=value", forHTTPHeaderField: "Cookie")
         let sameHostRedirect = try #require(AlibabaTokenPlanUsageFetcher.redirectedRequest(
+            original: URLRequest(url: sourceURL),
             response: response,
             request: sameHostRequest,
             cookieHeader: "login_aliyunid_ticket=ticket"))
@@ -871,12 +864,14 @@ struct AlibabaTokenPlanUsageParsingTests {
         var crossHostRequest = URLRequest(url: crossHostURL)
         crossHostRequest.setValue("old=value", forHTTPHeaderField: "Cookie")
         let crossHostRedirect = try #require(AlibabaTokenPlanUsageFetcher.redirectedRequest(
+            original: URLRequest(url: sourceURL),
             response: response,
             request: crossHostRequest,
             cookieHeader: "login_aliyunid_ticket=ticket"))
         #expect(crossHostRedirect.value(forHTTPHeaderField: "Cookie") == nil)
 
         let insecureRedirect = AlibabaTokenPlanUsageFetcher.redirectedRequest(
+            original: URLRequest(url: sourceURL),
             response: response,
             request: URLRequest(url: insecureURL),
             cookieHeader: "login_aliyunid_ticket=ticket")
@@ -896,6 +891,7 @@ struct AlibabaTokenPlanUsageParsingTests {
         request.setValue("api_only=wrong", forHTTPHeaderField: "Cookie")
 
         let redirected = try #require(AlibabaTokenPlanUsageFetcher.redirectedRequest(
+            original: URLRequest(url: sourceURL),
             response: response,
             request: request,
             cookieHeader: "dashboard_only=keep"))
@@ -1055,14 +1051,6 @@ struct AlibabaTokenPlanCLIUsageTests {
     @Test
     func `descriptor offers Auto CLI and Web sources`() {
         #expect(AlibabaTokenPlanProviderDescriptor.descriptor.fetchPlan.sourceModes == [.auto, .cli, .web])
-        #expect(AlibabaTokenPlanProviderDescriptor.descriptor.cli.isBrowserSupportExempt(
-            sourceMode: .auto,
-            environment: nil,
-            settings: nil))
-        #expect(AlibabaTokenPlanProviderDescriptor.descriptor.cli.isBrowserSupportExempt(
-            sourceMode: .cli,
-            environment: nil,
-            settings: nil))
     }
 }
 

@@ -39,12 +39,7 @@ enum CursorLocalJSONReader {
         else { return .unavailable }
         let rows = document.rows.compactMap(\.value)
         let isComplete = rows.count == document.rows.count
-        let events = Self.deduplicated(rows).compactMap { row -> CursorUsageEvent? in
-            let event = row.event
-            guard let timestamp = event.validTimestampMS else { return nil }
-            let date = Date(timeIntervalSince1970: Double(timestamp) / 1000)
-            return date >= since && date <= until ? event : nil
-        }
+        let events = Self.events(from: rows, since: since, until: until)
         return .report(Report(
             daily: CursorUsageEventsFetcher.makeDailyReport(
                 from: events, calendar: calendar, modelsDevCatalog: modelsDevCatalog),
@@ -53,7 +48,7 @@ enum CursorLocalJSONReader {
             isComplete: isComplete))
     }
 
-    private static func deduplicated(_ rows: [Row]) -> [Row] {
+    private static func events(from rows: [Row], since: Date, until: Date) -> [CursorUsageEvent] {
         var identified: [Row.Identity: String] = [:]
         for row in rows {
             guard let id = row.id else { continue }
@@ -65,19 +60,20 @@ enum CursorLocalJSONReader {
             guard let id = row.id ?? identified[row.identity] else { continue }
             if let previous = winners[id] {
                 let old = rows[previous]
-                let tokens = row.event.tokenUsage?.totalTokens ?? 0
-                let oldTokens = old.event.tokenUsage?.totalTokens ?? 0
-                if tokens > oldTokens || (tokens == oldTokens && row.rankCost > old.rankCost) {
-                    keep[previous] = false
-                    winners[id] = index
-                } else {
+                guard row.rank > old.rank else {
                     keep[index] = false
+                    continue
                 }
-            } else {
-                winners[id] = index
+                keep[previous] = false
             }
+            winners[id] = index
         }
-        return rows.enumerated().compactMap { keep[$0.offset] ? $0.element : nil }
+        // Choose winners before filtering. An older duplicate must not reappear in a narrower window.
+        return rows.enumerated().compactMap { index, row in
+            guard keep[index] else { return nil }
+            let date = Date(timeIntervalSince1970: Double(row.identity.timestamp) / 1000)
+            return date >= since && date <= until ? row.event : nil
+        }
     }
 
     private enum InvalidCache: Error {
@@ -151,8 +147,8 @@ enum CursorLocalJSONReader {
         let identity: Identity
         let event: CursorUsageEvent
 
-        var rankCost: Double {
-            self.event.tokenUsage?.totalCents ?? self.event.chargedCents ?? 0
+        var rank: (Int, Double) {
+            (self.event.tokenUsage?.totalTokens ?? 0, self.event.tokenUsage?.totalCents ?? self.event.chargedCents ?? 0)
         }
 
         enum CodingKeys: String, CodingKey {
@@ -176,8 +172,8 @@ enum CursorLocalJSONReader {
                 var container = try decoder.unkeyedContainer()
                 self.id = nil
                 conversation = try Self.nonempty(container.decodeIfPresent(String.self))
-                timestamp = container.isAtEnd ? nil : try container.decodeIfPresent(Timestamp.self)
-                model = try Self.nonempty(container.isAtEnd ? nil : container.decodeIfPresent(String.self))
+                timestamp = try container.decode(Timestamp.self)
+                model = try Self.nonempty(container.decode(String.self))
                 charged = container.isAtEnd ? nil : try container.decodeIfPresent(Amount.self)
                 usage = container.isAtEnd ? nil : try container.decodeIfPresent(Tokens.self)
                 guard container.isAtEnd else { throw InvalidCache.row }
@@ -188,7 +184,7 @@ enum CursorLocalJSONReader {
                 timestampMS: timestamp.milliseconds,
                 model: model,
                 tokenUsage: usage?.value,
-                chargedCents: charged?.value)
+                chargedCents: charged?.cents)
         }
 
         private static func nonempty(_ value: String?) -> String? {
@@ -241,33 +237,7 @@ enum CursorLocalJSONReader {
         }
     }
 
-    private struct Amount: Decodable {
-        let cost: CursorEventTokenUsage.Cost
-
-        var value: Double? {
-            if case let .valid(value) = self.cost { return value }
-            return nil
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            let value: Double?
-            if container.decodeNil() {
-                self.cost = .omitted
-                return
-            }
-            if let text = try? container.decode(String.self) {
-                value = Double(text)
-            } else {
-                value = try? container.decode(Double.self)
-            }
-            if let value, value.isFinite, value >= 0 {
-                self.cost = .valid(value)
-            } else {
-                self.cost = .invalid
-            }
-        }
-    }
+    private typealias Amount = CursorEventTokenUsage.Cost
 
     private struct Tokens: Decodable {
         let value: CursorEventTokenUsage
@@ -281,20 +251,20 @@ enum CursorLocalJSONReader {
             let output: Int
             let read: Int
             let write: Int
-            let cost: CursorEventTokenUsage.Cost
+            let cost: Amount
             if let container = try? decoder.container(keyedBy: CodingKeys.self) {
                 input = try container.decodeIfPresent(Count.self, forKey: .inputTokens)?.value ?? 0
                 output = try container.decodeIfPresent(Count.self, forKey: .outputTokens)?.value ?? 0
                 read = try container.decodeIfPresent(Count.self, forKey: .cacheReadTokens)?.value ?? 0
                 write = try container.decodeIfPresent(Count.self, forKey: .cacheWriteTokens)?.value ?? 0
-                cost = try container.decodeIfPresent(Amount.self, forKey: .totalCents)?.cost ?? .omitted
+                cost = try container.decodeIfPresent(Amount.self, forKey: .totalCents) ?? .omitted
             } else {
                 var container = try decoder.unkeyedContainer()
                 input = container.isAtEnd ? 0 : try container.decodeIfPresent(Count.self)?.value ?? 0
                 output = container.isAtEnd ? 0 : try container.decodeIfPresent(Count.self)?.value ?? 0
                 read = container.isAtEnd ? 0 : try container.decodeIfPresent(Count.self)?.value ?? 0
                 write = container.isAtEnd ? 0 : try container.decodeIfPresent(Count.self)?.value ?? 0
-                cost = container.isAtEnd ? .omitted : try container.decodeIfPresent(Amount.self)?.cost ?? .omitted
+                cost = container.isAtEnd ? .omitted : try container.decodeIfPresent(Amount.self) ?? .omitted
                 guard container.isAtEnd else { throw InvalidCache.row }
             }
             guard CheckedSum.integers([input, output, read, write]) != nil else { throw InvalidCache.row }

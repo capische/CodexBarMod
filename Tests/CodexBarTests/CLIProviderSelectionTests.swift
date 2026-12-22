@@ -54,6 +54,8 @@ struct CLIProviderSelectionTests {
             "|trustedrouter|",
             "|morse|",
             "|meshy|",
+            "|higgsfield|",
+            "|googleaiultra|",
             "|both|",
             "|all]",
         ]
