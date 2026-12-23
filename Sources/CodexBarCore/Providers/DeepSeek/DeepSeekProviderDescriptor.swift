@@ -24,7 +24,8 @@ public enum DeepSeekProviderDescriptor {
             placeholder: "Paste API key…",
             injection: .environment(key: DeepSeekSettingsReader.apiKeyEnvironmentKey),
             requiresManualCookieSource: false,
-            cookieName: nil),
+            cookieName: nil,
+            environmentKeysToScrub: DeepSeekSettingsReader.apiKeyEnvironmentKeys),
         authDetector: { environment, _ in
             var modes = DeepSeekSettingsReader.apiKey(environment: environment) == nil ? [] : ["api"]
             if DeepSeekSettingsReader.platformToken(environment: environment) != nil { modes.append("web") }
@@ -129,7 +130,6 @@ public enum DeepSeekProviderDescriptor {
                     showsPrimaryBalanceDescription: true,
                     hidesPrimaryResetWithoutDate: true,
                     movePrimaryDetailToStatus: { _ in true }),
-                menu: ProviderMenuDescriptorPresentation(primaryDescriptionIsDetail: { _ in true }),
                 optionalDetails: ProviderOptionalDetailsPresentation(
                     hidesAllWithoutOptionalUsage: true,
                     costSummaryTitles: ["Usage", "Spend"])),

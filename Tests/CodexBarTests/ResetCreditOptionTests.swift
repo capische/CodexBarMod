@@ -142,9 +142,6 @@ struct ResetCreditOptionTests {
             store: store,
             statusText: { _ in nil },
             setStatusText: { _, _ in },
-            lastAppActiveRunAt: { _ in nil },
-            setLastAppActiveRunAt: { _, _ in },
-            requestConfirmation: { _ in },
             runLoginFlow: {})
         let implementation = try #require(ProviderCatalog.implementation(for: provider))
         let pickers = implementation.settingsPickers(context: context).filter { $0.placement == .options }
