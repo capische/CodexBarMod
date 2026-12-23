@@ -179,20 +179,23 @@ jobs:
         timeout-minutes: 75
         run: |
           touch "$RUNNER_TEMP/codexbar-tests-started"
-          echo "Hosted tests run the complete inventory with two verified direct workers."
+          echo "Hosted tests run the complete inventory with four verified direct workers."
           CODEXBAR_TEST_GROUP_SIZE=8 \
             CODEXBAR_TEST_SUITE_TIMEOUT=120 \
             CODEXBAR_TEST_RETRY_NON_TIMEOUT_FAILURES=0 \
-            ./Scripts/test.sh --direct-workers 2
+            ./Scripts/test.sh --direct-workers 4 --swift-command ./Scripts/ci_swift.sh
 
       - name: Provider plugin engine A/B goldens
-        run: ./Scripts/test-plugin-engines.sh
+        run: ./Scripts/test-plugin-engines.sh ./Scripts/ci_swift.sh
 
       - name: Verify checkout before publishing compiled cache
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: git diff --exit-code HEAD --
 
       - name: Save successful main build for subsequent checkouts
+        # GNU tar's default format truncates SwiftPM product and dependency mtimes to seconds.
+        env:
+          TAR_OPTIONS: --format=posix
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.compiled-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -220,7 +223,7 @@ jobs:
             printf '| Field | Value |\n'
             printf '| --- | --- |\n'
             printf '| Coverage | Full discovered inventory |\n'
-            printf '| Workers | `2` direct workers on one runner |\n'
+            printf '| Workers | `4` direct workers on one runner |\n'
             printf '| Runner | `%s` |\n' "${RUNNER_NAME:-unknown}"
             printf '| Xcode | `%s` |\n' "${xcode_version:-unknown}"
             printf '| Compiled cache | `%s` |\n' "${COMPILED_CACHE_KEY:-miss}"

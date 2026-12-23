@@ -296,6 +296,9 @@
 "Updates unavailable in this build." = "Updates sind in diesem Build nicht verfügbar.";
 "Usage" = "Verwendung";
 "Usage breakdown" = "Aufschlüsselung der Nutzung";
+"Muse CLI" = "Muse CLI";
+"OAuth" = "OAuth";
+"To request direct access, choose OAuth and click Refresh." = "Für direkten Zugriff wähle OAuth und klicke auf „Aktualisieren“.";
 "Usage source" = "Nutzungsquelle";
 "Use international or China mainland console gateways for quota fetches." = "Verwenden Sie für Kontingentabrufe internationale Konsolen-Gateways oder Konsolen-Gateways auf dem chinesischen Festland.";
 "Version" = "Version";
@@ -715,7 +718,7 @@
 "Image Generation" = "Bilderzeugung";
 "No local data found" = "Keine lokalen Daten gefunden";
 "Credits unavailable; keep Codex running to refresh." = "Credits nicht verfügbar; Lassen Sie Codex zum Aktualisieren laufen.";
-"No available fetch strategy for minimax." = "Für Minimax ist keine Abrufstrategie verfügbar.";
+"Check the usage source and sign-in details for %@." = "Prüfe die Datenquelle für die Nutzung und die Anmeldedaten für %@.";
 "No OpenCode session cookies found in browsers." = "In Browsern wurden keine OpenCode-Sitzungscookies gefunden.";
 "Today" = "Heute";
 "Today tokens" = "Heute Token";
@@ -2671,6 +2674,8 @@
 "Show Google AI Ultra usage" = "Nutzung von Google AI Ultra anzeigen";
 "Monthly allowance" = "Monatliches Kontingent";
 "Google AI Ultra cost summary is not available." = "Die Kostenübersicht für Google AI Ultra ist nicht verfügbar.";
+"Proton Lumo" = "Proton Lumo";
+"Show Proton Lumo usage" = "Nutzung von Proton Lumo anzeigen";
 "cache_savings_title" = "Cache-Ersparnis zu API-Listenpreisen";
 "cache_savings_help" = "Schätzung für dieselben Prompts als normale Eingabe zu API-Listenpreisen, unabhängig von Abogebühren. Bei unbekannter Cache-Schreibdauer gilt der Stundentarif. Anfragen ohne Preis oder API-Bepreisung sind ausgeschlossen.";
 "cache_savings_ratio" = "Ersparnis / Kosten derselben API-bepreisten Anfragen: %@×.";

@@ -244,6 +244,7 @@ struct SettingsStoreAdditionalTests {
             .trustedrouter: [.automatic, .primary],
             .morse: [.automatic, .primary],
             .googleaiultra: [.automatic, .primary],
+            .lumo: [.automatic],
             .coderabbit: [.automatic],
             .replicate: [.automatic],
             .lithosai: [.automatic],
@@ -292,6 +293,8 @@ struct SettingsStoreAdditionalTests {
         settings.minimaxAPIToken = "sk-api-test-token"
         settings.minimaxCookieHeader = "cookie=value"
 
+        #expect(settings.minimaxAuthMode(environment: ["MINIMAX_CODING_API_KEY": "sk-cp-ambient"]) == .cookie)
+        settings.minimaxAPIToken = "sk-cp-fixture"
         #expect(settings.minimaxAuthMode(environment: [:]) == .apiToken)
 
         settings.minimaxAPIToken = ""

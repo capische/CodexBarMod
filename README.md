@@ -26,9 +26,9 @@ Claude accepts some resets only while you are at a usage limit, and its reset re
 
 ### See which provider a notification is about
 
-Notifications carry the provider's logo with a small CodexBar badge, for all 119 providers. macOS asks for permission the first time each provider sends one.
+Notifications carry the provider's logo with a small CodexBar badge, for all 120 providers. macOS asks for permission the first time each provider sends one.
 
-<img src="docs/screenshots/mod/notification-icons.png" alt="Notification icons for all 119 providers, each with a CodexBar badge" width="700" />
+<img src="docs/screenshots/mod/notification-icons.png" alt="Notification icons for CodexBar providers, each with a CodexBar badge" width="700" />
 
 ### Build it
 
@@ -56,7 +56,7 @@ Screenshots use made-up account data.
 [![License: MIT](https://img.shields.io/badge/license-MIT-6e5aff?style=flat-square)](LICENSE)
 [![Site](https://img.shields.io/badge/site-codexbar.app-16d3b4?style=flat-square)](https://codexbar.app)
 
-<a href="https://codexbar.app"><img src="docs/social.png?v=8760bdbbb9ec2a8b" alt="CodexBar — every AI coding limit in your menu bar. 119 providers." width="100%" /></a>
+<a href="https://codexbar.app"><img src="docs/social.png?v=aad47b874a02a5e8" alt="CodexBar — every AI coding limit in your menu bar. 120 providers." width="100%" /></a>
 
 Tiny macOS 14+ menu bar app that keeps **AI coding-provider limits visible** and shows when each window resets. See the [supported providers](#providers) below. One status item per provider, or Merge Icons mode with a provider switcher. No Dock icon, minimal UI, dynamic bar icons.
 
@@ -258,6 +258,7 @@ See [CLI configuration](docs/cli-configuration.md) for the full flow.
 - [Meshy](docs/meshy.md) — API key for available account or shared team credits from the official balance endpoint.
 - [Higgsfield](docs/higgsfield.md) — Higgsfield CLI session for the selected workspace’s remaining credits and plan.
 - [Google AI Ultra](docs/googleaiultra.md) — Shared monthly coding-agent allowance and reset from the signed-in Hermes Agent CLI.
+- [Proton Lumo](docs/lumo.md) — Remaining Lumo API credit balance from the read-only Lumo Code file login or a manual AUTH cookie.
 <!-- End generated provider additions -->
 - Open to new providers: [provider authoring guide](docs/provider.md).
 
