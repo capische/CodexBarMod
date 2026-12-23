@@ -12,6 +12,10 @@ struct UsableResetCredit: Equatable {
     let usedPercent: Double?
     /// False when there is none, or when the current login or source cannot use it.
     let isUsable: Bool
+    /// The Codex credit that would be used.
+    var creditID: String?
+    /// Whose Claude resets these are.
+    var owner: ClaudeResetCreditOwner?
 
     /// Below this a reset gives back little, so the confirmation says so.
     static let lowUsagePercent = 50.0
@@ -70,13 +74,15 @@ extension UsageStore {
         switch provider {
         case .codex:
             let credits = snapshot?.codexResetCredits?.availableCredits(at: now) ?? []
+            let next = credits.min { ($0.expiresAt ?? .distantFuture, $0.id) < ($1.expiresAt ?? .distantFuture, $1.id) }
             return [UsableResetCredit(
                 provider: .codex,
                 kind: nil,
                 count: credits.count,
-                nextExpiry: credits.compactMap(\.expiresAt).min(),
+                nextExpiry: next?.expiresAt,
                 usedPercent: [snapshot?.primary, snapshot?.secondary].compactMap { $0?.usedPercent }.max(),
-                isUsable: isFree && !credits.isEmpty && self.codexResetCreditAutoApplyContext != nil)]
+                isUsable: isFree && !credits.isEmpty && self.codexResetCreditAutoApplyContext != nil,
+                creditID: next?.id)]
         case .claude:
             let resets = snapshot?.claudeResetCredits?.availableResets(at: now) ?? []
             let canClaim = isFree && self.claudeResetCreditAutoApplyContext != nil
@@ -91,7 +97,8 @@ extension UsageStore {
                     count: matching.count,
                     nextExpiry: matching.compactMap(\.expiresAt).min(),
                     usedPercent: kind == .fable ? fable?.window.usedPercent : snapshot?.secondary?.usedPercent,
-                    isUsable: canClaim && !matching.isEmpty)
+                    isUsable: canClaim && !matching.isEmpty,
+                    owner: snapshot?.claudeResetCredits?.owner)
             }
         default:
             return []
@@ -107,40 +114,47 @@ extension UsageStore {
         // While the confirmation was open the timer may have used one, or the account may have changed.
         guard self.usableResetCredits(for: credit.provider).contains(where: {
             $0.isUsable && $0.kind == credit.kind && $0.count == credit.count && $0.nextExpiry == credit.nextExpiry
+                && $0.creditID == credit.creditID && $0.owner == credit.owner
         }) else { return .notUsed }
         self.resetCreditUsesInFlight.insert(credit.provider)
         // Provider-specific by design: each provider has its own redemption contract.
         let outcome: ResetCreditUseOutcome = switch credit.provider {
-        case .codex: await self.useCodexResetCredit()
-        case .claude: await self.useClaudeReset(kind: credit.kind, retryDelays: retryDelays)
+        case .codex: await self.useCodexResetCredit(id: credit.creditID)
+        case .claude: await self.useClaudeReset(credit, retryDelays: retryDelays)
         default: .notUsed
         }
         self.resetCreditUsesInFlight.remove(credit.provider)
         await ProviderInteractionContext.$current.withValue(.background) {
             await self.refreshProvider(credit.provider, coalesceIfRefreshing: true)
         }
+        self.rearmResetCreditAutoApplyIfNeeded(credit.provider)
         return outcome
     }
 
-    private func useCodexResetCredit() async -> ResetCreditUseOutcome {
-        guard let context = self.codexResetCreditAutoApplyContext else { return .notUsed }
+    private func useCodexResetCredit(id: String?) async -> ResetCreditUseOutcome {
+        guard let id, var context = self.codexResetCreditAutoApplyContext else { return .notUsed }
+        context.targetCreditID = id
         let redeemer = self._test_codexResetCreditRedeemerOverride ?? { context in
             try await Self.redeemExpiringCodexResetCredit(context: context, leadTime: nil)
         }
         do {
             return try await redeemer(context) == .reset ? .used : .notUsed
-        } catch CodexOAuthFetchError.unauthorized {
-            return .notUsed
-        } catch {
+        } catch is CodexResetCreditUnconfirmedError {
             // The request may have arrived even though its answer did not.
             return .unconfirmed
+        } catch {
+            return .notUsed
         }
     }
 
-    private func useClaudeReset(kind: ClaudeLimitResetKind?, retryDelays: [Duration]) async -> ResetCreditUseOutcome {
+    private func useClaudeReset(
+        _ credit: UsableResetCredit,
+        retryDelays: [Duration]) async -> ResetCreditUseOutcome
+    {
         // Provider-specific by design: a claim must go out through the Claude source that reported the resets.
         guard let source = self.resetCreditAutoApplyStates[.claude]?.claudeClaimSource else { return .notUsed }
-        let claim = ClaudeLimitResetClaim(kind: kind, source: source)
+        let claim = ClaudeLimitResetClaim(
+            kind: credit.kind, expiry: credit.nextExpiry, source: source, owner: credit.owner)
         return switch await self.runClaudeResetClaim(claim, retryDelays: retryDelays, shouldContinue: { true }) {
         case .reset: .used
         case .needsLimit: .needsLimit

@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct NotificationsPane: View {
     @Bindable var settings: SettingsStore
+    let store: UsageStore
 
     var body: some View {
         Form {
@@ -40,7 +41,10 @@ struct NotificationsPane: View {
                 Toggle(
                     L("auto_apply_reset_credits_title"),
                     subtitle: L("auto_apply_reset_credits_subtitle"),
-                    isOn: self.$settings.autoApplyResetCreditsBeforeExpiryEnabled)
+                    isOn: Binding(
+                        get: { self.settings.autoApplyResetCreditsBeforeExpiryEnabled },
+                        // Through the store, so a reset that expires before the next refresh is not missed.
+                        set: { self.store.setResetCreditOptionForAllProviders(.autoApply, enabled: $0) }))
 
                 Toggle(
                     L("upcoming_reset_notifications_title"),

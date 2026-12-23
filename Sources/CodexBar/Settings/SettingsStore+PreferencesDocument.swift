@@ -8,6 +8,11 @@ extension SettingsStore {
         try document.set("resetTimesShowBoth", self.resetTimesShowBoth)
         try document.set("limitResetNotificationsEnabled", self.limitResetNotificationsEnabled)
         try document.set("codexResetCreditExpiryNotificationsEnabled", self.codexResetCreditExpiryNotificationsEnabled)
+        // Older versions reject unknown keys, so these are only written when the shared switch cannot say it all.
+        let reminders = self.defaultsState.resetCreditRemindersByProvider
+        if !reminders.isEmpty { try document.set(PreferencesDocument.resetCreditRemindersKey, reminders) }
+        let times = PreferencesDocument.reminderTimes(self.defaultsState.resetCreditTimes)
+        if !times.isEmpty { try document.set(PreferencesDocument.resetCreditTimesKey, times) }
         try document.set("upcomingResetNotificationsEnabled", self.upcomingResetNotificationsEnabled)
         try document.set("mergeIcons", self.mergeIcons)
         try document.set("mergedIconDisplayStyle", self.mergedIconDisplayStyle.rawValue)
@@ -37,6 +42,22 @@ extension SettingsStore {
         }
         if let value: Bool = try document.value("codexResetCreditExpiryNotificationsEnabled") {
             self.codexResetCreditExpiryNotificationsEnabled = value
+        }
+        // After the shared switch, which clears the choices per provider.
+        if let choices: [String: Bool] = try document.value(PreferencesDocument.resetCreditRemindersKey) {
+            for provider in Self.resetCreditProviders {
+                guard let enabled = choices[provider.rawValue] else { continue }
+                self.setResetCreditOption(.reminder, enabled: enabled, for: provider)
+            }
+        }
+        if let times: [String: String] = try document.value(PreferencesDocument.resetCreditTimesKey) {
+            for provider in Self.resetCreditProviders {
+                let stored = times["\(ResetCreditOption.reminder.rawValue).\(provider.rawValue)"]
+                guard let minutes = ResetCreditOption.reminder.choices
+                    .first(where: { ResetCreditOption.choiceID($0) == stored })
+                else { continue }
+                self.setResetCreditMinutes(.reminder, minutes: minutes, for: provider)
+            }
         }
         if let value: Bool = try document.value("upcomingResetNotificationsEnabled") {
             self.upcomingResetNotificationsEnabled = value

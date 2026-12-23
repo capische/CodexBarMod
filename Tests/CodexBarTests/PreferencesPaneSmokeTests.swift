@@ -14,7 +14,7 @@ struct PreferencesPaneSmokeTests {
 
         _ = GeneralPane(settings: settings).body
         _ = ICloudSyncPane(settings: settings, state: CloudSyncState()).body
-        _ = NotificationsPane(settings: settings).body
+        _ = NotificationsPane(settings: settings, store: store).body
         _ = MenuBarPane(settings: settings, store: store).body
         _ = MenuPane(settings: settings, store: store).body
         _ = AdvancedPane(settings: settings).body
@@ -54,7 +54,7 @@ struct PreferencesPaneSmokeTests {
 
         _ = GeneralPane(settings: settings).body
         _ = ICloudSyncPane(settings: settings, state: CloudSyncState()).body
-        _ = NotificationsPane(settings: settings).body
+        _ = NotificationsPane(settings: settings, store: store).body
         _ = MenuBarPane(settings: settings, store: store).body
         _ = MenuPane(settings: settings, store: store).body
         _ = AdvancedPane(settings: settings).body

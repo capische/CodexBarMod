@@ -14,6 +14,10 @@ public struct PreferencesDocument: Codable, Sendable {
     public static let pendingImportKey = "portablePreferencesPendingImport"
     public static let importNotification = "com.steipete.codexbar.preferencesImport"
     public static let defaultsDomain = "com.steipete.codexbar"
+    /// Which providers remind before a saved reset expires, when they differ, and how long before.
+    public static let resetCreditRemindersKey = "resetCreditRemindersByProvider"
+    public static let resetCreditTimesKey = "resetCreditTimes"
+    private static let reminderTimePrefix = "reminder."
     private var version = 1
     private var preferences: [String: ProviderConfigExtensionValue] = [:]
 
@@ -54,8 +58,13 @@ public struct PreferencesDocument: Codable, Sendable {
     private static var keys: Set<String> {
         self.boolKeys.union(self.stringChoices.keys).union(self.thresholdKeys).union([
             "weeklyProgressWorkDays", "preferredCurrencyCode", "mergedOverviewSelectedProviders",
-            "switcherShortcuts",
+            "switcherShortcuts", resetCreditRemindersKey, resetCreditTimesKey,
         ])
+    }
+
+    /// The same setting also holds when resets are used automatically. That spends something, so it stays on this Mac.
+    public static func reminderTimes(_ times: [String: String]) -> [String: String] {
+        times.filter { $0.key.hasPrefix(Self.reminderTimePrefix) }
     }
 
     public init() {}
@@ -94,6 +103,10 @@ public struct PreferencesDocument: Codable, Sendable {
 
     public func merging(_ incoming: Self) -> Self {
         var result = self
+        // The shared switch sets every provider, so it replaces earlier choices per provider.
+        if incoming.preferences["codexResetCreditExpiryNotificationsEnabled"] != nil {
+            result.preferences[Self.resetCreditRemindersKey] = nil
+        }
         result.preferences.merge(incoming.importingPreferences) { _, new in new }
         return result
     }
@@ -114,7 +127,10 @@ public struct PreferencesDocument: Codable, Sendable {
     public init(defaults: UserDefaults) throws {
         for key in Self.keys {
             let defaultsKey = key == "costUsageEnabled" ? "tokenCostUsageEnabled" : key
-            guard let value = defaults.object(forKey: defaultsKey) else { continue }
+            guard var value = defaults.object(forKey: defaultsKey) else { continue }
+            if key == Self.resetCreditTimesKey { value = Self.reminderTimes(value as? [String: String] ?? [:]) }
+            if [Self.resetCreditTimesKey, Self.resetCreditRemindersKey].contains(key),
+               (value as? [String: Any])?.isEmpty != false { continue }
             let data = try JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed)
             self.preferences[key] = try JSONDecoder().decode(ProviderConfigExtensionValue.self, from: data)
         }
@@ -172,6 +188,11 @@ public struct PreferencesDocument: Codable, Sendable {
                         if case let .string(raw) = $0 { return ProviderInstanceID(rawValue: raw) != nil }; return false
                     }
                 }
+            case .object where key == Self.resetCreditRemindersKey:
+                valid = (try? self.value(key, as: [String: Bool].self)) != nil
+            case .object where key == Self.resetCreditTimesKey:
+                let times = try? self.value(key, as: [String: String].self)
+                valid = times.map { Self.reminderTimes($0).count == $0.count } ?? false
             case .object:
                 valid = key == "switcherShortcuts"
                 if valid { _ = try ProviderSwitcherShortcuts.validated(self.value(key) ?? [:]) }

@@ -345,6 +345,11 @@ public enum CodexRateLimitResetCreditRedemption: String, Decodable, Sendable {
     case alreadyRedeemed = "already_redeemed"
 }
 
+/// A redemption was sent, but no readable answer says whether it spent the credit.
+public struct CodexResetCreditUnconfirmedError: Error {
+    public init() {}
+}
+
 public enum CodexOAuthUsageFetcher {
     private static let defaultChatGPTBaseURL = "https://chatgpt.com/backend-api/"
     private static let chatGPTUsagePath = "/wham/usage"
@@ -424,15 +429,21 @@ public enum CodexOAuthUsageFetcher {
 
     /// Redeems the soonest-expiring available reset credit whose expiry falls within `leadTime` of `now`.
     /// Without a `leadTime`, any available credit qualifies; that is for a reset the user asked for.
+    /// `creditID` is a `CodexRateLimitResetCredit.id`. When given, only that credit qualifies: it may have been used
+    /// meanwhile, or the login may now be another account's, whose credits have other IDs.
     ///
     /// Opt-in only (Settings → Notifications → auto-apply). The credit list is fetched fresh here so raw provider
     /// credit IDs (redemption handles) stay inside this call and never enter a `UsageSnapshot`.
     /// Connection failures are repeated after `connectionRetryDelays`; every backend answer is final.
+    /// `isAllowed` is asked before each attempt to send, so turning auto-apply off stops one that has not gone out.
+    /// Throws `CodexResetCreditUnconfirmedError` when the credit may have been spent, any other error when it was not.
     /// Returns the backend's outcome, or nil when no credit is inside the window and nothing was sent.
     public static func redeemExpiringRateLimitResetCredit(
         accessToken: String,
         accountId: String?,
         leadTime: TimeInterval?,
+        creditID: String? = nil,
+        isAllowed: @Sendable () async -> Bool = { true },
         connectionRetryDelays: [Duration] = [],
         now: Date = Date(),
         env: [String: String] = ProcessInfo.processInfo.environment,
@@ -456,7 +467,8 @@ public enum CodexOAuthUsageFetcher {
         } catch {
             throw CodexOAuthFetchError.invalidResponse
         }
-        guard let target = Self.autoRedeemCandidate(in: payload.credits, leadTime: leadTime, now: now)
+        guard let target = Self.autoRedeemCandidate(
+            in: payload.credits, creditID: creditID, leadTime: leadTime, now: now), await isAllowed()
         else { return nil }
 
         try Task.checkCancellation()
@@ -474,42 +486,68 @@ public enum CodexOAuthUsageFetcher {
             redeemRequestID: UUID().uuidString.lowercased(),
             creditID: target.id))
         // Retries resend this exact request, so a credit can only be used once.
-        let (responseData, attempts) = try await Self.performRetryingConnection(
-            request: redeemRequest,
-            transport: transport,
-            delays: connectionRetryDelays)
+        let responseData: Data
+        let attempts: Int
+        do {
+            (responseData, attempts) = try await Self.performRetryingConnection(
+                request: redeemRequest,
+                transport: transport,
+                delays: connectionRetryDelays,
+                isAllowed: isAllowed)
+        } catch {
+            throw Self.leavesRedemptionOpen(error) ? CodexResetCreditUnconfirmedError() : error
+        }
         guard let response = try? JSONDecoder().decode(ConsumeRateLimitResetCreditResponse.self, from: responseData)
-        else { throw CodexOAuthFetchError.invalidResponse }
+        else { throw CodexResetCreditUnconfirmedError() }
         // An earlier attempt reached the backend and only its answer was lost.
         if attempts > 1, response.code == .alreadyRedeemed { return .reset }
         return response.code
     }
 
+    /// A request that was turned down spent nothing. Without an answer, or after a server failure, nobody knows.
+    private static func leavesRedemptionOpen(_ error: any Error) -> Bool {
+        switch error as? CodexOAuthFetchError {
+        case .unauthorized: false
+        case let .serverError(code, _): !(400..<500).contains(code) || code == 408 || code == 429
+        default: true
+        }
+    }
+
     private static func performRetryingConnection(
         request: URLRequest,
         transport: any ProviderHTTPTransport,
-        delays: [Duration]) async throws -> (data: Data, attempts: Int)
+        delays: [Duration],
+        isAllowed: @Sendable () async -> Bool = { true }) async throws -> (data: Data, attempts: Int)
     {
-        for (index, delay) in delays.enumerated() {
+        var lostAnswer: CodexOAuthFetchError?
+        for attempt in 1...(delays.count + 1) {
             do {
                 let data = try await CodexAuthenticatedHTTPTransport.perform(request: request, transport: transport)
-                return (data, index + 1)
-            } catch CodexOAuthFetchError.networkError {
-                try await Task.sleep(for: delay)
+                return (data, attempt)
+            } catch let error as CodexOAuthFetchError {
+                // A later rejection does not settle whether an earlier attempt arrived, so the lost answer wins.
+                guard case .networkError = error else { throw lostAnswer ?? error }
+                lostAnswer = error
+                guard attempt <= delays.count else { throw error }
+                try await Task.sleep(for: delays[attempt - 1])
+                guard await isAllowed() else { throw error }
             }
         }
-        let data = try await CodexAuthenticatedHTTPTransport.perform(request: request, transport: transport)
-        return (data, delays.count + 1)
+        throw lostAnswer ?? .invalidResponse
     }
 
     private static func autoRedeemCandidate(
         in credits: [RateLimitResetCreditResponse],
+        creditID: String?,
         leadTime: TimeInterval?,
         now: Date) -> RateLimitResetCreditResponse?
     {
         credits
             .filter { credit in
                 guard credit.status == .available else { return false }
+                if let creditID, CodexRateLimitResetCredit.stableID(forProviderID: credit.id) != creditID {
+                    return false
+                }
                 guard let leadTime else { return credit.expiresAt.map { $0 > now } ?? true }
                 guard let expiresAt = credit.expiresAt else { return false }
                 return expiresAt > now && expiresAt.timeIntervalSince(now) <= leadTime

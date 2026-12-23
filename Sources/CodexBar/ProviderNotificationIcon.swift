@@ -41,7 +41,7 @@ enum ProviderNotificationIcon {
     }
 
     /// Brand-colored rounded tile with the logo centered on it. Curated brand assets keep their own colors
-    /// on a white tile; template silhouettes are drawn in white on the provider accent color.
+    /// on a white tile; template silhouettes are drawn in white, or in black when the accent color is light.
     private static func render(provider: UsageProvider) -> Data? {
         let brand = ProviderBrandIcon.image(for: provider, style: .brand)
         guard let source = brand ?? ProviderBrandIcon.image(for: provider, style: .monochrome) else { return nil }
@@ -79,11 +79,20 @@ enum ProviderNotificationIcon {
 
         let inset = self.pixelSize * 0.2
         let iconRect = canvas.insetBy(dx: inset, dy: inset)
-        let glyph = usesBrandColors ? source : self.tinted(source, color: .white, size: iconRect.size)
+        let glyph = usesBrandColors ? source : self.tinted(
+            source,
+            color: self.ink(on: accentColor),
+            size: iconRect.size)
         glyph.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1)
 
         context.flushGraphics()
         return bitmap.representation(using: .png, properties: [:])
+    }
+
+    /// Same rule as `Scripts/build_notifier_icons.swift`.
+    private static func ink(on tile: NSColor) -> NSColor {
+        let luminance = 0.299 * tile.redComponent + 0.587 * tile.greenComponent + 0.114 * tile.blueComponent
+        return luminance > 0.7 ? .black : .white
     }
 
     private static func tinted(_ image: NSImage, color: NSColor, size: NSSize) -> NSImage {

@@ -27,16 +27,21 @@ public actor ClaudeLimitResetClaim {
         let data: Data
     }
 
+    /// Thrown by a sender that stopped before its request went out, so nothing can have been spent.
+    struct NotSentError: Error {}
+
     @TaskLocal static var current: ClaudeLimitResetClaim?
 
     private enum Target {
         case expiry(Date)
-        /// Any available reset of this kind, chosen by the user.
-        case kind(ClaudeLimitResetKind?)
+        /// The reset the user confirmed: its kind and when it expires, if it does.
+        case confirmed(ClaudeLimitResetKind?, expiry: Date?)
     }
 
     private let target: Target
     private let source: Source
+    private let owner: ClaudeResetCreditOwner?
+    private let isAllowed: @Sendable () async -> Bool
     private let now: @Sendable () -> Date
     private let requestID = UUID().uuidString.lowercased()
     private var resetsLeftBeforeClaim: Int?
@@ -44,15 +49,32 @@ public actor ClaudeLimitResetClaim {
     private var claimedGrantID: String?
     private var outcome: ClaudeLimitResetClaimOutcome?
 
-    public init(expiry: Date, source: Source, now: @escaping @Sendable () -> Date = { Date() }) {
+    /// `isAllowed` is asked right before anything is sent, e.g. whether the setting is still on.
+    public init(
+        expiry: Date,
+        source: Source,
+        owner: ClaudeResetCreditOwner? = nil,
+        isAllowed: @escaping @Sendable () async -> Bool = { true },
+        now: @escaping @Sendable () -> Date = { Date() })
+    {
         self.target = .expiry(expiry)
         self.source = source
+        self.owner = owner
+        self.isAllowed = isAllowed
         self.now = now
     }
 
-    public init(kind: ClaudeLimitResetKind?, source: Source, now: @escaping @Sendable () -> Date = { Date() }) {
-        self.target = .kind(kind)
+    public init(
+        kind: ClaudeLimitResetKind?,
+        expiry: Date?,
+        source: Source,
+        owner: ClaudeResetCreditOwner? = nil,
+        now: @escaping @Sendable () -> Date = { Date() })
+    {
+        self.target = .confirmed(kind, expiry: expiry)
         self.source = source
+        self.owner = owner
+        self.isAllowed = { true }
         self.now = now
     }
 
@@ -63,24 +85,33 @@ public actor ClaudeLimitResetClaim {
         return self.outcome
     }
 
-    /// Called by the fetchers with the inventory they just read. A source other than the one that scheduled the
-    /// claim may belong to a different account, so it is ignored.
+    /// Called by the fetchers with the inventory they just read. Another source or owner than the one that scheduled
+    /// the claim may be a different account, so it is ignored.
     func claim(
         from status: ClaudeLimitResetStatusResponse?,
         source: Source,
+        owner: ClaudeResetCreditOwner? = nil,
         send: @Sendable (Data) async throws -> Reply) async
     {
         let now = self.now()
-        guard source == self.source, self.outcome == nil, let status, status.eligible else { return }
+        guard source == self.source, owner == self.owner, self.outcome == nil, let status,
+              status.eligible else { return }
         if case let .expiry(expiry) = self.target, now >= expiry { return }
-        if self.nextGrantIsAnotherKind(in: status, now: now) {
+        if self.nextGrantIsAnother(in: status, now: now) {
             self.outcome = .refused
             return
         }
         let grant = self.grant(in: status, now: now)
-        if let resetsLeftBeforeClaim, (grant?.resetsLeft ?? 0) < resetsLeftBeforeClaim {
-            self.outcome = .reset
-            return
+        if let resetsLeftBeforeClaim {
+            guard let grant else {
+                // No longer listed: used, or just not readable this time.
+                self.outcome = .unconfirmed
+                return
+            }
+            if grant.resetsLeft < resetsLeftBeforeClaim {
+                self.outcome = .reset
+                return
+            }
         }
         guard let grant, grant.isAvailable(at: now) else { return }
         guard grant.usableNow != false else {
@@ -97,35 +128,52 @@ public actor ClaudeLimitResetClaim {
         }
         // Set before suspending, so nothing else in this fetch can send a second claim.
         self.outcome = .unconfirmed
+        guard await self.isAllowed() else {
+            self.outcome = nil
+            return
+        }
         let isRetry = self.resetsLeftBeforeClaim != nil
+        do {
+            let reply = try await send(body)
+            self.outcome = Self.outcome(of: reply, isRetry: isRetry)
+        } catch is NotSentError {
+            self.outcome = nil
+            return
+        } catch {
+            // The request may have arrived even though its answer did not.
+        }
         self.resetsLeftBeforeClaim = grant.resetsLeft
         self.claimedGrantID = id
-        guard let reply = try? await send(body) else { return }
-        self.outcome = Self.outcome(of: reply, isRetry: isRetry)
     }
 
-    /// Claude names the one reset it accepts next. When that is not the kind the user chose, nothing may be sent: a
+    /// Claude names the one reset it accepts next. When that is not the one the user confirmed, nothing may be sent: a
     /// server that ignored `grant_id` would spend the wrong one.
-    private func nextGrantIsAnotherKind(in status: ClaudeLimitResetStatusResponse, now: Date) -> Bool {
-        guard case let .kind(kind) = self.target, self.claimedGrantID == nil, let nextID = status.nextGrantID,
+    private func nextGrantIsAnother(in status: ClaudeLimitResetStatusResponse, now: Date) -> Bool {
+        guard case let .confirmed(kind, expiry) = self.target, self.claimedGrantID == nil,
+              let nextID = status.nextGrantID,
               let next = status.grants.first(where: { $0.id == nextID })
         else { return false }
-        return next.isAvailable(at: now) && next.kind != kind
+        return next.isAvailable(at: now) && !(next.kind == kind && Self.isSame(next.endsAt, expiry))
     }
 
     /// Several grants can share an expiry. Claude only accepts the one it names as next, so that one wins.
     private func grant(in status: ClaudeLimitResetStatusResponse, now: Date) -> ClaudeLimitResetGrantResponse? {
         if let claimedGrantID { return status.grants.first { $0.id == claimedGrantID } }
-        // Whole-second tolerance: fractional ISO-8601 bounds do not survive every parser unchanged.
         let candidates = status.grants.filter { grant in
             guard grant.isAvailable(at: now) else { return false }
             return switch self.target {
-            case let .expiry(expiry): grant.endsAt.map { abs($0.timeIntervalSince(expiry)) < 1 } ?? false
-            case let .kind(kind): grant.kind == kind
+            case let .expiry(expiry): Self.isSame(grant.endsAt, expiry)
+            case let .confirmed(kind, expiry): grant.kind == kind && Self.isSame(grant.endsAt, expiry)
             }
         }
         return candidates.first { $0.id != nil && $0.id == status.nextGrantID }
             ?? candidates.min { ($0.endsAt ?? .distantFuture) < ($1.endsAt ?? .distantFuture) }
+    }
+
+    /// Whole-second tolerance: fractional ISO-8601 bounds do not survive every parser unchanged.
+    private static func isSame(_ lhs: Date?, _ rhs: Date?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return abs(lhs.timeIntervalSince(rhs)) < 1
     }
 
     static func outcome(of reply: Reply, isRetry: Bool) -> ClaudeLimitResetClaimOutcome {

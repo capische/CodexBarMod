@@ -464,8 +464,12 @@ is stored on the token account in the config file and does not change quota fetc
     from Claude Code 2.1.346 for its sibling `juniper_tide` program; the two ID field names are inferred and
     unconfirmed. Claude accepts some resets only while a usage limit is reached (`usable_now: false` or
     `result: not_limited`). Only `result: reset`, or a lower `resets_left` after an unanswered claim, counts as
-    applied. When several resets share an expiry, the one in `next_grant_id` is claimed and the others are left
-    alone; unanswered claims are retried twice, and every other outcome posts a last-call notification instead.
+    applied; a reset that is no longer listed after an unanswered claim
+    counts as unconfirmed. A claim is only sent for the organization whose reset was confirmed or scheduled. OAuth takes
+    it from Claude Code's config and checks it against the profile of the credential that pays; without one, the
+    credential itself has to be the same. When several resets share an expiry, the one in `next_grant_id` is claimed and the others are left
+    alone; unanswered claims are retried twice, and every other outcome posts a last-call notification
+    with the minutes left. An unconfirmed claim says so instead, because using another reset by hand could spend two.
   - The day-ahead **Keep Awake** / **Wake for Reset** offer works as described in [codex.md](codex.md). Selected token
     accounts and the CLI source cannot claim, so they get neither the offer nor the claim.
 

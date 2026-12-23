@@ -37,9 +37,10 @@ struct CodexResetCreditExpiryNotifier {
     }
 
     /// Claude reset grants carry no decoded identifier (grant IDs are redemption handles), so each reset is
-    /// keyed by its expiry and its ordinal among resets sharing that expiry.
+    /// keyed by its account, its expiry and its ordinal among resets sharing that expiry.
     func postExpiringClaudeCreditsIfNeeded(
         snapshot: ClaudeRateLimitResetCreditsSnapshot,
+        account: String? = nil,
         summaryEnabled: Bool = true,
         countdownEnabled: Bool = false,
         resetStyle: ResetTimeDisplayStyle,
@@ -50,7 +51,12 @@ struct CodexResetCreditExpiryNotifier {
             guard let expiresAt = reset.expiresAt else { return nil }
             let ordinal = ordinals[expiresAt, default: 0]
             ordinals[expiresAt] = ordinal + 1
-            return ExpiringResetCredit(id: "claude-reset-\(ordinal)", expiresAt: expiresAt, kind: reset.kind)
+            let legacyID = "claude-reset-\(ordinal)"
+            return ExpiringResetCredit(
+                id: account.map { "\(legacyID)\u{1f}\($0)" } ?? legacyID,
+                expiresAt: expiresAt,
+                kind: reset.kind,
+                legacyID: legacyID)
         }
         self.postIfNeeded(
             credits: credits,
@@ -76,15 +82,21 @@ struct CodexResetCreditExpiryNotifier {
 
         let fingerprint = Self.summaryFingerprint(expiringCredits, namespace: prefixes.summary)
         var notifiedFingerprints = self.userDefaults.stringArray(forKey: Self.summaryFingerprintsKey) ?? []
-        let sendsSummary = enabled.summary && !notifiedFingerprints.contains(fingerprint)
+        // Receipts written before accounts were told apart still count, so an upgrade repeats no notice.
+        let alreadySent = { [notifiedFingerprints] (credits: [ExpiringResetCredit], threshold: TimeInterval?) in
+            [credits, credits.map(\.legacy)].contains {
+                notifiedFingerprints.contains(
+                    Self.summaryFingerprint($0, threshold: threshold, namespace: prefixes.summary))
+            }
+        }
+        let sendsSummary = enabled.summary && !alreadySent(expiringCredits, nil)
         var reminders: [ExpiringResetCredit] = []
         if enabled.countdown {
             for credit in expiringCredits {
                 guard let expiresAt = credit.expiresAt,
                       let threshold = self.reminderThresholds.last(where: { expiresAt.timeIntervalSince(now) <= $0 })
                 else { continue }
-                let receipt = Self.summaryFingerprint([credit], threshold: threshold, namespace: prefixes.summary)
-                guard !notifiedFingerprints.contains(receipt) else { continue }
+                guard !alreadySent([credit], threshold) else { continue }
                 reminders.append(credit)
                 // A late first refresh consumes earlier stages too, so they cannot arrive after the last call.
                 for stage in self.reminderThresholds where stage >= threshold {
@@ -133,4 +145,10 @@ struct ExpiringResetCredit: Equatable {
     let expiresAt: Date?
     /// Only Claude says what a reset gives back. Not part of the receipt, so upgrades repeat no notice.
     var kind: ClaudeLimitResetKind?
+    /// The ID older receipts used.
+    var legacyID: String?
+
+    var legacy: Self {
+        Self(id: self.legacyID ?? self.id, expiresAt: self.expiresAt)
+    }
 }

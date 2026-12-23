@@ -2538,7 +2538,7 @@
 "Auto uses the active saved session, otherwise an API key or browser cookies." = "يستخدم الوضع التلقائي الجلسة المحفوظة النشطة، وإلا فيستخدم مفتاح API أو ملفات تعريف ارتباط المتصفح.";
 "Store multiple Command Code subscription sessions." = "احفظ عدة جلسات اشتراك في Command Code.";
 
-"codex_reset_credit_expiry_notifications_title" = "انتهاء صلاحية رصيد إعادة تعيين Codex";
+"codex_reset_credit_expiry_notifications_title" = "انتهاء صلاحية رصيد إعادة تعيين Codex & Claude";
 
 "codex_reset_credit_expiry_notifications_subtitle" = "يضيف تذكيرات عند تحديث الاستخدام قبل انتهاء الصلاحية.";
 /* OpenDesign */

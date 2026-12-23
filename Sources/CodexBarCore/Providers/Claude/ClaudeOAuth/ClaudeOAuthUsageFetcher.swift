@@ -148,7 +148,7 @@ enum ClaudeOAuthUsageFetcher {
     {
         guard let organizationID, UUID(uuidString: organizationID) != nil,
               let url = URL(string: "\(self.baseURL)/api/organizations/\(organizationID)/reset_rate_limits")
-        else { throw ClaudeOAuthFetchError.invalidResponse }
+        else { throw ClaudeLimitResetClaim.NotSentError() }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.httpBody = body

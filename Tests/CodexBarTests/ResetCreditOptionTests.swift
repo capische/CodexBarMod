@@ -212,6 +212,50 @@ struct ResetCreditOptionTests {
         }
     }
 
+    @Test
+    func `the shared switch arms and disarms through the store`() throws {
+        let settings = testSettingsStore(suiteName: #function, userDefaults: InMemoryUserDefaults())
+        let metadata = try #require(ProviderDefaults.metadata[.claude])
+        settings.setProviderEnabled(provider: .claude, metadata: metadata, enabled: true)
+        let store = self.makeStore(settings)
+        store.setResetCreditOptionForAllProviders(.autoApply, enabled: true)
+        #expect(settings.isResetCreditOptionEnabled(.autoApply, for: .codex))
+        #expect(settings.isResetCreditOptionEnabled(.autoApply, for: .claude))
+        store.scheduleResetCreditAutoApply(
+            provider: .claude,
+            snapshot: self.claudeSnapshot(expiry: Date().addingTimeInterval(48 * 3600)),
+            sourceLabel: "oauth")
+        #expect(store.resetCreditAutoApplyStates[.claude]?.task != nil)
+        store.setResetCreditOptionForAllProviders(.autoApply, enabled: false)
+        #expect(store.resetCreditAutoApplyStates[.claude]?.task == nil)
+    }
+
+    @Test
+    func `exported preferences keep different reminder choices and never auto apply`() throws {
+        let source = testSettingsStore(suiteName: "source", userDefaults: InMemoryUserDefaults())
+        let untouched = try source.exportPreferences().encoded()
+        #expect(untouched.range(of: Data("resetCredit".utf8)) == nil)
+        source.setResetCreditOption(.reminder, enabled: true, for: .codex)
+        source.setResetCreditMinutes(.reminder, minutes: [60], for: .codex)
+        source.setResetCreditOption(.autoApply, enabled: true, for: .claude)
+        source.setResetCreditMinutes(.autoApply, minutes: [30], for: .claude)
+        let document = try PreferencesDocument(data: source.exportPreferences().encoded())
+
+        let target = testSettingsStore(suiteName: "target", userDefaults: InMemoryUserDefaults())
+        try target.importPreferences(document)
+        #expect(target.isResetCreditOptionEnabled(.reminder, for: .codex))
+        #expect(!target.isResetCreditOptionEnabled(.reminder, for: .claude))
+        #expect(target.resetCreditMinutes(.reminder, for: .codex) == [60])
+        #expect(!target.isResetCreditOptionEnabled(.autoApply, for: .claude))
+        #expect(target.resetCreditMinutes(.autoApply, for: .claude) == [10])
+
+        // A later document that only knows the shared switch replaces the choices per provider.
+        var shared = PreferencesDocument()
+        try shared.set("codexResetCreditExpiryNotificationsEnabled", true)
+        try target.importPreferences(document.merging(shared))
+        #expect(target.isResetCreditOptionEnabled(.reminder, for: .claude))
+    }
+
     private func sharedSwitch(_ option: ResetCreditOption, _ settings: SettingsStore) -> Bool {
         switch option {
         case .autoApply: settings.autoApplyResetCreditsBeforeExpiryEnabled

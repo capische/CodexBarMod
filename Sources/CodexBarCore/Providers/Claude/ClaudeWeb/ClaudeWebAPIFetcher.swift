@@ -723,11 +723,15 @@ extension ClaudeWebAPIFetcher {
         }
         if let claim = ClaudeLimitResetClaim.current {
             let currentSessionKey = renewalTracker.sessionKey
-            await claim.claim(from: self.resetStatus(in: result.data), source: .web) { body in
+            await claim.claim(
+                from: self.resetStatus(in: result.data),
+                source: .web,
+                owner: .organization(orgId))
+            { body in
                 try await self.sendResetClaim(body, orgId: orgId, sessionKey: currentSessionKey)
             }
         }
-        return try self.parseUsageResponse(result.data, logger: logger)
+        return try self.parseUsageResponse(result.data, resetOwner: .organization(orgId), logger: logger)
     }
 
     private static func resetStatus(in data: Data) -> ClaudeLimitResetStatusResponse? {
@@ -778,7 +782,11 @@ extension ClaudeWebAPIFetcher {
         return bodyPrefix.localizedCaseInsensitiveContains("Just a moment")
     }
 
-    static func parseUsageResponse(_ data: Data, logger: ((String) -> Void)? = nil) throws -> WebUsageData {
+    static func parseUsageResponse(
+        _ data: Data,
+        resetOwner: ClaudeResetCreditOwner? = nil,
+        logger: ((String) -> Void)? = nil) throws -> WebUsageData
+    {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw FetchError.invalidResponse
         }
@@ -792,7 +800,7 @@ extension ClaudeWebAPIFetcher {
             logger?("Usage API extra window key matched: routines=\(sourceKey)")
         }
         let extraUsageCost = ClaudeWebExtraUsageCost.parse(from: json["extra_usage"])
-        let resetCredits = Self.parseResetCredits(from: json["cedar_ember"])
+        let resetCredits = Self.parseResetCredits(from: json["cedar_ember"], owner: resetOwner)
 
         return WebUsageData(
             sessionPercentUsed: Self.numericValue(from: session?["utilization"]),
@@ -818,8 +826,11 @@ extension ClaudeWebAPIFetcher {
     }
 
     /// Anything unreadable in the `cedar_ember` block yields no inventory and leaves the usage windows intact.
-    private static func parseResetCredits(from value: Any?) -> ClaudeRateLimitResetCreditsSnapshot? {
-        self.parseResetStatus(from: value)?.snapshot(updatedAt: Date())
+    private static func parseResetCredits(
+        from value: Any?,
+        owner: ClaudeResetCreditOwner?) -> ClaudeRateLimitResetCreditsSnapshot?
+    {
+        self.parseResetStatus(from: value)?.snapshot(updatedAt: Date(), owner: owner)
     }
 
     private static func parseResetStatus(from value: Any?) -> ClaudeLimitResetStatusResponse? {

@@ -255,7 +255,7 @@ struct PreferencesView: View {
         case .usageSpend:
             SpendDashboardPane(settings: self.settings, store: self.store)
         case .notifications:
-            NotificationsPane(settings: self.settings)
+            NotificationsPane(settings: self.settings, store: self.store)
         case .menuBar:
             MenuBarPane(settings: self.settings, store: self.store)
         case .menu:

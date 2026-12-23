@@ -118,10 +118,31 @@ struct UseResetCreditTests {
     }
 
     @Test
+    func `a confirmation for one account is not used for another`() async throws {
+        let store = try self.makeClaudeStore()
+        let confirmed = try #require(store.usableResetCredits(for: .claude).last)
+        store._test_claudeResetClaimPassOverride = { _ in
+            Issue.record("Another account's reset was claimed")
+            return .reset
+        }
+        store._setSnapshotForTesting(UsageSnapshot(
+            primary: nil,
+            secondary: nil,
+            claudeResetCredits: ClaudeRateLimitResetCreditsSnapshot(
+                resets: [2, 5].map { .init(expiresAt: self.now.addingTimeInterval($0 * 86400), kind: .fable) },
+                updatedAt: self.now,
+                owner: .organization("other")),
+            updatedAt: self.now), provider: .claude)
+        #expect(await store.useResetCredit(confirmed) == .notUsed)
+    }
+
+    @Test
     func `codex reports every outcome with auto reset off`() async throws {
-        let cases: [(Result<CodexRateLimitResetCreditRedemption?, CodexOAuthFetchError>, ResetCreditUseOutcome)] = [
+        let cases: [(Result<CodexRateLimitResetCreditRedemption?, any Error>, ResetCreditUseOutcome)] = [
             (.success(.reset), .used), (.success(.nothingToReset), .notUsed), (.success(nil), .notUsed),
-            (.failure(.unauthorized), .notUsed), (.failure(.invalidResponse), .unconfirmed),
+            (.failure(CodexOAuthFetchError.unauthorized), .notUsed),
+            (.failure(CodexOAuthFetchError.invalidResponse), .notUsed),
+            (.failure(CodexResetCreditUnconfirmedError()), .unconfirmed),
         ]
         for (answer, expected) in cases {
             let store = try self.makeStore()
@@ -148,7 +169,9 @@ struct UseResetCreditTests {
                     updatedAt: self.now),
                 updatedAt: self.now), provider: .codex)
             let calls = CallCounter()
-            store._test_codexResetCreditRedeemerOverride = { _ in
+            let shown = store.snapshot(for: .codex)?.codexResetCredits?.credits.first?.id
+            store._test_codexResetCreditRedeemerOverride = { context in
+                #expect(context.targetCreditID == shown)
                 await calls.add()
                 return try answer.get()
             }

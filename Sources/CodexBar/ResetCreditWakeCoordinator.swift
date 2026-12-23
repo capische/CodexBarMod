@@ -12,11 +12,15 @@ struct ResetCreditWakePlan: Equatable {
     static let offerLeadTime: TimeInterval = 24 * 60 * 60
     /// Wake slightly before the redemption so the network is back when the request goes out.
     static let wakeLeadTime: TimeInterval = 2 * 60
+    /// How long to wait before showing an offer again that macOS did not accept, e.g. while notifications are off.
+    static let offerRetryDelay: TimeInterval = 30 * 60
 
     let provider: UsageProvider
     let expiry: Date
     /// How long before expiry the reset is used.
     let leadTime: TimeInterval
+    /// Tells resets of different accounts with the same expiry apart.
+    var tag = ""
 
     private static func identifierPrefix(_ provider: UsageProvider) -> String {
         "codexbar-\(provider.rawValue)-reset-wake-"
@@ -32,12 +36,18 @@ struct ResetCreditWakePlan: Equatable {
 
     /// Doubles as the notification identifier, so a click can be matched even after a relaunch.
     var identifier: String {
+        self.tag.isEmpty ? self.untaggedIdentifier : "\(self.untaggedIdentifier)-\(self.tag)"
+    }
+
+    /// Used before resets had tags. An offer or a choice from then still counts.
+    var untaggedIdentifier: String {
         "\(Self.identifierPrefix(self.provider))\(Int(self.expiry.timeIntervalSince1970))"
     }
 
     static func expiry(identifier: String, provider: UsageProvider) -> Date? {
         let prefix = self.identifierPrefix(provider)
-        guard identifier.hasPrefix(prefix), let seconds = TimeInterval(identifier.dropFirst(prefix.count))
+        guard identifier.hasPrefix(prefix),
+              let seconds = TimeInterval(identifier.dropFirst(prefix.count).prefix { $0 != "-" })
         else { return nil }
         return Date(timeIntervalSince1970: seconds)
     }
@@ -52,7 +62,11 @@ final class ResetCreditWakeCoordinator {
         var powerAssertion: AgentSessionPowerAssertion
         var scheduleWake: @Sendable (Date) async throws -> Void
         /// Posts the offer; `wakeFailed` selects the follow-up shown when scheduling a wake-up did not work.
-        var postOffer: @MainActor (_ plan: ResetCreditWakePlan, _ wakeFailed: Bool) -> Void
+        /// `completion` tells whether macOS accepted it.
+        var postOffer: @MainActor (
+            _ plan: ResetCreditWakePlan,
+            _ wakeFailed: Bool,
+            _ completion: @escaping @MainActor (Bool) -> Void) -> Void
         var isEnabled: @MainActor () -> Bool
         var now: @MainActor () -> Date = { Date() }
     }
@@ -86,8 +100,10 @@ final class ResetCreditWakeCoordinator {
     }
 
     /// Follows the credit auto-apply is armed for. `nil` (redeemed, expired, or turned off) lets the Mac sleep again.
-    func update(expiry: Date?, leadTime: TimeInterval = 0) {
-        let plan = expiry.map { ResetCreditWakePlan(provider: self.provider, expiry: $0, leadTime: leadTime) }
+    func update(expiry: Date?, leadTime: TimeInterval = 0, tag: String = "") {
+        let plan = expiry.map {
+            ResetCreditWakePlan(provider: self.provider, expiry: $0, leadTime: leadTime, tag: tag)
+        }
         guard plan != self.plan else { return }
         self.stop()
         self.plan = plan
@@ -103,22 +119,20 @@ final class ResetCreditWakeCoordinator {
         else { return }
         self.setProgress(choice == .keepAwake ? .keepAwake : .wakeRequested, identifier: identifier)
         // After a relaunch the plan is not known yet; the stored choice is picked up by the first refresh.
-        guard let plan = self.plan, plan.identifier == identifier else { return }
+        guard let plan = self.plan, [plan.identifier, plan.untaggedIdentifier].contains(identifier)
+        else { return }
         self.resume(plan)
     }
 
     private func resume(_ plan: ResetCreditWakePlan) {
-        var progress = self.progress(identifier: plan.identifier)
+        var progress = self.progress(plan)
         // A wake-up scheduled for another time would miss the reset, so ask again.
-        if progress == .wakeScheduled, self.scheduledWakeDate(identifier: plan.identifier) != plan.wakeDate {
+        if progress == .wakeScheduled, self.scheduledWakeDate(plan) != plan.wakeDate {
             progress = nil
         }
         switch progress {
         case nil:
-            self.offerTask = Task { [weak self] in
-                guard await self?.sleep(until: plan.offerDate) == true else { return }
-                self?.offer(plan)
-            }
+            self.scheduleOffer(plan, at: plan.offerDate)
         case .offered:
             break
         case .keepAwake:
@@ -132,8 +146,27 @@ final class ResetCreditWakeCoordinator {
 
     private func offer(_ plan: ResetCreditWakePlan, wakeFailed: Bool = false) {
         guard self.plan == plan, self.dependencies.isEnabled(), self.dependencies.now() < plan.wakeDate else { return }
-        self.setProgress(.offered, identifier: plan.identifier)
-        self.dependencies.postOffer(plan, wakeFailed)
+        // Not remembered as offered until it is on screen; a relaunch must not repeat a declined wake-up either.
+        self.setProgress(nil, identifier: plan.identifier)
+        self.setProgress(nil, identifier: plan.untaggedIdentifier)
+        self.dependencies.postOffer(plan, wakeFailed) { [weak self] delivered in
+            // A choice can arrive before this does.
+            guard let self, self.progress(plan) == nil else { return }
+            if delivered {
+                self.setProgress(.offered, identifier: plan.identifier)
+            } else if self.plan == plan {
+                let retry = self.dependencies.now().addingTimeInterval(ResetCreditWakePlan.offerRetryDelay)
+                self.scheduleOffer(plan, at: retry)
+            }
+        }
+    }
+
+    private func scheduleOffer(_ plan: ResetCreditWakePlan, at date: Date) {
+        self.offerTask?.cancel()
+        self.offerTask = Task { [weak self] in
+            guard await self?.sleep(until: date) == true else { return }
+            self?.offer(plan)
+        }
     }
 
     private func requestWake(_ plan: ResetCreditWakePlan) {
@@ -217,22 +250,28 @@ final class ResetCreditWakeCoordinator {
         self.dependencies.powerAssertion.release(assertionID)
     }
 
-    private func progress(identifier: String) -> Progress? {
-        self.storedProgress[identifier]?.split(separator: "@").first.flatMap { Progress(rawValue: String($0)) }
+    private func stored(_ plan: ResetCreditWakePlan) -> String? {
+        self.storedProgress[plan.identifier] ?? self.storedProgress[plan.untaggedIdentifier]
     }
 
-    private func scheduledWakeDate(identifier: String) -> Date? {
-        self.storedProgress[identifier]?.split(separator: "@").dropFirst().first
+    private func progress(_ plan: ResetCreditWakePlan) -> Progress? {
+        self.stored(plan)?.split(separator: "@").first.flatMap { Progress(rawValue: String($0)) }
+    }
+
+    private func scheduledWakeDate(_ plan: ResetCreditWakePlan) -> Date? {
+        self.stored(plan)?.split(separator: "@").dropFirst().first
             .flatMap { TimeInterval($0) }
             .map(Date.init(timeIntervalSinceReferenceDate:))
     }
 
-    private func setProgress(_ progress: Progress, identifier: String, wakeDate: Date? = nil) {
+    private func setProgress(_ progress: Progress?, identifier: String, wakeDate: Date? = nil) {
         let now = self.dependencies.now()
         var stored = self.storedProgress.filter { key, _ in
             ResetCreditWakePlan.expiry(identifier: key, provider: self.provider).map { $0 > now } ?? false
         }
-        stored[identifier] = progress.rawValue + (wakeDate.map { "@\($0.timeIntervalSinceReferenceDate)" } ?? "")
+        stored[identifier] = progress.map {
+            $0.rawValue + (wakeDate.map { "@\($0.timeIntervalSinceReferenceDate)" } ?? "")
+        }
         self.dependencies.userDefaults.set(stored, forKey: Self.progressKey(self.provider))
     }
 

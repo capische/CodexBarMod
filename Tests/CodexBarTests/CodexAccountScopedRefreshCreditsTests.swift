@@ -137,6 +137,62 @@ extension CodexAccountScopedRefreshTests {
     }
 
     @Test
+    func `auto apply arms for the active account when several are refreshed together`() async throws {
+        let settings = self.makeSettingsStore(
+            suite: "CodexAccountScopedRefreshTests-auto-apply-several-accounts")
+        settings.refreshFrequency = .manual
+        settings.multiAccountMenuLayout = .stacked
+        settings.setResetCreditOption(.autoApply, enabled: true, for: .codex)
+        let metadata = try #require(ProviderDefaults.metadata[.codex])
+        settings.setProviderEnabled(provider: .codex, metadata: metadata, enabled: true)
+        settings._test_liveSystemCodexAccount = self.liveAccount(email: "biz@example.com")
+        settings.codexActiveSource = .liveSystem
+
+        let managedAccountID = try #require(UUID(uuidString: "AAAAAAAA-BBBB-CCCC-DDDD-111111111111"))
+        let managedAccount = ManagedCodexAccount(
+            id: managedAccountID,
+            email: "managed@example.com",
+            managedHomePath: "/tmp/managed-home",
+            createdAt: 1,
+            updatedAt: 2,
+            lastAuthenticatedAt: 2)
+        let managedStoreURL = try self.makeManagedAccountStoreURL(accounts: [managedAccount])
+        settings._test_managedCodexAccountStoreURL = managedStoreURL
+        defer {
+            settings._test_managedCodexAccountStoreURL = nil
+            settings._test_liveSystemCodexAccount = nil
+            try? FileManager.default.removeItem(at: managedStoreURL)
+        }
+
+        let expiry = Date().addingTimeInterval(48 * 3600)
+        let credit = CodexRateLimitResetCredit(
+            id: "synthetic-credit",
+            resetType: "codex_rate_limits",
+            status: .available,
+            grantedAt: Date(),
+            expiresAt: expiry,
+            redeemStartedAt: nil,
+            redeemedAt: nil,
+            title: nil,
+            description: nil)
+        let usage = self.codexSnapshot(email: "biz@example.com", usedPercent: 12).withCodexResetCredits(
+            CodexRateLimitResetCreditsSnapshot(credits: [credit], availableCount: 1, updatedAt: Date()))
+        let store = self.makeUsageStore(settings: settings)
+        let strategy = TestCodexFetchStrategy(
+            loader: { usage }, credits: nil, id: "stacked-test", kind: .apiToken, sourceLabel: "api")
+        let baseSpec = try #require(store.providerSpecs[.codex])
+        store.providerSpecs[.codex] = Self.makeCodexProviderSpec(baseSpec: baseSpec) { _ in [strategy] }
+
+        await store.refreshCodexVisibleAccountsForMenu()
+
+        #expect(store.resetCreditAutoApplyStates[.codex]?.target == ResetCreditTarget(id: credit.id, expiry: expiry))
+        let usable = try #require(store.usableResetCredits(for: .codex).first)
+        #expect(usable.isUsable)
+        #expect(usable.creditID == credit.id)
+        store.setResetCreditOption(.autoApply, enabled: false, for: .codex)
+    }
+
+    @Test
     func `enrichment failure reattaches preserved monthly cap to account and selected usage`() async throws {
         let settings = self.makeSettingsStore(
             suite: "CodexAccountScopedRefreshTests-reattach-preserved-monthly-cap")

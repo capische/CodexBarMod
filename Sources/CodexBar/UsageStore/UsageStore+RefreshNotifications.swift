@@ -95,7 +95,8 @@ extension UsageStore {
         if provider == .codex {
             self.handleCodexResetCreditNotifications(snapshot: snapshot)
         } else if provider == .claude {
-            self.handleClaudeResetCreditNotifications(snapshot: snapshot)
+            self.handleClaudeResetCreditNotifications(
+                snapshot: snapshot, tokenAccount: Self.warningTokenAccountDiscriminator(context.tokenAccount))
         }
         if context.tokenAccount == nil {
             self.scheduleResetCreditAutoApply(

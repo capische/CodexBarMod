@@ -139,4 +139,64 @@ struct ClaudeResetCreditAutoApplyTests {
             #expect(await passes.count == count)
         }
     }
+
+    @Test
+    func `the last call names the time that is left`() {
+        let now = Date()
+        let cases: [(TimeInterval, Int?)] = [(180, 3), (30, 1), (0, nil), (-5, nil)]
+        for (left, expected) in cases {
+            #expect(UsageStore.minutesLeft(until: now.addingTimeInterval(left), now: now) == expected)
+        }
+    }
+
+    @Test
+    func `a token account's resets never use the ambient login`() throws {
+        let store = try self.makeStore()
+        self.schedule(store, sourceLabel: "oauth")
+        #expect(store.resetCreditAutoApplyStates[.claude]?.task != nil)
+        store.clearResetCreditAutoApplyContext(.claude)
+        #expect(store.claudeResetCreditAutoApplyContext == nil)
+        #expect(store.resetCreditAutoApplyStates[.claude]?.claudeClaimSource == nil)
+        #expect(store.resetCreditAutoApplyStates[.claude]?.task == nil)
+    }
+
+    @Test
+    func `a reset that came due during another use is armed again afterwards`() async throws {
+        let store = try self.makeStore()
+        let passes = Passes([.reset])
+        store._test_claudeResetClaimPassOverride = { _ in await passes.next() }
+        store._test_providerRefreshOverride = { _ in }
+        store.captureResetCreditAutoApplyContext(
+            provider: .claude,
+            tokenAccount: nil,
+            fetchContext: store.makeFetchContext(provider: .claude, override: nil))
+        let snapshot = UsageSnapshot(
+            primary: nil,
+            secondary: nil,
+            claudeResetCredits: ClaudeRateLimitResetCreditsSnapshot(
+                expirations: [Date().addingTimeInterval(120)],
+                updatedAt: Date()),
+            updatedAt: Date())
+        store._setSnapshotForTesting(snapshot, provider: .claude)
+        store.lastSourceLabels[.claude] = "oauth"
+        store.resetCreditUsesInFlight = [.claude]
+        store.scheduleResetCreditAutoApply(provider: .claude, snapshot: snapshot, sourceLabel: "oauth")
+        #expect(await self.waitUntil { store.resetCreditAutoApplyStates[.claude]?.needsRearm == true })
+        #expect(await passes.isUnused)
+
+        store.resetCreditUsesInFlight = []
+        store.rearmResetCreditAutoApplyIfNeeded(.claude)
+        #expect(await self.waitUntil {
+            await passes.count == 1 && store.resetCreditUsesInFlight.isEmpty
+        })
+        #expect(store.resetCreditAutoApplyStates[.claude]?.handled.count == 1)
+    }
+
+    private func waitUntil(_ condition: () async -> Bool) async -> Bool {
+        for _ in 0..<500 {
+            if await condition() { return true }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return false
+    }
 }

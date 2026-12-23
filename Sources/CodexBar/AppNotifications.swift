@@ -45,7 +45,8 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     func postResetWakeOffer(
         plan: ResetCreditWakePlan,
         wakeFailed: Bool,
-        isCurrent: @escaping @MainActor () -> Bool)
+        isCurrent: @escaping @MainActor () -> Bool,
+        onCompletion: @escaping @MainActor (Bool) -> Void)
     {
         guard !Self.isRunningUnderTests else { return }
         // Registered per offer so the button titles follow the current app language.
@@ -68,7 +69,8 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
             identifier: plan.identifier,
             categoryIdentifier: Self.resetWakeCategoryIdentifier,
             provider: plan.provider,
-            isCurrent: isCurrent)
+            isCurrent: isCurrent,
+            onCompletion: onCompletion)
     }
 
     static func resetWakeOfferText(_ provider: UsageProvider) -> (title: String, body: String) {
@@ -193,29 +195,29 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
                 badge: badge,
                 soundEnabled: soundEnabled,
                 categoryIdentifier: categoryIdentifier)
-            // Show the provider logo as the banner thumbnail so the provider is recognizable at a glance.
-            if let provider, let attachment = ProviderNotificationIcon.attachment(for: provider) {
-                content.attachments = [attachment]
-            }
-
-            let request = UNNotificationRequest(
-                identifier: identifier ?? "codexbar-\(idPrefix)-\(UUID().uuidString)",
-                content: content,
-                trigger: nil)
+            let requestIdentifier = identifier ?? "codexbar-\(idPrefix)-\(UUID().uuidString)"
+            // Without a fixed identifier nobody can ask for this notification's removal later.
+            defer { if identifier == nil { self.notifiers[requestIdentifier] = nil } }
 
             logger.info("posting", metadata: ["prefix": idPrefix])
             do {
                 let delivered = try await Self.deliverIfCurrent(
                     authorize: { await self.ensureAuthorized() },
                     submit: {
-                        if await self.postWithNotifier(content, identifier: request.identifier, provider: provider) {
-                            return
-                        }
-                        try await center.add(request)
+                        try await Self.submit(
+                            helper: {
+                                await self.postWithNotifier(
+                                    content, identifier: requestIdentifier, provider: provider)
+                            },
+                            fallback: {
+                                try await Self.add(
+                                    content, identifier: requestIdentifier, provider: provider, to: center)
+                            },
+                            isCurrent: isCurrent)
                     },
                     remove: {
                         await withCheckedContinuation { continuation in
-                            self.remove(identifier: request.identifier) { continuation.resume() }
+                            self.remove(identifier: requestIdentifier) { continuation.resume() }
                         }
                     },
                     isCurrent: isCurrent)
@@ -226,6 +228,32 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
                 logger.error("failed to post", metadata: ["prefix": idPrefix, "error": errorText])
             }
         }
+    }
+
+    /// A helper can take seconds to answer, so what it could not post is checked again before CodexBar posts it.
+    static func submit(
+        helper: () async -> Bool,
+        fallback: () async throws -> Void,
+        isCurrent: () -> Bool) async throws
+    {
+        if await helper() { return }
+        guard isCurrent() else { return }
+        try await fallback()
+    }
+
+    private static func add(
+        _ content: UNMutableNotificationContent,
+        identifier: String,
+        provider: UsageProvider?,
+        to center: UNUserNotificationCenter) async throws
+    {
+        // Show the provider logo as the banner thumbnail so the provider is recognizable at a glance.
+        let attachment = provider.flatMap { ProviderNotificationIcon.attachment(for: $0) }
+        if let attachment { content.attachments = [attachment] }
+        // macOS moves the file of an accepted notification; one it turned down is left behind.
+        let file = attachment?.url
+        defer { if let file { try? FileManager.default.removeItem(at: file) } }
+        try await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 
     /// Buttons and badges belong to CodexBar itself, so those notifications never go through a helper.
@@ -251,6 +279,10 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         case .needsPermission:
             // CodexBar posts this one itself; the helper takes over once it is allowed.
             if self.notifiersAsked.insert(notifier.bundleURL).inserted { notifier.requestPermission() }
+            return false
+        case .unconfirmed:
+            // It may be on screen already. Take it back, so CodexBar's own copy does not leave two.
+            await notifier.remove(identifier: identifier)
             return false
         case .failed:
             return false

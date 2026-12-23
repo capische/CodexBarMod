@@ -104,7 +104,7 @@ struct ClaudeLimitResetClaimTests {
                 from: Data(#"{"eligible":true,"next_grant_id":"grant-1","grants":[\#(grants)]}"#.utf8))
         }
         let server = Server([Self.reply(200, #"{"result":"reset"}"#)])
-        let claim = ClaudeLimitResetClaim(kind: .limits, source: .oauth, now: { [now] in now })
+        let claim = ClaudeLimitResetClaim(kind: .limits, expiry: nil, source: .oauth, now: { [now] in now })
         #expect(try await self.pass(claim, status(#""seven_day_overage_included""#), server) == .refused)
         #expect(await server.bodies.isEmpty)
         #expect(try await self.pass(claim, status(#""seven_day""#), server) == .reset)
@@ -119,10 +119,10 @@ struct ClaudeLimitResetClaimTests {
           {"id":"fable","resets_left":1,"paused":false,"clears":["seven_day_overage_included"]}]}
         """.utf8))
         let server = Server([Self.reply(200, #"{"result":"reset"}"#)])
-        let weekly = ClaudeLimitResetClaim(kind: .limits, source: .oauth, now: { [now] in now })
+        let weekly = ClaudeLimitResetClaim(kind: .limits, expiry: nil, source: .oauth, now: { [now] in now })
         #expect(await self.pass(weekly, status, server) == .refused)
         #expect(await server.bodies.isEmpty)
-        let fable = ClaudeLimitResetClaim(kind: .fable, source: .oauth, now: { [now] in now })
+        let fable = ClaudeLimitResetClaim(kind: .fable, expiry: nil, source: .oauth, now: { [now] in now })
         #expect(await self.pass(fable, status, server) == .reset)
         #expect(await server.bodies.count == 1)
     }
@@ -162,6 +162,44 @@ struct ClaudeLimitResetClaimTests {
         let ids = await server.bodies.compactMap { $0["request_id"] }
         #expect(ids.count == 2)
         #expect(Set(ids).count == 1)
+    }
+
+    @Test
+    func `a claim that stopped before its request was sent never counts as applied`() async throws {
+        let claim = self.makeClaim()
+        let status = try self.status()
+        let empty = try JSONDecoder().decode(
+            ClaudeLimitResetStatusResponse.self, from: Data(#"{"eligible":true,"grants":[]}"#.utf8))
+        #expect(await claim.pass {
+            await ClaudeLimitResetClaim.current?.claim(from: status, source: .oauth) { _ in
+                throw ClaudeLimitResetClaim.NotSentError()
+            }
+        } == nil)
+        let server = Server([nil])
+        #expect(await self.pass(claim, empty, server) == nil)
+        // Once a request did go out, a reset that is no longer listed may or may not have been used.
+        #expect(await self.pass(claim, status, server) == .unconfirmed)
+        #expect(await self.pass(claim, empty, server) == .unconfirmed)
+        #expect(await server.bodies.count == 1)
+    }
+
+    @Test
+    func `nothing is sent once the claim is no longer allowed`() async throws {
+        let server = Server([])
+        let claim = ClaudeLimitResetClaim(
+            expiry: self.expiry, source: .oauth, isAllowed: { false }, now: { [now] in now })
+        #expect(try await self.pass(claim, self.status(), server) == nil)
+        #expect(await server.bodies.isEmpty)
+    }
+
+    @Test
+    func `a confirmed reset is not replaced by one that expires later`() async throws {
+        let server = Server([])
+        let claim = ClaudeLimitResetClaim(
+            kind: nil, expiry: self.expiry, source: .oauth, now: { [now] in now })
+        let later = try self.status(expiry: self.expiry.addingTimeInterval(86400))
+        #expect(await self.pass(claim, later, server) == nil)
+        #expect(await server.bodies.isEmpty)
     }
 
     @Test(arguments: [
@@ -230,7 +268,13 @@ struct ClaudeLimitResetClaimTests {
         }
         await fetch()
         #expect(await transport.requests().allSatisfy { $0.httpMethod == "GET" })
-        #expect(await self.makeClaim(source: .web).pass(fetch) == .reset)
+        let other = ClaudeLimitResetClaim(
+            expiry: self.expiry, source: .web, owner: .organization("org-2"), now: { [now] in now })
+        #expect(await other.pass(fetch) == nil)
+        #expect(await transport.requests().allSatisfy { $0.httpMethod == "GET" })
+        let claim = ClaudeLimitResetClaim(
+            expiry: self.expiry, source: .web, owner: .organization("ORG-1"), now: { [now] in now })
+        #expect(await claim.pass(fetch) == .reset)
         let claims = await transport.requests().filter { $0.httpMethod == "POST" }
         #expect(claims.count == 1)
         #expect(claims.first?.value(forHTTPHeaderField: "Cookie") == "sessionKey=sk-ant-fixture-token")

@@ -52,7 +52,8 @@ struct ResetCreditWakeCoordinatorTests {
             provider: UsageProvider = .codex,
             now: Date,
             defaults: InMemoryUserDefaults = InMemoryUserDefaults(),
-            wakeError: (any Error)? = nil)
+            wakeError: (any Error)? = nil,
+            delivers: Bool = true)
         {
             self.defaults = defaults
             let wakeRequests = WakeRequests(error: wakeError)
@@ -61,7 +62,10 @@ struct ResetCreditWakeCoordinatorTests {
                 userDefaults: defaults,
                 powerAssertion: self.assertions.api,
                 scheduleWake: { try await wakeRequests.request($0) },
-                postOffer: { [weak self] _, wakeFailed in self?.offers.append(wakeFailed) },
+                postOffer: { [weak self] _, wakeFailed, completion in
+                    self?.offers.append(wakeFailed)
+                    completion(delivers)
+                },
                 isEnabled: { true },
                 now: { now }))
         }
@@ -110,6 +114,35 @@ struct ResetCreditWakeCoordinatorTests {
         try? await Task.sleep(for: .milliseconds(50))
         #expect(relaunched.offers.isEmpty)
         #expect(relaunched.activeAssertions == 0)
+    }
+
+    @Test
+    func `an offer that was never shown is made again after a relaunch`() async {
+        let expiry = self.now.addingTimeInterval(3600)
+        let first = Harness(now: self.now, delivers: false)
+        first.coordinator.update(expiry: expiry, leadTime: 600)
+        #expect(await first.waitUntil { first.offers == [false] })
+
+        let relaunched = Harness(now: self.now, defaults: first.defaults)
+        relaunched.coordinator.update(expiry: expiry, leadTime: 600)
+        #expect(await relaunched.waitUntil { relaunched.offers == [false] })
+    }
+
+    @Test
+    func `accounts with the same expiry get their own offer and older choices still count`() async {
+        let expiry = self.now.addingTimeInterval(3600)
+        let first = Harness(now: self.now)
+        first.coordinator.update(expiry: expiry, leadTime: 600, tag: "a")
+        #expect(await first.waitUntil { first.offers == [false] })
+        first.coordinator.update(expiry: expiry, leadTime: 600, tag: "b")
+        #expect(await first.waitUntil { first.offers == [false, false] })
+        let tagged = ResetCreditWakePlan(provider: .codex, expiry: expiry, leadTime: 600, tag: "b")
+        #expect(ResetCreditWakePlan.expiry(identifier: tagged.identifier, provider: .codex) == expiry)
+
+        let upgraded = Harness(now: self.now)
+        upgraded.coordinator.handle(.keepAwake, identifier: self.identifier(expiry))
+        upgraded.coordinator.update(expiry: expiry, leadTime: 600, tag: "a")
+        #expect(upgraded.activeAssertions == 1)
     }
 
     @Test

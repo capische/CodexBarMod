@@ -29,11 +29,12 @@ extension UsageStore {
     }
 
     /// Claude saved resets get the same expiry summary and 1 day / 1 hour countdown as Codex reset credits.
-    func handleClaudeResetCreditNotifications(snapshot: UsageSnapshot) {
+    func handleClaudeResetCreditNotifications(snapshot: UsageSnapshot, tokenAccount: String? = nil) {
         // Provider-specific by design: Claude reports saved resets in its own snapshot field.
         guard let resetCredits = snapshot.claudeResetCredits else { return }
         self.resetCreditExpiryNotifier(provider: .claude).postExpiringClaudeCreditsIfNeeded(
             snapshot: resetCredits,
+            account: resetCredits.owner.flatMap { $0.isStable ? $0.id : nil } ?? tokenAccount,
             summaryEnabled: self.settings.showOptionalCreditsAndExtraUsage,
             countdownEnabled: self.settings.isResetCreditOptionEnabled(.reminder, for: .claude),
             resetStyle: self.settings.resetTimeDisplayStyle)

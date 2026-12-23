@@ -401,11 +401,30 @@ public struct ClaudeUsageFetcher: ClaudeUsageFetching, Sendable {
             }
             let usage = try await self.fetcher.fetchOAuthUsage(accessToken: credentials.accessToken)
             let environment = self.fetcher.environment
-            await ClaudeLimitResetClaim.current?.claim(from: usage.resetStatus, source: .oauth) { body in
-                let profile = try await ClaudeUsageFetcher.fetchOAuthProfile(accessToken: credentials.accessToken)
+            // Claude Code's config names the organization without a request. Other credentials only identify
+            // themselves.
+            let resetOwner: ClaudeResetCreditOwner? = if credentialRecord.owner == .claudeCLI,
+                                                         let id = ClaudeAccountProfile.organizationUuid(
+                                                             environment: environment)
+            {
+                .organization(id)
+            } else {
+                credentialRecord.historyOwnerIdentifier.map(ClaudeResetCreditOwner.credential)
+            }
+            await ClaudeLimitResetClaim.current?.claim(
+                from: usage.resetStatus,
+                source: .oauth,
+                owner: resetOwner)
+            { body in
+                guard let profile = try? await ClaudeUsageFetcher.fetchOAuthProfile(
+                    accessToken: credentials.accessToken),
+                    let organization = profile.organizationUuid,
+                    // The config can already name another account while this credential is still the previous one's.
+                    resetOwner?.isStable != true || resetOwner == .organization(organization)
+                else { throw ClaudeLimitResetClaim.NotSentError() }
                 return try await ClaudeOAuthUsageFetcher.sendResetClaim(
                     body,
-                    organizationID: profile.organizationUuid,
+                    organizationID: organization,
                     accessToken: credentials.accessToken,
                     environment: environment)
             }
@@ -416,7 +435,8 @@ public struct ClaudeUsageFetcher: ClaudeUsageFetching, Sendable {
                 credentials: credentials,
                 oauthHistoryOwnerIdentifier: credentialRecord.historyOwnerIdentifier,
                 oauthCredentialOwner: credentialRecord.owner,
-                oauthKeychainCredentialUnavailable: credentialRecord.owner == .claudeCLI)
+                oauthKeychainCredentialUnavailable: credentialRecord.owner == .claudeCLI,
+                resetOwner: resetOwner)
             return try await self.fetcher.enrichingOAuthSnapshot(snapshot, accessToken: credentials.accessToken)
         }
 
@@ -852,7 +872,8 @@ extension ClaudeUsageFetcher {
         credentials: ClaudeOAuthCredentials,
         oauthHistoryOwnerIdentifier: String? = nil,
         oauthCredentialOwner: ClaudeOAuthCredentialOwner? = nil,
-        oauthKeychainCredentialUnavailable: Bool = false) throws -> ClaudeUsageSnapshot
+        oauthKeychainCredentialUnavailable: Bool = false,
+        resetOwner: ClaudeResetCreditOwner? = nil) throws -> ClaudeUsageSnapshot
     {
         let oauthHistoryOwnerIdentifier = ClaudeOAuthCredentials.normalizedHistoryOwnerIdentifier(
             oauthHistoryOwnerIdentifier) ?? credentials.historyOwnerIdentifier
@@ -902,7 +923,7 @@ extension ClaudeUsageFetcher {
             opus: modelSpecific,
             extraRateWindows: extraRateWindows,
             providerCost: providerCost,
-            resetCredits: usage.resetStatus?.snapshot(updatedAt: updatedAt),
+            resetCredits: usage.resetStatus?.snapshot(updatedAt: updatedAt, owner: resetOwner),
             cloudCredits: usage.cloudCredits,
             weeklyProductBreakdown: usage.sevenDay?.utilization == nil ? nil : usage.weeklyProductBreakdown,
             updatedAt: updatedAt,

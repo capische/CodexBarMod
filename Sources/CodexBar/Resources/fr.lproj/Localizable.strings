@@ -2533,7 +2533,7 @@
 "Auto uses the active saved session, otherwise an API key or browser cookies." = "Auto utilise la session enregistrée active, sinon une clé API ou les cookies du navigateur.";
 "Store multiple Command Code subscription sessions." = "Stockez plusieurs sessions d’abonnement à Command Code.";
 
-"codex_reset_credit_expiry_notifications_title" = "Expiration des crédits de réinitialisation Codex";
+"codex_reset_credit_expiry_notifications_title" = "Expiration des crédits de réinitialisation Codex & Claude";
 
 "codex_reset_credit_expiry_notifications_subtitle" = "Ajoute des rappels lors de l’actualisation de l’utilisation avant l’expiration.";
 /* OpenDesign */

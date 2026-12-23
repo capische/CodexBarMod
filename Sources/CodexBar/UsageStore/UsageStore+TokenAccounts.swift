@@ -494,6 +494,7 @@ extension UsageStore {
             self.reconcileSelectedTokenAccountSnapshotBeforeRefresh(provider: provider, accounts: accounts)
             return
         }
+        self.clearResetCreditAutoApplyContext(provider)
         let limitedAccounts = self.limitedTokenAccounts(accounts, selected: selectedAccount)
 
         // Capture the prior per-account snapshot state so we can preserve last-good
@@ -1281,7 +1282,7 @@ extension UsageStore {
                 self.lastCreditsSnapshotOwnerGuard = publicationGuard
                 self.lastCreditsSource = publishedCredits == nil ? .none : .api
             }
-            self.handleCodexResetCreditNotifications(snapshot: snapshot)
+            self.handleSelectedCodexResetCredits(snapshot, account: account, sourceLabel: result.sourceLabel)
             self.handleQuotaWarningTransitions(
                 provider: .codex,
                 snapshot: snapshot,
@@ -1376,6 +1377,7 @@ extension UsageStore {
                 provider: provider,
                 snapshot: backfilled,
                 accountDiscriminator: warningAccountDiscriminator)
+            self.handleTokenAccountResetCredits(backfilled, provider: provider, account: account)
             let sessionRestored = self.handleSessionQuotaTransition(
                 provider: provider, snapshot: backfilled, accountDiscriminator: warningAccountDiscriminator)
             self.handlePredictivePaceWarningTransitions(

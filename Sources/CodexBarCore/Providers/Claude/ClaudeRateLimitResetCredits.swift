@@ -8,6 +8,28 @@ public enum ClaudeLimitResetKind: Sendable, Equatable {
     case limits
 }
 
+/// Whose resets an inventory lists, as a one-way hash. A claim is only sent for the owner it was confirmed for.
+public struct ClaudeResetCreditOwner: Sendable, Equatable {
+    public let id: String
+    /// False when only the login itself could be identified. Such an owner changes when that login is renewed, so it
+    /// must not key anything that outlives one refresh.
+    public let isStable: Bool
+
+    private init(kind: String, value: String, isStable: Bool) {
+        self.id = ClaudeOAuthCredentialsStore.sha256Hex(Data("codexbar:claude-reset-owner:v1\0\(kind)\0\(value)".utf8))
+        self.isStable = isStable
+    }
+
+    /// Web and OAuth report the same organization for one account, so both give the same owner.
+    public static func organization(_ uuid: String) -> Self {
+        Self(kind: "organization", value: uuid.lowercased(), isStable: true)
+    }
+
+    static func credential(_ identifier: String) -> Self {
+        Self(kind: "credential", value: identifier, isStable: false)
+    }
+}
+
 /// Claude usage-limit resets ("Reset for free" in Claude Settings > Usage), read from the `cedar_ember`
 /// block of the Claude Web or OAuth usage response.
 ///
@@ -32,14 +54,16 @@ public struct ClaudeRateLimitResetCreditsSnapshot: Sendable, Equatable {
     /// Each reset available at `updatedAt`; a grant with `resets_left: 2` contributes two entries.
     public let resets: [Reset]
     public let updatedAt: Date
+    public let owner: ClaudeResetCreditOwner?
 
     public var expirations: [Date?] {
         self.resets.map(\.expiresAt)
     }
 
-    public init(resets: [Reset], updatedAt: Date) {
+    public init(resets: [Reset], updatedAt: Date, owner: ClaudeResetCreditOwner? = nil) {
         self.resets = resets
         self.updatedAt = updatedAt
+        self.owner = owner
     }
 
     public init(expirations: [Date?], updatedAt: Date) {
@@ -129,7 +153,7 @@ struct ClaudeLimitResetStatusResponse: Decodable {
 
     /// `usable_now` is not consulted: a saved reset counts even while Claude gates redemption. A grant that has
     /// not started yet is left out until a refresh after its start.
-    func snapshot(updatedAt: Date) -> ClaudeRateLimitResetCreditsSnapshot? {
+    func snapshot(updatedAt: Date, owner: ClaudeResetCreditOwner? = nil) -> ClaudeRateLimitResetCreditsSnapshot? {
         guard self.eligible else { return nil }
         var resets: [ClaudeRateLimitResetCreditsSnapshot.Reset] = []
         for grant in self.grants where grant.isAvailable(at: updatedAt) {
@@ -139,7 +163,7 @@ struct ClaudeLimitResetStatusResponse: Decodable {
                 count: grant.resetsLeft))
         }
         guard !resets.isEmpty else { return nil }
-        return ClaudeRateLimitResetCreditsSnapshot(resets: resets, updatedAt: updatedAt)
+        return ClaudeRateLimitResetCreditsSnapshot(resets: resets, updatedAt: updatedAt, owner: owner)
     }
 
     private struct LossyGrant: Decodable {

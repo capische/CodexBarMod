@@ -11,6 +11,7 @@ public enum ClaudeAccountProfile {
     private struct ClaudeConfigAccount: Decodable {
         struct OAuthAccount: Decodable {
             let accountUuid: String?
+            let organizationUuid: String?
         }
 
         let oauthAccount: OAuthAccount?
@@ -30,6 +31,16 @@ public enum ClaudeAccountProfile {
         guard case let .signedIn(uuid) = self.configOwnershipEvidence(environment: environment) else {
             return nil
         }
+        return uuid
+    }
+
+    /// The organization the signed-in Claude Code account works in.
+    static func organizationUuid(environment: [String: String]) -> String? {
+        guard let data = try? Data(contentsOf: ClaudeConfigPaths.accountConfigURL(environment: environment)),
+              let config = try? JSONDecoder().decode(ClaudeConfigAccount.self, from: data),
+              let uuid = config.oauthAccount?.organizationUuid?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !uuid.isEmpty
+        else { return nil }
         return uuid
     }
 

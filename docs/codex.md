@@ -71,8 +71,8 @@ Usage source picker:
   `GET https://chatgpt.com/backend-api/wham/rate-limit-reset-credits` using the same account-scoped OAuth context;
   the CLI requests it only when optional credits are included.
 - The menu and provider settings list every still-available expiry. The optional credits setting continues to
-  control the existing one-time summary within three days of expiry. Settings → Notifications → **Codex reset
-  credit expiry** adds reminders at 1 day and 1 hour before expiry. This separate toggle is off by default on
+  control the existing one-time summary within three days of expiry. Settings → Notifications → **Codex & Claude
+  reset credit expiry** adds reminders at 1 day and 1 hour before expiry. This separate toggle is off by default on
   both new and existing installations; upgrading does not alter the summary behavior or its saved receipts.
   Reminders run only when usage refreshes, with bounded hashed receipts in the existing local receipt store.
   A late first refresh sends one notice and consumes earlier reminder stages; it does not replay missed alerts.
@@ -80,8 +80,9 @@ Usage source picker:
   does not gate the opt-in countdowns. Used, redeeming, expired, unknown-status, and no-expiry credits stay silent.
   The usage path never redeems or modifies reset credits. The same countdown toggle also covers Claude saved resets.
 - The same submenu starts with **Use reset** (Claude: **Use weekly reset** and **Use Fable reset**) and the time left
-  on the first reset in line. It asks for confirmation, spends exactly one reset and always reports the result. An item
-  is disabled without a matching reset, for a selected token account, and for a Claude source that cannot claim.
+  on the first reset in line. It asks for confirmation, spends exactly one reset and always reports the result. Only the
+  confirmed reset can be spent: when it was used elsewhere meanwhile, or the login now belongs to another account,
+  nothing is used. An item is disabled without a matching reset, for a selected token account, and for a Claude source that cannot claim.
 - The countdown and auto-apply are stored per provider. Toggle them in the submenu of the menu's **Limit Reset Credits**
   row or on the Codex and Claude provider settings pages; the Notifications switches set both providers at once and
   show as on only when both are. The settings pages also choose the time: 5, 10 (default), 15, 30, or 60 minutes
@@ -90,9 +91,12 @@ Usage source picker:
   soonest-expiring available credit and, at the chosen time before it expires, re-reads the inventory and sends
   `POST …/wham/rate-limit-reset-credits/consume` with `redeem_request_id` (a fresh idempotency key) and `credit_id`,
   the same request the Codex CLI uses. Only the `reset` result posts the applied notification; `nothing_to_reset`,
-  `no_credit`, and `already_redeemed` stay silent. Connection failures are retried twice; any
-  other failure posts one notification for that credit and is not retried. Raw credit IDs stay inside the redeem
-  call and never enter a snapshot. Only the ambient (non-token-account) Codex login is used.
+  `no_credit`, and `already_redeemed` stay silent. Only the credit the timer was set for is redeemed. Connection
+  failures are retried twice, and turning the setting off stops an attempt that has not been sent yet. When the request
+  was sent but no readable answer came back, the notification says the credit may have been used and suggests checking
+  the limits first; any other failure posts one notification for that credit and is not retried. Raw credit IDs stay inside the redeem
+  call and never enter a snapshot. Only the active (non-token-account) Codex login is used, also when
+  several Codex accounts are refreshed together.
 - Auto-apply needs an awake Mac, so a day before a credit expires CodexBar offers, once per credit, to
   **Keep Awake** (blocks idle sleep until the redemption) or **Wake for Reset** (`pmset schedule wake`, two minutes
   before the redemption). Scheduling a wake-up needs root, so macOS asks for an administrator password each time.

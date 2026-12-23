@@ -334,6 +334,64 @@ struct CodexRateLimitResetCreditAutoRedeemTests {
         }
     }
 
+    @Test
+    func `only the confirmed credit is redeemed`() async throws {
+        let now = Date(timeIntervalSince1970: 1_781_726_400)
+        func credit(_ id: String, days: Double) -> String {
+            let expiry = ISO8601DateFormatter().string(from: now.addingTimeInterval(days * 86400))
+            return #"{"id":"\#(id)","reset_type":"weekly","status":"available","#
+                + #""granted_at":"2026-01-01T00:00:00Z","expires_at":"\#(expiry)"}"#
+        }
+        let list = #"{"credits":[\#(credit("soon", days: 1)),\#(credit("later", days: 9))],"available_count":2}"#
+        for (id, allowed, expected) in [("later", true, ["later"]), ("gone", true, []), ("later", false, [])] {
+            let transport = ProviderHTTPTransportStub { request in
+                try Self.response(request, request.httpMethod == "POST" ? #"{"code":"reset"}"# : list)
+            }
+            let outcome = try await CodexOAuthUsageFetcher.redeemExpiringRateLimitResetCredit(
+                accessToken: "test-token",
+                accountId: nil,
+                leadTime: nil,
+                creditID: CodexRateLimitResetCredit.stableID(forProviderID: id),
+                isAllowed: { allowed },
+                now: now,
+                env: ["CODEX_HOME": "/tmp/codexbar-reset-credit-target-test"],
+                session: transport)
+            #expect(outcome == (expected.isEmpty ? nil : .reset))
+            let sent = try await transport.requests().compactMap(\.httpBody).compactMap {
+                try JSONDecoder().decode([String: String].self, from: $0)["credit_id"]
+            }
+            #expect(sent == expected)
+        }
+    }
+
+    @Test
+    func `a redemption the backend turned down spent nothing`() async {
+        for (status, isOpen) in [(400, false), (401, false), (429, true), (503, true)] {
+            let now = Date(timeIntervalSince1970: 1_781_726_400)
+            let expiry = ISO8601DateFormatter().string(from: now.addingTimeInterval(300))
+            let list = #"{"credits":[{"id":"a","reset_type":"weekly","status":"available","#
+                + #""granted_at":"2026-01-01T00:00:00Z","expires_at":"\#(expiry)"}],"available_count":1}"#
+            let transport = ProviderHTTPTransportStub { request in
+                guard request.httpMethod == "POST" else { return try Self.response(request, list) }
+                let url = try #require(request.url)
+                return try (Data(), #require(HTTPURLResponse(
+                    url: url, statusCode: status, httpVersion: nil, headerFields: nil)))
+            }
+            do {
+                _ = try await CodexOAuthUsageFetcher.redeemExpiringRateLimitResetCredit(
+                    accessToken: "test-token",
+                    accountId: nil,
+                    leadTime: nil,
+                    now: now,
+                    env: ["CODEX_HOME": "/tmp/codexbar-reset-credit-refused-test"],
+                    session: transport)
+                Issue.record("Expected an error")
+            } catch {
+                #expect((error is CodexResetCreditUnconfirmedError) == isOpen)
+            }
+        }
+    }
+
     private static func redeem(consumeBody: String) async throws -> CodexRateLimitResetCreditRedemption? {
         let now = Date(timeIntervalSince1970: 1_781_726_400)
         let soon = ISO8601DateFormatter().string(from: now.addingTimeInterval(9 * 60))
@@ -368,7 +426,8 @@ struct CodexRateLimitResetCreditAutoRedeemTests {
 
     private static func redeemOffline(
         failures: Int,
-        answer: String) async throws -> (outcome: CodexRateLimitResetCreditRedemption?, posts: [URLRequest])
+        answer: String,
+        status: Int = 200) async throws -> (outcome: CodexRateLimitResetCreditRedemption?, posts: [URLRequest])
     {
         let now = Date(timeIntervalSince1970: 1_781_726_400)
         let soon = ISO8601DateFormatter().string(from: now.addingTimeInterval(9 * 60))
@@ -380,7 +439,9 @@ struct CodexRateLimitResetCreditAutoRedeemTests {
         let transport = ProviderHTTPTransportStub { request in
             guard request.httpMethod == "POST" else { return try Self.response(request, list) }
             if await remaining.take() { throw URLError(.networkConnectionLost) }
-            return try Self.response(request, answer)
+            let url = try #require(request.url)
+            return try (Data(answer.utf8), #require(HTTPURLResponse(
+                url: url, statusCode: status, httpVersion: nil, headerFields: nil)))
         }
         let outcome = try await CodexOAuthUsageFetcher.redeemExpiringRateLimitResetCredit(
             accessToken: "test-token",
@@ -415,15 +476,22 @@ struct CodexRateLimitResetCreditAutoRedeemTests {
     }
 
     @Test
+    func `a rejected retry leaves a lost redemption open`() async {
+        await #expect(throws: CodexResetCreditUnconfirmedError.self) {
+            _ = try await Self.redeemOffline(failures: 1, answer: "{}", status: 400)
+        }
+    }
+
+    @Test
     func `a connection that never returns is reported`() async {
-        await #expect(throws: CodexOAuthFetchError.self) {
+        await #expect(throws: CodexResetCreditUnconfirmedError.self) {
             _ = try await Self.redeemOffline(failures: 3, answer: #"{"code":"reset"}"#)
         }
     }
 
     @Test(arguments: [#"{"code":"something_new"}"#, "{}"])
     func `an unrecognized redemption response is an error`(body: String) async {
-        await #expect(throws: CodexOAuthFetchError.self) {
+        await #expect(throws: CodexResetCreditUnconfirmedError.self) {
             try await Self.redeem(consumeBody: body)
         }
     }
