@@ -2698,7 +2698,6 @@
 "reset_use_confirm_fable" = "Hij wist je 5-uurs- en Fable-limiet en geeft het Fable-gebruik terug aan je weeklimiet.";
 "reset_use_confirm_limits" = "Hij vult je gebruikslimieten aan.";
 "reset_use_confirm_low_usage" = "Je hebt tot nu toe maar %d%% van deze limiet gebruikt.";
-"reset_use_result_used" = "De reset is gebruikt.";
 "reset_use_result_needs_limit" = "Claude accepteert deze reset alleen bij een bereikte limiet. Hij is niet gebruikt.";
 "reset_use_result_not_used" = "De reset is niet gebruikt. Mogelijk is hij geweigerd of viel er niets te resetten.";
 "reset_use_result_unconfirmed" = "Er kwam geen duidelijk antwoord, dus de reset is misschien gebruikt. Controleer je limieten voordat je het opnieuw probeert.";

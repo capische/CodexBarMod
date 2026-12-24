@@ -2703,7 +2703,6 @@
 "reset_use_confirm_fable" = "Reset ini menghapus batas 5 jam dan Fable serta mengembalikan pemakaian Fable ke batas mingguan.";
 "reset_use_confirm_limits" = "Reset ini mengisi ulang batas pemakaian Anda.";
 "reset_use_confirm_low_usage" = "Anda baru memakai %d%% dari batas ini.";
-"reset_use_result_used" = "Reset telah digunakan.";
 "reset_use_result_needs_limit" = "Claude hanya menerima reset ini saat batas tercapai. Reset tidak digunakan.";
 "reset_use_result_not_used" = "Reset tidak digunakan. Mungkin ditolak atau tidak ada yang perlu direset.";
 "reset_use_result_unconfirmed" = "Tidak ada jawaban yang jelas, reset mungkin sudah digunakan. Periksa batas Anda sebelum mencoba lagi.";

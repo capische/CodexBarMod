@@ -2704,7 +2704,6 @@
 "reset_use_confirm_fable" = "Czyści limit 5-godzinny i limit Fable oraz zwraca użycie Fable do limitu tygodniowego.";
 "reset_use_confirm_limits" = "Odnawia limity użycia.";
 "reset_use_confirm_low_usage" = "Na razie użyto tylko %d%% tego limitu.";
-"reset_use_result_used" = "Reset został użyty.";
 "reset_use_result_needs_limit" = "Claude przyjmuje ten reset tylko po osiągnięciu limitu. Nie został użyty.";
 "reset_use_result_not_used" = "Reset nie został użyty. Mógł zostać odrzucony lub nie było czego resetować.";
 "reset_use_result_unconfirmed" = "Nie nadeszła jasna odpowiedź, reset mógł zostać użyty. Sprawdź limity przed ponowną próbą.";

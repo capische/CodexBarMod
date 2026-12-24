@@ -2701,7 +2701,6 @@
 "reset_use_confirm_fable" = "Ela limpa os limites de 5 horas e do Fable e devolve o uso do Fable ao limite semanal.";
 "reset_use_confirm_limits" = "Ela restaura seus limites de uso.";
 "reset_use_confirm_low_usage" = "Você usou apenas %d%% deste limite até agora.";
-"reset_use_result_used" = "A redefinição foi usada.";
 "reset_use_result_needs_limit" = "O Claude só aceita esta redefinição ao atingir um limite. Ela não foi usada.";
 "reset_use_result_not_used" = "A redefinição não foi usada. Pode ter sido recusada ou não havia nada a redefinir.";
 "reset_use_result_unconfirmed" = "Não houve resposta clara, e a redefinição pode ter sido usada. Verifique seus limites antes de tentar de novo.";

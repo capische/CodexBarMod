@@ -2702,7 +2702,6 @@
 "reset_use_confirm_fable" = "Xóa giới hạn 5 giờ và giới hạn Fable, đồng thời hoàn lại mức dùng Fable vào giới hạn tuần.";
 "reset_use_confirm_limits" = "Làm đầy lại các giới hạn sử dụng của bạn.";
 "reset_use_confirm_low_usage" = "Đến nay bạn mới dùng %d%% giới hạn này.";
-"reset_use_result_used" = "Đã dùng lượt đặt lại.";
 "reset_use_result_needs_limit" = "Claude chỉ chấp nhận lượt đặt lại này khi đã chạm giới hạn. Lượt chưa được dùng.";
 "reset_use_result_not_used" = "Lượt đặt lại chưa được dùng. Có thể đã bị từ chối hoặc không có gì để đặt lại.";
 "reset_use_result_unconfirmed" = "Không có câu trả lời rõ ràng, lượt đặt lại có thể đã được dùng. Hãy kiểm tra giới hạn trước khi thử lại.";

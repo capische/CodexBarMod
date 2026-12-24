@@ -2705,7 +2705,6 @@
 "reset_use_confirm_fable" = "Vynuluje 5hodinový limit a limit Fable a vrátí využití Fable do týdenního limitu.";
 "reset_use_confirm_limits" = "Doplní vaše limity využití.";
 "reset_use_confirm_low_usage" = "Z tohoto limitu jste zatím využili jen %d%%.";
-"reset_use_result_used" = "Obnovení bylo použito.";
 "reset_use_result_needs_limit" = "Claude přijme toto obnovení jen při dosaženém limitu. Nebylo použito.";
 "reset_use_result_not_used" = "Obnovení nebylo použito. Mohlo být odmítnuto, nebo nebylo co obnovit.";
 "reset_use_result_unconfirmed" = "Nepřišla jasná odpověď, obnovení mohlo být použito. Než to zkusíte znovu, zkontrolujte své limity.";

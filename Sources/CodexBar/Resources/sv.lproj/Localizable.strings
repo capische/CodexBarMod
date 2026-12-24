@@ -2700,7 +2700,6 @@
 "reset_use_confirm_fable" = "Den rensar dina 5-timmars- och Fable-gränser och ger tillbaka Fable-användningen till veckogränsen.";
 "reset_use_confirm_limits" = "Den fyller på dina användningsgränser.";
 "reset_use_confirm_low_usage" = "Du har hittills bara använt %d%% av den här gränsen.";
-"reset_use_result_used" = "Återställningen användes.";
 "reset_use_result_needs_limit" = "Claude godtar bara återställningen vid en nådd gräns. Den användes inte.";
 "reset_use_result_not_used" = "Återställningen användes inte. Den kan ha nekats eller så fanns inget att återställa.";
 "reset_use_result_unconfirmed" = "Inget tydligt svar kom, så återställningen kan ha använts. Kontrollera dina gränser innan du försöker igen.";

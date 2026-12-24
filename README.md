@@ -8,7 +8,7 @@ An unofficial fork of [CodexBar](https://github.com/steipete/CodexBar) that adds
 
 Codex and Claude sometimes give you a saved limit reset. CodexBar shows how many you have; this fork can also use them.
 
-- **Use a reset** from the Limit Reset Credits row. It asks first, spends exactly one reset, and tells you the result.
+- **Use a reset** from the Limit Reset Credits row. It asks first, spends exactly one reset, and refreshes your limits, with confetti if you turned it on. You get a message only if it didn't work.
 - **Tell Claude resets apart.** Weekly resets and Fable resets are listed separately, each with its time left.
 
 <img src="docs/screenshots/mod/reset-credits-menu.png" alt="Claude menu card with a Limit Reset Credits row, and its submenu with Use weekly reset, Use Fable reset, auto-reset and reminder options" width="700" />

@@ -2704,7 +2704,6 @@
 "reset_use_confirm_fable" = "5 saatlik ve Fable sınırlarını temizler, Fable kullanımını haftalık sınırınıza geri verir.";
 "reset_use_confirm_limits" = "Kullanım sınırlarınızı yeniler.";
 "reset_use_confirm_low_usage" = "Bu sınırın şimdiye kadar yalnızca %d%% kadarını kullandınız.";
-"reset_use_result_used" = "Sıfırlama kullanıldı.";
 "reset_use_result_needs_limit" = "Claude bu sıfırlamayı yalnızca sınıra ulaşıldığında kabul eder. Kullanılmadı.";
 "reset_use_result_not_used" = "Sıfırlama kullanılmadı. Reddedilmiş veya sıfırlanacak bir şey olmayabilir.";
 "reset_use_result_unconfirmed" = "Net bir yanıt gelmedi, sıfırlama kullanılmış olabilir. Yeniden denemeden önce sınırlarınızı kontrol edin.";

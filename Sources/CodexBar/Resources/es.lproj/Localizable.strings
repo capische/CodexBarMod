@@ -2699,7 +2699,6 @@
 "reset_use_confirm_fable" = "Borra tus límites de 5 horas y de Fable y devuelve el uso de Fable a tu límite semanal.";
 "reset_use_confirm_limits" = "Restaura tus límites de uso.";
 "reset_use_confirm_low_usage" = "Solo has usado el %d%% de este límite hasta ahora.";
-"reset_use_result_used" = "Se usó el reinicio.";
 "reset_use_result_needs_limit" = "Claude solo acepta este reinicio al alcanzar un límite. No se usó.";
 "reset_use_result_not_used" = "No se usó el reinicio. Puede que se rechazara o que no hubiera nada que reiniciar.";
 "reset_use_result_unconfirmed" = "No llegó una respuesta clara y puede que el reinicio se haya usado. Revisa tus límites antes de volver a intentarlo.";

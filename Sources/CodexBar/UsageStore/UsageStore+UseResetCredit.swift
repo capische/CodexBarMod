@@ -54,9 +54,10 @@ enum ResetCreditUseOutcome: Equatable {
     /// No readable answer: it may or may not have been spent.
     case unconfirmed
 
-    var message: String {
+    /// Nil when the reset was used: the refreshed limits show it, and confetti when that is on.
+    var message: String? {
         switch self {
-        case .used: L("reset_use_result_used")
+        case .used: nil
         case .needsLimit: L("reset_use_result_needs_limit")
         case .notUsed: L("reset_use_result_not_used")
         case .unconfirmed: L("reset_use_result_unconfirmed")
@@ -124,8 +125,14 @@ extension UsageStore {
         default: .notUsed
         }
         self.resetCreditUsesInFlight.remove(credit.provider)
+        if outcome == .used {
+            NotificationCenter.default.post(
+                name: .codexbarResetCreditUsed,
+                object: ResetCreditUsedEvent(credit.provider))
+        }
+        // Not joined to a refresh that is already running: that one may have read the limits before the reset.
         await ProviderInteractionContext.$current.withValue(.background) {
-            await self.refreshProvider(credit.provider, coalesceIfRefreshing: true)
+            await self.refreshProvider(credit.provider)
         }
         self.rearmResetCreditAutoApplyIfNeeded(credit.provider)
         return outcome

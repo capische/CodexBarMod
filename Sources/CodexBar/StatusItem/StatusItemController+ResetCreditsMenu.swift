@@ -64,9 +64,9 @@ extension StatusItemController {
             confirmButtonTitle: L("reset_use_button"))
         else { return }
         Task { @MainActor [weak self] in
-            guard let self, let outcome = await self.store.useResetCredit(credit) else { return }
+            guard let self, let message = await self.store.useResetCredit(credit)?.message else { return }
             NSApp.activate(ignoringOtherApps: true)
-            self.presentLoginAlert(title: credit.title, message: outcome.message)
+            self.presentLoginAlert(title: credit.title, message: message)
         }
     }
 

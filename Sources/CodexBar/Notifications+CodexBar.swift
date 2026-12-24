@@ -9,6 +9,7 @@ extension Notification.Name {
     #endif
     static let codexbarSessionLimitReset = Notification.Name("codexbarSessionLimitReset")
     static let codexbarWeeklyLimitReset = Notification.Name("codexbarWeeklyLimitReset")
+    static let codexbarResetCreditUsed = Notification.Name("codexbarResetCreditUsed")
     static let codexbarProviderConfigDidChange = Notification.Name("codexbarProviderConfigDidChange")
     static let codexbarLocalConfigFileDidChange = Notification.Name("codexbarLocalConfigFileDidChange")
     static let codexbarUsageSnapshotsDidChange = Notification.Name("codexbarUsageSnapshotsDidChange")
@@ -50,6 +51,32 @@ final class WeeklyLimitResetEvent: NSObject {
         self.accountIdentifier = accountIdentifier
         self.accountLabel = accountLabel
         self.usedPercent = usedPercent
+    }
+}
+
+/// The user used a saved reset and the provider confirmed it.
+@MainActor
+final class ResetCreditUsedEvent: NSObject {
+    let provider: UsageProvider
+
+    init(_ provider: UsageProvider) {
+        self.provider = provider
+    }
+}
+
+/// A used reset is celebrated right away. The refreshes after it also notice that the limits dropped, sometimes only
+/// once a second reading confirms it, and must not celebrate the same reset again.
+struct UsedResetCelebrations {
+    /// As long as a weekly drop can wait for its confirmation.
+    static let window: TimeInterval = 30 * 60
+    private var celebratedAt: [UsageProvider: Date] = [:]
+
+    mutating func record(_ provider: UsageProvider, now: Date = Date()) {
+        self.celebratedAt[provider] = now
+    }
+
+    func covers(_ provider: UsageProvider, now: Date = Date()) -> Bool {
+        self.celebratedAt[provider].map { now.timeIntervalSince($0) < Self.window } ?? false
     }
 }
 

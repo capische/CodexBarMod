@@ -2691,7 +2691,6 @@
 "reset_use_confirm_fable" = "它会清除 5 小时限额和 Fable 限额，并将 Fable 用量返还到每周限额。";
 "reset_use_confirm_limits" = "它会恢复你的用量限额。";
 "reset_use_confirm_low_usage" = "此限额目前仅使用了 %d%%。";
-"reset_use_result_used" = "重置已使用。";
 "reset_use_result_needs_limit" = "Claude 仅在达到用量限额时接受此重置。重置未使用。";
 "reset_use_result_not_used" = "重置未使用。可能被拒绝，或没有可重置的内容。";
 "reset_use_result_unconfirmed" = "未收到明确答复，重置可能已使用。重试前请检查你的限额。";

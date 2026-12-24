@@ -2703,7 +2703,6 @@
 "reset_use_confirm_fable" = "Esborra els límits de 5 hores i de Fable i retorna l’ús de Fable al límit setmanal.";
 "reset_use_confirm_limits" = "Restaura els teus límits d’ús.";
 "reset_use_confirm_low_usage" = "Fins ara només has fet servir el %d%% d’aquest límit.";
-"reset_use_result_used" = "S’ha fet servir el restabliment.";
 "reset_use_result_needs_limit" = "Claude només accepta aquest restabliment en arribar a un límit. No s’ha fet servir.";
 "reset_use_result_not_used" = "No s’ha fet servir el restabliment. Potser s’ha rebutjat o no hi havia res a restablir.";
 "reset_use_result_unconfirmed" = "No ha arribat cap resposta clara i potser s’ha fet servir el restabliment. Comprova els límits abans de tornar-ho a provar.";

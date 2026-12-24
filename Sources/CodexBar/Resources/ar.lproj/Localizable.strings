@@ -2705,7 +2705,6 @@
 "reset_use_confirm_fable" = "تمسح حد 5 ساعات وحد Fable وتعيد استخدام Fable إلى حدك الأسبوعي.";
 "reset_use_confirm_limits" = "تعيد ملء حدود الاستخدام.";
 "reset_use_confirm_low_usage" = "لم تستخدم سوى %d%% من هذا الحد حتى الآن.";
-"reset_use_result_used" = "تم استخدام إعادة الضبط.";
 "reset_use_result_needs_limit" = "لا يقبل Claude إعادة الضبط هذه إلا عند بلوغ حد الاستخدام. لم يتم استخدامها.";
 "reset_use_result_not_used" = "لم يتم استخدام إعادة الضبط. ربما رُفضت أو لم يكن هناك ما يُعاد ضبطه.";
 "reset_use_result_unconfirmed" = "لم تصل إجابة واضحة، وربما استُخدمت إعادة الضبط. تحقق من حدودك قبل المحاولة مجددًا.";

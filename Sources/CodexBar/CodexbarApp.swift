@@ -414,6 +414,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let updaterController: UpdaterProviding = makeUpdaterController()
     let cloudSyncState = CloudSyncState()
     private let confettiOverlayController = ScreenConfettiOverlayController()
+    private var usedResetCelebrations = UsedResetCelebrations()
     private let confettiLogger = CodexBarLog.logger(LogCategories.confetti)
     private let dockIconController = DockIconController.shared
     private lazy var memoryPressureMonitor = MemoryPressureMonitor(trimAppCaches: { [weak self] in
@@ -553,6 +554,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 selector: #selector(self.handleWeeklyLimitResetNotification(_:)),
                 name: .codexbarWeeklyLimitReset,
                 object: nil)
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(self.handleResetCreditUsedNotification(_:)),
+                name: .codexbarResetCreditUsed,
+                object: nil)
             self.hasInstalledLimitResetObservers = true
         }
     }
@@ -620,7 +626,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func handleSessionLimitResetNotification(_ notification: Notification) {
         guard let event = notification.object as? SessionLimitResetEvent,
-              self.settings?.confettiOnSessionLimitResetsEnabled == true else { return }
+              self.settings?.confettiOnSessionLimitResetsEnabled == true,
+              !self.usedResetCelebrations.covers(event.provider) else { return }
         self.playLimitResetConfetti(
             provider: event.provider,
             accountIdentifier: event.accountIdentifier,
@@ -629,11 +636,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func handleWeeklyLimitResetNotification(_ notification: Notification) {
         guard let event = notification.object as? WeeklyLimitResetEvent,
-              self.settings?.confettiOnWeeklyLimitResetsEnabled == true else { return }
+              self.settings?.confettiOnWeeklyLimitResetsEnabled == true,
+              !self.usedResetCelebrations.covers(event.provider) else { return }
         self.playLimitResetConfetti(
             provider: event.provider,
             accountIdentifier: event.accountIdentifier,
             resetKind: "weekly")
+    }
+
+    /// A saved reset gives back session and weekly usage at once, so either confetti choice celebrates it.
+    @objc private func handleResetCreditUsedNotification(_ notification: Notification) {
+        guard let event = notification.object as? ResetCreditUsedEvent,
+              let settings = self.settings, settings.confettiCelebrationOption != .off else { return }
+        self.usedResetCelebrations.record(event.provider)
+        self.playLimitResetConfetti(
+            provider: event.provider,
+            accountIdentifier: event.provider.rawValue,
+            resetKind: "used")
     }
 
     private func playLimitResetConfetti(

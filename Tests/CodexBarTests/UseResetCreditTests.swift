@@ -79,11 +79,27 @@ struct UseResetCreditTests {
                     return remaining.removeFirst()
                 }
             }
-            #expect(await store.useResetCredit(fable, retryDelays: [.milliseconds(1)]) == expected)
+            let events = UsedEvents()
+            let outcome = await store.useResetCredit(fable, retryDelays: [.milliseconds(1)])
+            #expect(outcome == expected)
+            // Only a confirmed reset celebrates, and only the other outcomes need a message.
+            #expect(events.count == (expected == .used ? 1 : 0))
+            #expect((outcome?.message == nil) == (expected == .used))
             #expect(claims.count == 1)
             #expect(remaining.isEmpty)
             #expect(store.resetCreditUsesInFlight.isEmpty)
         }
+    }
+
+    @Test
+    func `a used reset is not celebrated again when a refresh notices it`() {
+        let now = Date()
+        var celebrations = UsedResetCelebrations()
+        #expect(!celebrations.covers(.claude, now: now))
+        celebrations.record(.claude, now: now)
+        #expect(celebrations.covers(.claude, now: now.addingTimeInterval(29 * 60)))
+        #expect(!celebrations.covers(.codex, now: now))
+        #expect(!celebrations.covers(.claude, now: now.addingTimeInterval(31 * 60)))
     }
 
     @Test
@@ -179,6 +195,22 @@ struct UseResetCreditTests {
             #expect(credit.isUsable)
             #expect(await store.useResetCredit(credit) == expected)
             #expect(await calls.count == 1)
+        }
+    }
+
+    /// Counts the Claude resets reported as used while it exists. Codex ones belong to a test running alongside.
+    @MainActor
+    private final class UsedEvents: NSObject {
+        private(set) var count = 0
+
+        override init() {
+            super.init()
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(self.used(_:)), name: .codexbarResetCreditUsed, object: nil)
+        }
+
+        @objc private func used(_ notification: Notification) {
+            if (notification.object as? ResetCreditUsedEvent)?.provider == .claude { self.count += 1 }
         }
     }
 

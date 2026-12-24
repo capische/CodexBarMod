@@ -2700,7 +2700,6 @@
 "reset_use_confirm_fable" = "Borra os teus límites de 5 horas e de Fable e devolve o uso de Fable ao teu límite semanal.";
 "reset_use_confirm_limits" = "Restaura os teus límites de uso.";
 "reset_use_confirm_low_usage" = "Só usaches o %d%% deste límite ata agora.";
-"reset_use_result_used" = "Usouse o restablecemento.";
 "reset_use_result_needs_limit" = "Claude só acepta este restablecemento ao acadar un límite. Non se usou.";
 "reset_use_result_not_used" = "Non se usou o restablecemento. Quizais foi rexeitado ou non había nada que restablecer.";
 "reset_use_result_unconfirmed" = "Non chegou unha resposta clara e quizais se usou o restablecemento. Revisa os teus límites antes de tentalo de novo.";

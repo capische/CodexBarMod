@@ -2699,7 +2699,6 @@
 "reset_use_confirm_fable" = "Er setzt dein 5-Stunden- und Fable-Limit zurück und schreibt die Fable-Nutzung deinem Wochenlimit gut.";
 "reset_use_confirm_limits" = "Er füllt deine Nutzungslimits wieder auf.";
 "reset_use_confirm_low_usage" = "Du hast bisher nur %d%% dieses Limits genutzt.";
-"reset_use_result_used" = "Der Reset wurde verwendet.";
 "reset_use_result_needs_limit" = "Claude akzeptiert diesen Reset nur bei erreichtem Limit. Er wurde nicht verwendet.";
 "reset_use_result_not_used" = "Der Reset wurde nicht verwendet. Er wurde vielleicht abgelehnt oder es gab nichts zurückzusetzen.";
 "reset_use_result_unconfirmed" = "Es kam keine eindeutige Antwort. Der Reset wurde möglicherweise verwendet. Prüfe deine Limits, bevor du es erneut versuchst.";

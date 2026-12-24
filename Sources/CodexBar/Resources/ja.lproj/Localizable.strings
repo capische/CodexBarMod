@@ -2701,7 +2701,6 @@
 "reset_use_confirm_fable" = "5時間制限とFable制限をリセットし、Fableの使用分を週間制限に戻します。";
 "reset_use_confirm_limits" = "使用制限を回復します。";
 "reset_use_confirm_low_usage" = "この制限はまだ%d%%しか使用していません。";
-"reset_use_result_used" = "リセットを使用しました。";
 "reset_use_result_needs_limit" = "Claudeは制限に達しているときだけこのリセットを受け付けます。使用されていません。";
 "reset_use_result_not_used" = "リセットは使用されませんでした。拒否されたか、リセットする対象がなかった可能性があります。";
 "reset_use_result_unconfirmed" = "明確な応答がなく、リセットが使用されたか不明です。再試行の前に制限を確認してください。";
