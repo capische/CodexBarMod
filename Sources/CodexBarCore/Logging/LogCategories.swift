@@ -31,6 +31,7 @@ public enum LogCategories {
     public static let notifications = "notifications"
     public static let providerDetection = "provider-detection"
     public static let providers = "providers"
+    public static let resetCredits = "reset-credits"
     public static let sessionQuota = "sessionQuota"
     public static let sessionQuotaNotifications = "sessionQuotaNotifications"
     public static let settings = "settings"

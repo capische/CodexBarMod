@@ -430,12 +430,22 @@ public struct ClaudeUsageFetcher: ClaudeUsageFetching, Sendable {
                 source: .oauth,
                 owner: resetOwner)
             { body in
-                guard let profile = try? await ClaudeUsageFetcher.fetchOAuthProfile(
-                    accessToken: credentials.accessToken),
-                    let organization = profile.organizationUuid,
-                    // The config can already name another account while this credential is still the previous one's.
-                    resetOwner?.isStable != true || resetOwner == .organization(organization)
-                else { throw ClaudeLimitResetClaim.NotSentError() }
+                let profile: OAuthProfileResponse
+                do {
+                    profile = try await ClaudeUsageFetcher.fetchOAuthProfile(accessToken: credentials.accessToken)
+                } catch {
+                    let status = if case let ClaudeOAuthFetchError.serverError(code, _) = error {
+                        " (\(code))"
+                    } else { "" }
+                    throw ClaudeLimitResetClaim.NotSentError(reason: "profile request failed\(status)")
+                }
+                guard let organization = profile.organizationUuid else {
+                    throw ClaudeLimitResetClaim.NotSentError(reason: "profile names no organization")
+                }
+                // The config can already name another account while this credential is still the previous one's.
+                guard resetOwner?.isStable != true || resetOwner == .organization(organization) else {
+                    throw ClaudeLimitResetClaim.NotSentError(reason: "profile names another organization")
+                }
                 return try await ClaudeOAuthUsageFetcher.sendResetClaim(
                     body,
                     organizationID: organization,

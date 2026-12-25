@@ -124,6 +124,7 @@ struct ClaudeLimitResetStatusResponse: Decodable {
     let grants: [ClaudeLimitResetGrantResponse]
     /// The grant Claude expects to be used next; it turns down a claim for another one.
     let nextGrantID: String?
+    let gates: [String: String]
 
     private enum CodingKeys: String, CodingKey {
         case eligible
@@ -135,6 +136,7 @@ struct ClaudeLimitResetStatusResponse: Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.eligible = try container.decode(Bool.self, forKey: .eligible)
         self.nextGrantID = try? container.decodeIfPresent(String.self, forKey: .nextGrantID)
+        self.gates = ClaudeLimitResetGates.read(from: decoder)
         var records = try container.nestedUnkeyedContainer(forKey: .grants)
         var grants: [ClaudeLimitResetGrantResponse] = []
         while !records.isAtEnd {
@@ -175,6 +177,25 @@ struct ClaudeLimitResetStatusResponse: Decodable {
     }
 }
 
+/// Fields that say why Claude would refuse a reset. Only logged, because their exact meaning is not confirmed.
+private enum ClaudeLimitResetGates: String, CodingKey, CaseIterable {
+    case useRequiresLimit = "use_requires_limit"
+    case cooldownUntil = "cooldown_until"
+    case authUnavailableReason = "auth_unavailable_reason"
+    case atLimit = "at_limit"
+
+    static func read(from decoder: Decoder) -> [String: String] {
+        guard let container = try? decoder.container(keyedBy: Self.self) else { return [:] }
+        return self.allCases.reduce(into: [:]) { gates, key in
+            if let flag = try? container.decode(Bool.self, forKey: key) {
+                gates[key.rawValue] = "\(flag)"
+            } else if let text = try? container.decode(String.self, forKey: key) {
+                gates[key.rawValue] = String(text.prefix(80))
+            }
+        }
+    }
+}
+
 struct ClaudeLimitResetGrantResponse: Decodable {
     /// Redemption handle. Optional, because a grant without one can still be displayed.
     let id: String?
@@ -188,6 +209,7 @@ struct ClaudeLimitResetGrantResponse: Decodable {
     let paused: Bool
     /// Nil when Claude does not say, so the reset keeps its general label.
     let kind: ClaudeLimitResetKind?
+    let gates: [String: String]
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -213,6 +235,7 @@ struct ClaudeLimitResetGrantResponse: Decodable {
         self.kind = Self.kind(
             clears: (try? container.decodeIfPresent([String].self, forKey: .clears)) ?? [],
             givesBackWeekly: (try? container.decodeIfPresent(Bool.self, forKey: .givesBackWeekly)) ?? false)
+        self.gates = ClaudeLimitResetGates.read(from: decoder)
         guard self.resetsLeft >= 0, self.resetsTotal.map({ $0 >= self.resetsLeft }) ?? true else {
             throw DecodingError.dataCorruptedError(
                 forKey: .resetsLeft,

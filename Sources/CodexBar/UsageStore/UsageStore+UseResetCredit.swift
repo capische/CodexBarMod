@@ -28,6 +28,18 @@ struct UsableResetCredit: Equatable {
         }
     }
 
+    /// What differs from the reset that is offered now. Empty when it can still be used as confirmed.
+    func changes(since current: UsableResetCredit?) -> [String] {
+        guard let current else { return ["missing"] }
+        return [
+            ("notUsable", !current.isUsable),
+            ("count", current.count != self.count),
+            ("expiry", current.nextExpiry != self.nextExpiry),
+            ("credit", current.creditID != self.creditID),
+            ("owner", current.owner != self.owner),
+        ].filter(\.1).map(\.0)
+    }
+
     func confirmationText(now: Date = Date()) -> String {
         var lines = [
             L("reset_use_confirm_count", self.count),
@@ -113,10 +125,15 @@ extension UsageStore {
     {
         guard !self.resetCreditUsesInFlight.contains(credit.provider) else { return nil }
         // While the confirmation was open the timer may have used one, or the account may have changed.
-        guard self.usableResetCredits(for: credit.provider).contains(where: {
-            $0.isUsable && $0.kind == credit.kind && $0.count == credit.count && $0.nextExpiry == credit.nextExpiry
-                && $0.creditID == credit.creditID && $0.owner == credit.owner
-        }) else { return .notUsed }
+        let current = self.usableResetCredits(for: credit.provider).first { $0.kind == credit.kind }
+        let changes = credit.changes(since: current)
+        guard changes.isEmpty else {
+            self.resetCreditLogger.warning("Reset not tried: it changed while confirming", metadata: [
+                "provider": credit.provider.rawValue,
+                "changed": changes.joined(separator: ","),
+            ])
+            return .notUsed
+        }
         self.resetCreditUsesInFlight.insert(credit.provider)
         // Provider-specific by design: each provider has its own redemption contract.
         let outcome: ResetCreditUseOutcome = switch credit.provider {
@@ -125,6 +142,10 @@ extension UsageStore {
         default: .notUsed
         }
         self.resetCreditUsesInFlight.remove(credit.provider)
+        self.resetCreditLogger.warning("Reset use finished", metadata: [
+            "provider": credit.provider.rawValue,
+            "outcome": "\(outcome)",
+        ])
         if outcome == .used {
             NotificationCenter.default.post(
                 name: .codexbarResetCreditUsed,
@@ -159,7 +180,10 @@ extension UsageStore {
         retryDelays: [Duration]) async -> ResetCreditUseOutcome
     {
         // Provider-specific by design: a claim must go out through the Claude source that reported the resets.
-        guard let source = self.resetCreditAutoApplyStates[.claude]?.claudeClaimSource else { return .notUsed }
+        guard let source = self.resetCreditAutoApplyStates[.claude]?.claudeClaimSource else {
+            self.resetCreditLogger.warning("Claude reset not tried: no source that can use it")
+            return .notUsed
+        }
         let claim = ClaudeLimitResetClaim(
             kind: credit.kind, expiry: credit.nextExpiry, source: source, owner: credit.owner)
         return switch await self.runClaudeResetClaim(claim, retryDelays: retryDelays, shouldContinue: { true }) {

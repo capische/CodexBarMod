@@ -139,6 +139,62 @@ struct ClaudeLimitResetClaimTests {
         #expect(await server.bodies.isEmpty)
     }
 
+    private final class LogLines: @unchecked Sendable {
+        private let lock = NSLock()
+        private var lines: [String] = []
+
+        var text: String {
+            self.lock.withLock { self.lines.joined(separator: "\n") }
+        }
+
+        /// Only keeps what macOS would keep on disk.
+        var logger: CodexBarLogger {
+            CodexBarLogger(minimumLevel: .warning) { _, message, metadata in
+                self.lock.withLock { self.lines.append("\(message) \(metadata ?? [:])") }
+            }
+        }
+    }
+
+    @Test
+    func `the log says why a reset was not used and holds no identifiers`() async throws {
+        let organization = "11111111-1111-4111-8111-111111111111"
+        let refusal = Self.reply(
+            403, #"{"error":{"type":"permission_error","message":"grant-1 of \#(organization) is not allowed"}}"#)
+        func log(
+            _ status: ClaudeLimitResetStatusResponse?,
+            source: ClaudeLimitResetClaim.Source = .oauth) async -> String
+        {
+            let lines = LogLines()
+            let claim = ClaudeLimitResetClaim(
+                expiry: self.expiry, source: source, now: { [now] in now }, log: lines.logger)
+            _ = await self.pass(claim, status, Server([refusal]))
+            #expect(!lines.text.contains("grant-1"))
+            #expect(!lines.text.contains(organization))
+            return lines.text
+        }
+        let refused = try await log(self.status())
+        #expect(refused.contains("403"))
+        #expect(refused.contains("permission_error"))
+        #expect(refused.contains("<id> of <id> is not allowed"))
+        #expect(try await log(self.status(usableNow: "false")).contains("usable_now is false"))
+        #expect(try await log(self.status(eligible: false)).contains("not eligible"))
+        #expect(try await log(self.status(), source: .web).contains("other source"))
+        #expect(await log(nil).contains("no reset block"))
+
+        let gated = try JSONDecoder().decode(ClaudeLimitResetStatusResponse.self, from: Data("""
+        {"eligible":true,"use_requires_limit":true,"grants":[
+          {"id":"grant-1","resets_left":1,"paused":false,"cooldown_until":"2026-12-26T00:00:00Z"}]}
+        """.utf8))
+        let gates = await log(gated)
+        #expect(gates.contains("use_requires_limit=true"))
+        #expect(gates.contains("cooldown_until=2026-12-26T00:00:00Z"))
+
+        let unread = LogLines()
+        let claim = ClaudeLimitResetClaim(expiry: self.expiry, source: .oauth, log: unread.logger)
+        #expect(await claim.pass {} == nil)
+        #expect(unread.text.contains("\"inventoryRead\": \"false\""))
+    }
+
     @Test
     func `an ordinary refresh has no claim to run`() {
         #expect(ClaudeLimitResetClaim.current == nil)
@@ -172,7 +228,7 @@ struct ClaudeLimitResetClaimTests {
             ClaudeLimitResetStatusResponse.self, from: Data(#"{"eligible":true,"grants":[]}"#.utf8))
         #expect(await claim.pass {
             await ClaudeLimitResetClaim.current?.claim(from: status, source: .oauth) { _ in
-                throw ClaudeLimitResetClaim.NotSentError()
+                throw ClaudeLimitResetClaim.NotSentError(reason: "fixture")
             }
         } == nil)
         let server = Server([nil])

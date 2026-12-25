@@ -76,19 +76,31 @@ extension UsageStore {
         retryDelays: [Duration],
         shouldContinue: @MainActor () -> Bool) async -> ClaudeLimitResetClaimOutcome?
     {
-        guard let context = self.claudeResetCreditAutoApplyContext else { return nil }
+        guard let context = self.claudeResetCreditAutoApplyContext else {
+            self.resetCreditLogger.warning("Claude reset not tried: no fetch context")
+            return nil
+        }
+        let logger = self.resetCreditLogger
         let pass = self._test_claudeResetClaimPassOverride ?? { claim in
             await claim.pass {
                 // Nobody may be present: never prompt.
                 await ProviderInteractionContext.$current.withValue(.background) {
-                    _ = await ProviderDescriptorRegistry.descriptor(for: .claude).fetchOutcome(context: context)
+                    let fetch = await ProviderDescriptorRegistry.descriptor(for: .claude).fetchOutcome(context: context)
+                    logger.warning("Claude reset fetch finished", metadata: [
+                        "attempts": fetch.attempts.map {
+                            "\($0.strategyID): available \($0.wasAvailable), error \($0.errorDescription ?? "none")"
+                        }.joined(separator: "; "),
+                    ])
                 }
             }
         }
         var outcome: ClaudeLimitResetClaimOutcome?
         for delay in [.zero] + retryDelays {
             if delay > .zero { try? await Task.sleep(for: delay) }
-            guard shouldContinue() else { return outcome }
+            guard shouldContinue() else {
+                logger.warning("Claude reset stopped: no longer allowed")
+                return outcome
+            }
             let answer = await pass(claim)
             // A pass that could not read the inventory does not undo an earlier claim that may have arrived.
             outcome = answer ?? outcome

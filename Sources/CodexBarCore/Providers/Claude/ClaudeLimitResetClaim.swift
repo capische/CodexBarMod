@@ -28,7 +28,9 @@ public actor ClaudeLimitResetClaim {
     }
 
     /// Thrown by a sender that stopped before its request went out, so nothing can have been spent.
-    struct NotSentError: Error {}
+    struct NotSentError: Error {
+        let reason: String
+    }
 
     @TaskLocal static var current: ClaudeLimitResetClaim?
 
@@ -43,6 +45,10 @@ public actor ClaudeLimitResetClaim {
     private let owner: ClaudeResetCreditOwner?
     private let isAllowed: @Sendable () async -> Bool
     private let now: @Sendable () -> Date
+    /// Every step is logged as a warning, because macOS does not keep quieter lines. Grant and organization
+    /// identifiers never go in.
+    private let log: CodexBarLogger
+    private var sawInventory = false
     private let requestID = UUID().uuidString.lowercased()
     private var resetsLeftBeforeClaim: Int?
     /// The grant a claim was sent for, so a later pass never switches to another one.
@@ -55,13 +61,15 @@ public actor ClaudeLimitResetClaim {
         source: Source,
         owner: ClaudeResetCreditOwner? = nil,
         isAllowed: @escaping @Sendable () async -> Bool = { true },
-        now: @escaping @Sendable () -> Date = { Date() })
+        now: @escaping @Sendable () -> Date = { Date() },
+        log: CodexBarLogger = CodexBarLog.logger(LogCategories.resetCredits))
     {
         self.target = .expiry(expiry)
         self.source = source
         self.owner = owner
         self.isAllowed = isAllowed
         self.now = now
+        self.log = log
     }
 
     public init(
@@ -69,19 +77,26 @@ public actor ClaudeLimitResetClaim {
         expiry: Date?,
         source: Source,
         owner: ClaudeResetCreditOwner? = nil,
-        now: @escaping @Sendable () -> Date = { Date() })
+        now: @escaping @Sendable () -> Date = { Date() },
+        log: CodexBarLogger = CodexBarLog.logger(LogCategories.resetCredits))
     {
         self.target = .confirmed(kind, expiry: expiry)
         self.source = source
         self.owner = owner
         self.isAllowed = { true }
         self.now = now
+        self.log = log
     }
 
     /// Runs one fetch that may spend the reset. Nil when the fetch never reported the expected reset.
     public func pass(_ fetch: @Sendable () async -> Void) async -> ClaudeLimitResetClaimOutcome? {
         self.outcome = nil
+        self.sawInventory = false
         await Self.$current.withValue(self) { await fetch() }
+        self.log.warning("Claude reset pass finished", metadata: [
+            "outcome": self.outcome.map { "\($0)" } ?? "none",
+            "inventoryRead": "\(self.sawInventory)",
+        ])
         return self.outcome
     }
 
@@ -94,10 +109,23 @@ public actor ClaudeLimitResetClaim {
         send: @Sendable (Data) async throws -> Reply) async
     {
         let now = self.now()
-        guard source == self.source, owner == self.owner, self.outcome == nil, let status,
-              status.eligible else { return }
-        if case let .expiry(expiry) = self.target, now >= expiry { return }
+        self.sawInventory = true
+        self.logInventory(status, now: now)
+        guard source == self.source else {
+            return self.logStop("other source", ["expected": self.source.rawValue, "actual": source.rawValue])
+        }
+        guard owner == self.owner else {
+            return self.logStop("other owner", [
+                "expectedStable": self.owner.map { "\($0.isStable)" } ?? "none",
+                "actualStable": owner.map { "\($0.isStable)" } ?? "none",
+            ])
+        }
+        guard self.outcome == nil else { return self.logStop("already handled in this pass") }
+        guard let status else { return self.logStop("no reset block in the usage response") }
+        guard status.eligible else { return self.logStop("not eligible") }
+        if case let .expiry(expiry) = self.target, now >= expiry { return self.logStop("expired") }
         if self.nextGrantIsAnother(in: status, now: now) {
+            self.logStop("Claude names another reset as next")
             self.outcome = .refused
             return
         }
@@ -105,16 +133,19 @@ public actor ClaudeLimitResetClaim {
         if let resetsLeftBeforeClaim {
             guard let grant else {
                 // No longer listed: used, or just not readable this time.
+                self.logStop("claimed reset is no longer listed")
                 self.outcome = .unconfirmed
                 return
             }
             if grant.resetsLeft < resetsLeftBeforeClaim {
+                self.logStop("an earlier claim used it")
                 self.outcome = .reset
                 return
             }
         }
-        guard let grant, grant.isAvailable(at: now) else { return }
+        guard let grant, grant.isAvailable(at: now) else { return self.logStop("no matching reset") }
         guard grant.usableNow != false else {
+            self.logStop("usable_now is false")
             self.outcome = .needsLimit
             return
         }
@@ -123,27 +154,101 @@ public actor ClaudeLimitResetClaim {
             "grant_id": id,
             "request_id": self.requestID,
         ]) else {
+            self.logStop("reset has no id")
             self.outcome = .refused
             return
         }
         // Set before suspending, so nothing else in this fetch can send a second claim.
         self.outcome = .unconfirmed
         guard await self.isAllowed() else {
+            self.logStop("no longer allowed")
             self.outcome = nil
             return
         }
         let isRetry = self.resetsLeftBeforeClaim != nil
         do {
             let reply = try await send(body)
-            self.outcome = Self.outcome(of: reply, isRetry: isRetry)
-        } catch is NotSentError {
+            let outcome = Self.outcome(of: reply, isRetry: isRetry)
+            self.outcome = outcome
+            self.log.warning(
+                "Claude reset claim answered",
+                metadata: Self.describe(reply, hiding: id)
+                    .merging(["outcome": "\(outcome)", "retry": "\(isRetry)"]) { first, _ in first })
+        } catch let error as NotSentError {
+            self.logStop(error.reason)
             self.outcome = nil
             return
         } catch {
             // The request may have arrived even though its answer did not.
+            let error = error as NSError
+            self.log.warning("Claude reset claim got no answer", metadata: [
+                "error": "\(error.domain) \(error.code)",
+                "retry": "\(isRetry)",
+            ])
         }
         self.resetsLeftBeforeClaim = grant.resetsLeft
         self.claimedGrantID = id
+    }
+
+    private func logStop(_ reason: String, _ details: [String: String] = [:]) {
+        self.log.warning(
+            "Claude reset claim stopped",
+            metadata: details.merging(["reason": reason]) { _, new in new })
+    }
+
+    private func logInventory(_ status: ClaudeLimitResetStatusResponse?, now: Date) {
+        let target = switch self.target {
+        case let .expiry(expiry): "any kind, expires \(Self.text(expiry))"
+        case let .confirmed(kind, expiry): "\(Self.text(kind)), expires \(Self.text(expiry))"
+        }
+        var metadata = ["target": target]
+        if let status {
+            metadata["eligible"] = "\(status.eligible)"
+            metadata["gates"] = Self.text(status.gates)
+            metadata["namesNext"] = "\(status.nextGrantID != nil)"
+            metadata["grants"] = status.grants.map { grant in
+                let isNext = grant.id != nil && grant.id == status.nextGrantID
+                return "[\(Self.text(grant.kind)), expires \(Self.text(grant.endsAt)), left \(grant.resetsLeft), "
+                    + "available \(grant.isAvailable(at: now)), paused \(grant.paused), "
+                    + "usableNow \(grant.usableNow.map { "\($0)" } ?? "none"), next \(isNext), "
+                    + "hasID \(grant.id?.isEmpty == false), gates \(Self.text(grant.gates))]"
+            }.joined(separator: " ")
+        }
+        self.log.warning("Claude reset inventory read", metadata: metadata)
+    }
+
+    private static func text(_ kind: ClaudeLimitResetKind?) -> String {
+        kind.map { "\($0)" } ?? "unknown kind"
+    }
+
+    private static func text(_ date: Date?) -> String {
+        date.map { $0.ISO8601Format() } ?? "never"
+    }
+
+    private static func text(_ gates: [String: String]) -> String {
+        gates.isEmpty ? "none" : gates.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ",")
+    }
+
+    /// The parts of an answer that explain it. An error text can quote the request, so identifiers are taken out.
+    static func describe(_ reply: Reply, hiding grantID: String) -> [String: String] {
+        let json = try? JSONSerialization.jsonObject(with: reply.data) as? [String: Any]
+        let error = json?["error"] as? [String: Any]
+        func clean(_ text: String) -> String {
+            String(text.replacingOccurrences(of: grantID, with: "<id>")
+                .replacingOccurrences(
+                    of: "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+                    with: "<id>",
+                    options: .regularExpression)
+                .prefix(200))
+        }
+        var result = [
+            "status": "\(reply.statusCode)",
+            "keys": json.map { $0.keys.sorted().joined(separator: ",") } ?? "not JSON",
+        ]
+        result["result"] = (json?["result"] as? String).map(clean)
+        result["errorType"] = (error?["type"] as? String).map(clean)
+        result["errorMessage"] = ((error?["message"] ?? json?["message"]) as? String).map(clean)
+        return result
     }
 
     /// Claude names the one reset it accepts next. When that is not the one the user confirmed, nothing may be sent: a
