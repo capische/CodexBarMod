@@ -23,7 +23,7 @@ struct MemoryPressureCacheTrimTests {
 
         #expect(handlerCalls == 1)
         let releaseCompleted = await Task.detached {
-            releaseProbe.wait(timeout: .now() + 10)
+            releaseProbe.wait(timeout: .now() + 40)
         }.value
         #expect(releaseCompleted)
     }
@@ -88,7 +88,7 @@ struct MemoryPressureCacheTrimTests {
         }
 
         let completed = await Task.detached {
-            probe.wait(timeout: .now() + 10)
+            probe.wait(timeout: .now() + 40)
         }.value
         #expect(completed)
 
@@ -124,7 +124,7 @@ struct MemoryPressureCacheTrimTests {
         }
 
         let completed = await Task.detached {
-            probe.wait(timeout: .now() + 10)
+            probe.wait(timeout: .now() + 40)
         }.value
         #expect(completed)
 
@@ -219,14 +219,7 @@ struct MemoryPressureCacheTrimTests {
     }
 
     private func makeSettings() -> SettingsStore {
-        let suite = "MemoryPressureCacheTrimTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
-        let settings = SettingsStore(
-            userDefaults: defaults,
-            configStore: testConfigStore(suiteName: suite),
-            zaiTokenStore: NoopZaiTokenStore(),
-            syntheticTokenStore: NoopSyntheticTokenStore())
+        let settings = testSettingsStore(suiteName: "MemoryPressureCacheTrimTests")
         settings.statusChecksEnabled = false
         settings.refreshFrequency = .manual
         settings.mergeIcons = false

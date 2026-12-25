@@ -612,7 +612,7 @@
 "clear_cookie_cache" = "Çerez önbelleğini temizle";
 "clear_cost_cache" = "Maliyet geçmişini temizle";
 "clear_cost_cache_confirmation" = "Tüm hesapların maliyet geçmişi temizlensin mi?";
-"clear_cost_cache_warning" = "Sıkıştırılmış Codex oturumlarının maliyet bilgileri geri yüklenemez.";
+"clear_cost_cache_warning" = "Eksik veya okunamayan Codex oturumlarının ve arşivlerinin maliyetleri kurtarılamaz.";
 "section_notifications" = "Bildirimler";
 "notifications_caption" = "5 saatlik oturum penceresi için test bildirimlerini tetikleyin (tükendi/geri yüklendi).";
 "post_depleted" = "Tükendi bildirimi gönder";
@@ -1924,6 +1924,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "İstemler";
 "Session cookies" = "Oturum cookies";
+"All saved sessions use the same User-Agent." = "Tüm kayıtlı oturumlar aynı User-Agent değerini kullanır.";
 "Store multiple TypeSafe Cookie headers." = "Birden fazla TypeSafe Cookie başlığını saklayın.";
 "Base" = "Baz";
 "T3 Chat cost summary is not supported." = "T3 Chat maliyet özeti desteklenmiyor.";
@@ -2062,6 +2063,7 @@
 "ZenMux cost history is not exposed by the Management API." = "ZenMux maliyet geçmişi API Yönetimi tarafından açıklanmaz.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "~/.codexbar/config.json konumunda saklanır. Standart ZenMux çıkarım API anahtarları desteklenmez.";
 "ZenMux management key…" = "ZenMux yönetim anahtarı…";
+"Included API" = "Plana dahil API kotası";
 "Monthly Plan" = "Aylık abonelik planı";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Kota anahtarını, abonelik limitlerini, kullanımı ve /v1/usage'den cüzdan bakiyesini okur.";
 "sub2api spend is reported by its usage API." = "sub2api harcaması, API kullanımına göre raporlanır.";

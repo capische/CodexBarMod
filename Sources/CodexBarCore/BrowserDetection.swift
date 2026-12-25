@@ -35,6 +35,7 @@ public final class BrowserDetection: Sendable {
     private enum ProbeKind: Int, Hashable {
         case usableProfileData
         case usableCookieStore
+        case installedCookieStore
     }
 
     private struct CacheKey: Hashable {
@@ -154,6 +155,20 @@ public final class BrowserDetection: Sendable {
             guard let path = self.existingProfilePath(for: browser) else { return false }
             // For Chromium-based browsers (and Firefox), verify actual profile data exists.
             return !self.requiresProfileValidation(browser) || self.hasValidProfileDirectory(for: browser, at: path)
+        }
+    }
+
+    /// Settings can redraw often. Cache the installation check too, without running an import or Keychain preflight.
+    package func hasInstalledCookieStore(_ browser: Browser) -> Bool {
+        self.cachedBool(browser: browser, kind: .installedCookieStore) {
+            guard self.isCookieStoreAccessAllowed else { return false }
+            if browser == .safari {
+                let home = URL(fileURLWithPath: self.homeDirectory, isDirectory: true)
+                let client = BrowserCookieClient(configuration: .init(homeDirectories: [home]))
+                // The importer also returns a placeholder when no Safari database exists.
+                return (try? client.codexBarStores(for: .safari))?.contains { $0.databaseURL != nil } == true
+            }
+            return self.detectAppInstalled(for: browser) && self.hasUsableCookieStore(browser)
         }
     }
 

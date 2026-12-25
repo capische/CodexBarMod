@@ -606,7 +606,7 @@
 "clear_cookie_cache" = "Vider le cache des cookies";
 "clear_cost_cache" = "Effacer l’historique des coûts";
 "clear_cost_cache_confirmation" = "Effacer l’historique des coûts de tous les comptes ?";
-"clear_cost_cache_warning" = "Les coûts des sessions Codex compressées ne pourront pas être récupérés.";
+"clear_cost_cache_warning" = "Les coûts des sessions et archives Codex manquantes ou illisibles ne peuvent pas être récupérés.";
 "section_notifications" = "Notifications";
 "notifications_caption" = "Déclenchez des notifications de test pour la fenêtre de session de 5 heures (épuisée/restaurée).";
 "post_depleted" = "Post épuisé";
@@ -720,9 +720,9 @@
 "reset_tomorrow_format" = "demain, %@";
 "Lasts until reset" = "Dure jusqu'à la réinitialisation";
 "1.5× headroom" = "marge de 1,5×";
-"Updated %@" = "%@ mis à jour";
-"Updated relative %@" = "%@ mis à jour";
-"Updated absolute %@" = "%@ mis à jour";
+"Updated %@" = "Mis à jour le %@";
+"Updated relative %@" = "Mis à jour %@";
+"Updated absolute %@" = "Mis à jour le %@";
 "Updated %@h ago" = "Mis à jour il y a %@h";
 "Updated %@m ago" = "Mis à jour il y a %@m";
 "Updated just now" = "Mis à jour tout à l'heure";
@@ -1920,6 +1920,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "Invites";
 "Session cookies" = "Séance cookies";
+"All saved sessions use the same User-Agent." = "Toutes les sessions enregistrées utilisent le même User-Agent.";
 "Store multiple TypeSafe Cookie headers." = "Stockez plusieurs en-têtes TypeSafe Cookie.";
 "Base" = "Socle";
 "T3 Chat cost summary is not supported." = "Le récapitulatif des coûts T3 Chat n’est pas pris en charge.";
@@ -2058,6 +2059,7 @@
 "ZenMux cost history is not exposed by the Management API." = "L’historique des coûts ZenMux n’est pas exposé par la direction API.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "Stocké dans ~/.codexbar/config.json. Les clés d’inférence ZenMux standard API ne sont pas prises en charge.";
 "ZenMux management key…" = "Clé de gestion ZenMux…";
+"Included API" = "Quota d’API inclus";
 "Monthly Plan" = "Plan d'abonnement mensuel";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Lit la clé Quota, les limites d'abonnement, l'utilisation et le solde du portefeuille de /v1/usage.";
 "sub2api spend is reported by its usage API." = "Les dépenses sub2api sont signalées par leur utilisation API.";

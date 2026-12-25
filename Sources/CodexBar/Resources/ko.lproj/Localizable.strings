@@ -590,7 +590,7 @@
 "clear_cookie_cache" = "쿠키 캐시 지우기";
 "clear_cost_cache" = "비용 기록 지우기";
 "clear_cost_cache_confirmation" = "모든 계정의 비용 기록을 지우시겠습니까?";
-"clear_cost_cache_warning" = "압축된 Codex 세션의 비용 정보는 복구할 수 없습니다.";
+"clear_cost_cache_warning" = "누락되었거나 읽을 수 없는 Codex 세션 및 압축 파일의 비용은 복구할 수 없습니다.";
 "section_notifications" = "알림";
 "notifications_caption" = "5시간 세션 기간에 대한 테스트 알림을 트리거합니다(소진/복원).";
 "post_depleted" = "소진 알림 보내기";
@@ -1889,6 +1889,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "프롬프트";
 "Session cookies" = "세션 cookies";
+"All saved sessions use the same User-Agent." = "저장된 모든 세션은 동일한 User-Agent를 사용합니다.";
 "Store multiple TypeSafe Cookie headers." = "여러 개의 TypeSafe Cookie 헤더를 저장합니다.";
 "Base" = "베이스";
 "T3 Chat cost summary is not supported." = "T3 Chat 비용 요약은 지원되지 않습니다.";
@@ -2027,6 +2028,7 @@
 "ZenMux cost history is not exposed by the Management API." = "ZenMux 비용 내역은 관리 API에 의해 공개되지 않습니다.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "~/.codexbar/config.json에 저장됩니다. 표준 ZenMux 추론 API 키는 지원되지 않습니다.";
 "ZenMux management key…" = "ZenMux 관리 키…";
+"Included API" = "플랜에 포함된 API 할당량";
 "Monthly Plan" = "월간 구독 요금제";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "/v1/usage에서 키 할당량, 구독 한도, 사용량 및 지갑 잔액을 읽습니다.";
 "sub2api spend is reported by its usage API." = "sub2api 지출은 API 사용량으로 보고됩니다.";

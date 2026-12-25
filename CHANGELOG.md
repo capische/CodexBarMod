@@ -1,15 +1,64 @@
 # Changelog
 
-## 0.88.3 — Unreleased
+## 0.88.4 — Unreleased
+
+### Added
+
+- Alibaba Token Plan and Qwen Cloud: show purchased add-on credits as a separate bar, with the balance and the next expiry (#5866). Thanks @cho-minsung for the request!
+
+### Changed
+
+- Claude: the first `codexbar cost` on a new day no longer reads the whole history again, and a shorter period keeps the longer history (#5879).
+- Claude: the menu and Usage & Spend no longer each read the whole history on a first start, so it takes about half the CPU time (#5889).
+- Codex: refreshing a long cost history takes about 40% less CPU time (#5880).
+- Codex: while a session is growing, a cost refresh of a long history needs about 100 MB at its peak instead of 245 MB (#5881).
+- Pi and OMP: opening Usage & Spend or starting a new day no longer reads the whole history again, and the first read takes about a sixth of the CPU time (#5884).
+- Claude and Codex: with a cost period of a year, the app needs about a third less memory at rest, and `codexbar cost` less than half (#5890).
+- Muse Code: reading the local session logs takes about half the CPU time and no longer needs several times their size in memory (#5885).
+
+### Fixed
+
+- Claude: with the web source, the Sonnet or Opus weekly limit shows its own reset time instead of the one for all models (#5869, #5870). Thanks @MeloMei!
+- Codex: a deleted session leaves the cost totals at the next refresh instead of the one after it, and without rebuilding the whole report (#5874).
+- Codex: a session that is moved or compressed at the exact moment it is read no longer goes missing from the cost totals (#5874).
+- Claude: a transcript that cannot be read is tried again at the next cost refresh instead of missing until it changes (#5879).
+- Codex: `chatgpt_base_url` and `model_provider` in `config.toml` count only as root settings, so values inside a profile no longer redirect usage requests or hide the card (#5875). Thanks @m1qaweb!
+- Gemini: the curl retry after a timeout no longer connects directly while a proxy is set in the app (#5876). Thanks @m1qaweb!
+- Plugins: an environment variable that two plugins would read goes to neither of them. A plugin without a saved key then shows an error that names the variable (#5877). Thanks @m1qaweb!
+- CLI: `codexbar cards` shows long lines in full when the terminal has space next to the cards (#5883).
+- Copilot Free: the chat and completions rows show when they reset (#5887, #5888). Thanks @MeloMei!
+- Mistral: "Included API" is translated in the menu, the metric picker and the widget (#5883).
+- French, Russian and Swedish: the age of the last update no longer reads as a negative number, such as "-5 h" (#5891). Thanks @karthikodes!
+- Settings: the cost status shows times and periods in the app language instead of English (#5894).
+- Updates: an update through Homebrew uses the proxy set in the app or in macOS instead of hanging where only the proxy reaches GitHub (#5892). Thanks @LiXDQAQ!
+- Linux: without `XDG_RUNTIME_DIR`, the desktop app uses a temporary directory only if it belongs to you alone (#5878). Thanks @m1qaweb!
+
+## 0.88.3 — 2026-12-24
+
+**Highlights:** CodexBar is much quieter with a long history: it reads local cost data only when something changed and only after the app has started, so a launch and the half hour after it take about a quarter of the CPU time of 0.88.2. Compressed Codex sessions count towards your costs again. WorkBuddy keeps several accounts, most cookie providers let you pick the browser, Google AI Ultra also works through the OMP CLI, and the app speaks Czech. Many sign-in and balance fixes come from @LeoLin990405.
 
 ### Added
 
 - Czech in the app, widgets and website (#5801). Thanks @karelmatusiak!
 - Google AI Ultra: show the shared monthly allowance and reset through the signed-in OMP CLI as an alternative to Hermes Agent (#5834). Thanks @nud3l!
+- Vercel AI Gateway: show how much of the monthly Token Pass credit is used (#5835). Thanks @karimqpn!
+- WorkBuddy: save several accounts in Manual mode, then switch between them or stack them (#5842, #5860). Thanks @Psychopurple!
+- Choose which browser supplies automatic cookies for Gemini and most other cookie providers, so another browser's account cannot take over (#5844, #5838, #5860). Thanks @Psychopurple!
+- Codex: recover the cost history of compressed sessions, in the background or at once with `codexbar cost --refresh` (#5851). Thanks @BananaIIya for the retention work and @kcharlan, @anon5376 and @RaSteaks for the reports!
 
 ### Changed
 
 - Codex: cost updates that find nothing new reuse the last result for the menu and the spend overview instead of reading the whole history twice every 15 minutes (#5833).
+- Codex: `codexbar cost` takes about half the time and a third less memory with a long history, and the stored history is about a fifth smaller (#5837).
+- Codex: the price list is downloaded only when it changed, and new prices of other providers no longer make the app read the whole history again (#5837).
+- Status: providers on the same status page, such as Gemini and Antigravity, share one request per refresh (#5836, #5860).
+- Claude: reading a large session history takes about a third less time (#5841).
+- Launch: the local cost histories are read only once the app has fully started, or when the menu opens. With a long history the first ten seconds take about a tenth of the CPU time of 0.88.2 (#5843).
+- Cost reports look up model prices with less work (#5845, #5853).
+- Codex: starting the app or running `codexbar cost` no longer scans all sessions when none has changed. A settled `codexbar cost` takes about a third less time (#5856).
+- Codex: the spend overview no longer keeps quota events it never shows, which saves memory and work at launch (#5857).
+- Claude: starting the app opens a few dozen small files instead of thousands when there are many projects, and uses less memory afterwards (#5858).
+- Codex: cost reports read one session at a time. With a very long history, `codexbar cost` needs about a quarter of the memory and 40% less time (#5862).
 
 ### Fixed
 
@@ -20,6 +69,20 @@
 - DeepSeek: browser profile selections survive refresh when a saved API key includes quotes (#5807, #5808). Thanks @LeoLin990405!
 - CLI: `cookie refresh --all` skips LongCat and MiniMax before checking Keychain access and explains how to use them when requested directly (#5806, #5832). Thanks @LeoLin990405!
 - Codex: an empty session file no longer keeps the usage history unfinished and rebuilt on every update (#5833).
+- Provider requests no longer pick up a session left by an earlier response, and responses are no longer kept in a cache file. Files from earlier versions are removed at start (#5846).
+- Provider plugins keep the endpoints and settings they were loaded with when they restart after a timeout (#5847).
+- Pasting an incomplete cURL command no longer slows down CodexBar (#5848).
+- Claude: usage checks use a new folder of their own when the usual one cannot be created (#5849).
+- Antigravity: show the cost of Claude models at every effort level, including Claude 5.6 (#5850, #5860).
+- Codex: a session restored from a backup with its old date no longer stays missing from longer histories after a shorter report has looked for changes (#5856).
+- Claude: cancelling a refresh also stops the usage command behind it, and a renewed sign-in is saved completely before it is used (#5860).
+- Doubao: the personal Agent Plan counts when the menu bar shows the highest usage (#5860).
+- DeepSeek: the same session in several browser profiles no longer asks you to choose a profile, and the CLI reports a missing choice or session as an error instead of printing nothing (#5863, #5864). Thanks @LeoLin990405!
+- Kiro: members of an organization's credit pool see the credits used and the reset date instead of a parse error (#5865). Thanks @kiranmagic7!
+- Claude: signing in from CodexBar waits until Claude Code has saved the login before refreshing (#5868).
+- Error messages name the setting or account to change for WorkBuddy, Kimi, SiliconFlow, Google AI Ultra through OMP, and Mistral on Linux (#5868).
+- `codexbar serve`: the page refreshes as soon as an overdue tab becomes visible again (#5868).
+- Kiro: `codexbar usage`, `codexbar cards` and the dashboard show your plan instead of how you signed in (#5867). Thanks @kiranmagic7!
 
 ## 0.88.2 — 2026-12-23
 

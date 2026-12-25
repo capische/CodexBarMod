@@ -26,26 +26,7 @@ struct ClaudeResetCreditAutoApplyTests {
     private let expiry = Date().addingTimeInterval(48 * 3600)
 
     private func makeStore(autoApply: Bool = true) throws -> UsageStore {
-        let suite = "ClaudeResetCreditAutoApplyTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        let settings = SettingsStore(
-            userDefaults: defaults,
-            configStore: testConfigStore(suiteName: suite),
-            zaiTokenStore: NoopZaiTokenStore(),
-            syntheticTokenStore: NoopSyntheticTokenStore(),
-            codexCookieStore: InMemoryCookieHeaderStore(),
-            claudeCookieStore: InMemoryCookieHeaderStore(),
-            cursorCookieStore: InMemoryCookieHeaderStore(),
-            opencodeCookieStore: InMemoryCookieHeaderStore(),
-            factoryCookieStore: InMemoryCookieHeaderStore(),
-            minimaxCookieStore: InMemoryMiniMaxCookieStore(),
-            minimaxAPITokenStore: InMemoryMiniMaxAPITokenStore(),
-            kimiTokenStore: InMemoryKimiTokenStore(),
-            augmentCookieStore: InMemoryCookieHeaderStore(),
-            ampCookieStore: InMemoryCookieHeaderStore(),
-            copilotTokenStore: InMemoryCopilotTokenStore(),
-            tokenAccountStore: InMemoryTokenAccountStore())
+        let settings = testSettingsStore(suiteName: UUID().uuidString, userDefaults: InMemoryUserDefaults())
         settings.autoApplyResetCreditsBeforeExpiryEnabled = autoApply
         let metadata = try #require(ProviderDefaults.metadata[.claude])
         settings.setProviderEnabled(provider: .claude, metadata: metadata, enabled: true)

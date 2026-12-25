@@ -1,3 +1,4 @@
+import CoreFoundation
 import Foundation
 
 /// Recursive JSON traversal + scalar coercion helpers shared across Aliyun
@@ -58,11 +59,6 @@ public enum OneConsoleJSON {
     /// Returns the first integer value associated with any of `keys` in `value`.
     public static func findFirstInt(forKeys keys: [String], in value: Any) -> Int? {
         self.findFirstConvertedValue(forKeys: keys, in: value, transform: self.int)
-    }
-
-    /// Returns the first array value associated with any of `keys` in `value`.
-    public static func findFirstArray(forKeys keys: [String], in value: Any) -> [Any]? {
-        self.findFirstConvertedValue(forKeys: keys, in: value) { $0 as? [Any] }
     }
 
     /// Search the whole tree for each key in priority order, skipping invalid values.
@@ -129,6 +125,17 @@ public enum OneConsoleJSON {
             }
         }
         return nil
+    }
+
+    static func finiteNumber(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite else { return nil }
+        return number.doubleValue
+    }
+
+    static func epochMilliseconds(_ value: Any?) -> Date? {
+        guard let milliseconds = self.finiteNumber(value), milliseconds > 0 else { return nil }
+        return Date(timeIntervalSince1970: milliseconds / 1000)
     }
 
     /// Coerces `value` to Double. Accepts NSNumber, Int, Double, and numeric

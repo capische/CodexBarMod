@@ -571,7 +571,7 @@
 "clear_cookie_cache" = "清除 Cookie 缓存";
 "clear_cost_cache" = "清除费用历史";
 "clear_cost_cache_confirmation" = "清除所有账号的费用历史？";
-"clear_cost_cache_warning" = "清除后，无法恢复已压缩 Codex 会话的费用记录。";
+"clear_cost_cache_warning" = "无法恢复缺失或无法读取的 Codex 会话和归档文件中的费用记录。";
 "section_notifications" = "通知";
 "notifications_caption" = "触发 5 小时会话窗口的测试通知（耗尽/恢复）。";
 "post_depleted" = "发布耗尽通知";
@@ -1914,6 +1914,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "提示词";
 "Session cookies" = "会话 Cookie";
+"All saved sessions use the same User-Agent." = "所有已保存的会话使用相同的 User-Agent。";
 "Store multiple TypeSafe Cookie headers." = "保存多个 TypeSafe Cookie 请求头。";
 "Base" = "基础";
 "T3 Chat cost summary is not supported." = "暂不支持 T3 Chat 费用汇总。";
@@ -2052,6 +2053,7 @@
 "ZenMux cost history is not exposed by the Management API." = "ZenMux 管理 API 不提供费用历史。";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "存储在~/.codexbar/config.json中。不支持标准 ZenMux 推理 API 密钥。";
 "ZenMux management key…" = "ZenMux 管理密钥…";
+"Included API" = "套餐内 API 额度";
 "Monthly Plan" = "月度套餐";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "从 /v1/usage 读取密钥 配额、订阅限额、使用情况和钱包余额。";
 "sub2api spend is reported by its usage API." = "sub2api 支出按其使用情况 API 报告。";

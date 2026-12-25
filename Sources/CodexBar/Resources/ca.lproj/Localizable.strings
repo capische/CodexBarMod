@@ -589,7 +589,7 @@
 "clear_cookie_cache" = "Esborreu la memòria cau de galetes";
 "clear_cost_cache" = "Esborreu l’historial de costos";
 "clear_cost_cache_confirmation" = "Voleu esborrar l’historial de costos de tots els comptes?";
-"clear_cost_cache_warning" = "No es poden recuperar els costos de les sessions comprimides de Codex.";
+"clear_cost_cache_warning" = "No es poden recuperar els costos de les sessions o dels arxius comprimits del Codex que falten o no es poden llegir.";
 "section_notifications" = "Notificacions";
 "notifications_caption" = "Llanceu notificacions de prova per a la finestra de sessió de 5 hores (esgotada/restaurada).";
 "post_depleted" = "Envia esgotada";
@@ -1925,6 +1925,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "Indicacions";
 "Session cookies" = "Sessió cookies";
+"All saved sessions use the same User-Agent." = "Totes les sessions desades utilitzen el mateix User-Agent.";
 "Store multiple TypeSafe Cookie headers." = "Emmagatzemeu diverses capçaleres TypeSafe Cookie.";
 "Base" = "Base";
 "T3 Chat cost summary is not supported." = "El resum de costos T3 Chat no s'admet.";
@@ -2063,6 +2064,7 @@
 "ZenMux cost history is not exposed by the Management API." = "L'historial de costos de ZenMux no està exposat per la direcció API.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "Emmagatzemat a ~/.codexbar/config.json. Les claus estàndard ZenMux d'inferència API no s'admeten.";
 "ZenMux management key…" = "Clau de gestió ZenMux...";
+"Included API" = "Quota d’API inclosa";
 "Monthly Plan" = "Pla de subscripció mensual";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Llegeix la clau Quota, els límits de subscripció, l'ús i el saldo de la cartera de /v1/usage.";
 "sub2api spend is reported by its usage API." = "La despesa de sub2api s'indica pel seu ús API.";

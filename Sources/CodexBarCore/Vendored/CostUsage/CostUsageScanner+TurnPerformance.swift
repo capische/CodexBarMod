@@ -77,38 +77,49 @@ extension CostUsageScanner {
         usage: CostUsageFileUsage,
         range: CostUsageDayRange) -> [CostUsageTurnPerformanceSample]
     {
-        guard let states = usage.codexRequestLedgerState?.turnPerformance, !states.isEmpty else { return [] }
+        guard let states = usage.codexTurnPerformance, !states.isEmpty else { return [] }
         struct Output {
             var tokens = 0
             var input = 0
             var cached = 0
             var validCache = true
-            var models: Set<String> = []
+            var model: String?
+            var hasSeveralModels = false
             var firstTimestamp: Int64 = .max
             var lastTimestamp: Int64 = .min
             var valid = true
+
+            mutating func add(_ row: CodexUsageRow) {
+                let sum = self.tokens.addingReportingOverflow(row.output)
+                let inputSum = self.input.addingReportingOverflow(row.input)
+                let cacheSum = self.cached.addingReportingOverflow(row.cached)
+                self.tokens = sum.partialValue
+                self.input = inputSum.partialValue
+                self.cached = cacheSum.partialValue
+                self.validCache = self.validCache && !inputSum.overflow && !cacheSum.overflow
+                    && row.input >= 0 && row.cached >= 0 && row.cached <= row.input
+                let model = row.rawModel ?? row.model
+                self.hasSeveralModels = self.hasSeveralModels || (self.model != nil && self.model != model)
+                self.model = model
+                self.valid = self.valid && !sum.overflow && row.output >= 0 && row.timestampUnixMs != nil
+                if let timestamp = row.timestampUnixMs {
+                    self.firstTimestamp = min(self.firstTimestamp, timestamp)
+                    self.lastTimestamp = max(self.lastTimestamp, timestamp)
+                }
+            }
         }
         var outputs: [String: Output] = [:]
-        for row in usage.codexRows ?? [] {
-            guard row.responseID != nil, let turnID = row.turnID, states[turnID] != nil else { continue }
-            var output = outputs[turnID] ?? Output()
-            let sum = output.tokens.addingReportingOverflow(row.output)
-            output.tokens = sum.partialValue
-            let inputSum = output.input.addingReportingOverflow(row.input)
-            let cacheSum = output.cached.addingReportingOverflow(row.cached)
-            output.input = inputSum.partialValue
-            output.cached = cacheSum.partialValue
-            output.validCache = output.validCache && !inputSum.overflow && !cacheSum.overflow
-                && row.input >= 0 && row.cached >= 0 && row.cached <= row.input
-            output.models.insert(row.rawModel ?? row.model)
-            output.valid = output.valid && !sum.overflow && row.output >= 0
-                && row.timestampUnixMs != nil
-            if let timestamp = row.timestampUnixMs {
-                output.firstTimestamp = min(output.firstTimestamp, timestamp)
-                output.lastTimestamp = max(output.lastTimestamp, timestamp)
+        // Consecutive requests nearly always belong to the same turn.
+        var current: (turnID: String, output: Output)?
+        for row in usage.codexRequests?.requiredRows ?? [] {
+            guard row.responseID != nil, let turnID = row.turnID else { continue }
+            if current?.turnID != turnID {
+                if let current { outputs[current.turnID] = current.output }
+                current = states[turnID] == nil ? nil : (turnID, outputs[turnID] ?? Output())
             }
-            outputs[turnID] = output
+            current?.output.add(row)
         }
+        if let current { outputs[current.turnID] = current.output }
         return states.keys.sorted().compactMap { turnID in
             guard let state = states[turnID], state.hasRejectedUsage != true, let completion = state.completion,
                   let duration = completion.durationMilliseconds,
@@ -132,8 +143,8 @@ extension CostUsageScanner {
                 outputTokens: output.tokens,
                 durationMilliseconds: duration,
                 firstTokenMilliseconds: completion.firstTokenMilliseconds,
-                model: output.models.count == 1 && output.models.first != CostUsagePricing.codexUnattributedModel
-                    ? output.models.first : nil,
+                model: output.hasSeveralModels || output.model == CostUsagePricing.codexUnattributedModel
+                    ? nil : output.model,
                 reasoningEffort: state.hasConflictingEffort == true ? nil : state.reasoningEffort,
                 inputTokens: output.validCache ? output.input : nil,
                 cachedInputTokens: output.validCache ? output.cached : nil)

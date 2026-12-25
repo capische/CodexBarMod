@@ -202,7 +202,13 @@ public enum UsageFormatter {
             let rel = RelativeDateTimeFormatter()
             rel.locale = self.currentLocale()
             rel.unitsStyle = .abbreviated
-            return self.localized("Updated relative %@", rel.localizedString(for: date, relativeTo: now))
+            var elapsed = rel.localizedString(for: date, relativeTo: now)
+            // French, Russian and Swedish abbreviate the past to a signed number, such as "-5 h".
+            if elapsed.hasPrefix("-") || elapsed.hasPrefix("\u{2212}") {
+                rel.unitsStyle = .short
+                elapsed = rel.localizedString(for: date, relativeTo: now)
+            }
+            return self.localized("Updated relative %@", elapsed)
             #else
             let seconds = max(0, elapsedSeconds)
             if seconds < 3600 {
@@ -390,16 +396,6 @@ public enum UsageFormatter {
 
         let word = self.localized(bytes.magnitude == 1 ? "byte_unit_byte" : "byte_unit_bytes")
         return "\(bytes) \(word)"
-    }
-
-    public static func creditEventSummary(_ event: CreditEvent) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        let number = NumberFormatter()
-        number.numberStyle = .decimal
-        number.maximumFractionDigits = 2
-        let credits = number.string(from: NSNumber(value: event.creditsUsed)) ?? "0"
-        return "\(formatter.string(from: event.date)) · \(event.service) · \(credits) credits"
     }
 
     public static func truncatedSingleLine(_ text: String, max: Int = 80) -> String {

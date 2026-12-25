@@ -5,7 +5,7 @@ import Testing
 @Suite(.serialized)
 struct CostUsageCodexRowStorageTests {
     enum ReadMode: CaseIterable {
-        case report, scan, cache, snapshot
+        case scan, cache, snapshot
     }
 
     @Test(arguments: ReadMode.allCases)
@@ -43,13 +43,9 @@ struct CostUsageCodexRowStorageTests {
         #expect(!fixture.save(cache).catchUpRequired)
         let loaded: CostUsageCache
         switch mode {
-        case .report:
-            let view = fixture.store.syncLoadCodexReadView(calendar: fixture.calendar, purpose: .report)
-            loaded = try #require(Mirror(reflecting: view).children.first { $0.label == "cache" }?.value
-                as? CostUsageCache)
         case .scan:
             let scan = fixture.store.syncLoadCodexScan(calendar: fixture.calendar)
-            loaded = scan.cache
+            loaded = try scan.loadingRows()
             scan.release()
         case .cache:
             loaded = fixture.store.syncLoadCodexCache(calendar: fixture.calendar, loadTokenSnapshots: false)

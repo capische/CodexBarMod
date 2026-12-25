@@ -605,7 +605,7 @@
 "clear_cookie_cache" = "Rensa cookiecache";
 "clear_cost_cache" = "Rensa kostnadshistorik";
 "clear_cost_cache_confirmation" = "Rensa kostnadshistoriken för alla konton?";
-"clear_cost_cache_warning" = "Kostnader för komprimerade Codex-sessioner kan inte återställas.";
+"clear_cost_cache_warning" = "Kostnader från Codex-sessioner och arkiv som saknas eller inte går att läsa kan inte återställas.";
 "section_notifications" = "Aviseringar";
 "notifications_caption" = "Skicka testaviseringar för femtimmarsfönstret (slut/återställt).";
 "post_depleted" = "Skicka slut";
@@ -1920,6 +1920,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "Uppmaningar";
 "Session cookies" = "Session cookies";
+"All saved sessions use the same User-Agent." = "Alla sparade sessioner använder samma User-Agent.";
 "Store multiple TypeSafe Cookie headers." = "Lagra flera TypeSafe Cookie rubriker.";
 "Base" = "Bas";
 "T3 Chat cost summary is not supported." = "T3 Chat kostnadsöversikt stöds inte.";
@@ -2058,6 +2059,7 @@
 "ZenMux cost history is not exposed by the Management API." = "ZenMux kostnadshistorik exponeras inte av ledningen API.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "Lagrat i ~/.codexbar/config.json. Standard ZenMux slutledning API nycklar stöds inte.";
 "ZenMux management key…" = "ZenMux hanteringsnyckel...";
+"Included API" = "Inkluderad API-kvot";
 "Monthly Plan" = "Månatlig prenumerationsplan";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Läser nyckel Kvot, prenumerationsgränser, användning och plånbokssaldo från /v1/usage.";
 "sub2api spend is reported by its usage API." = "sub2api utgifter rapporteras av dess användning API.";

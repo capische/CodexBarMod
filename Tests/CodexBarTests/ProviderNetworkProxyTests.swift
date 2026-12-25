@@ -24,6 +24,52 @@ struct ProviderNetworkProxyTests {
         #expect(!store.proxyConfigurations[0].allowFailover)
     }
 
+    @Test(arguments: [
+        // The app's setting wins over everything else.
+        ("socks5://[::1]:1080", ["HTTPS_PROXY": "http://base:1"], "socks5h://[::1]:1080", "socks5h://[::1]:1080"),
+        ("", ["HTTPS_PROXY": "http://base:1"], nil, nil),
+        ("", ["NO_PROXY": "*"], nil, nil),
+        ("", ["NO_PROXY": "mirror.invalid"], "http://[::1]:7891", "socks5h://127.0.0.1:7892"),
+    ] as [(String, [String: String], String?, String?)])
+    func `an update by Homebrew uses the same proxy as the app`(
+        setting: String, base: [String: String], https: String?, all: String?) throws
+    {
+        let system: [String: Any] = [
+            "HTTPEnable": 0, "HTTPProxy": "127.0.0.1", "HTTPPort": 7890,
+            "HTTPSEnable": 1, "HTTPSProxy": "::1", "HTTPSPort": 7891,
+            "SOCKSEnable": 1, "SOCKSProxy": "127.0.0.1", "SOCKSPort": 7892,
+            "ExceptionsList": ["*.local", "*example.com", "169.254/16"],
+        ]
+        let environment = try ProviderNetworkProxy.$selectionForTesting.withValue(.app(setting)) {
+            try ProviderNetworkProxy.environment(base, forAppSubprocessWith: system)
+        }
+        guard let https else {
+            #expect(environment == base)
+            return
+        }
+        for (name, value) in [("https_proxy", https), ("all_proxy", all)] {
+            #expect(environment[name] == value)
+            #expect(environment[name.uppercased()] == value)
+        }
+        #expect(environment["http_proxy"] == (setting.isEmpty ? nil : https))
+        let exceptions = try #require(environment["no_proxy"])
+        #expect(exceptions == environment["NO_PROXY"])
+        #expect(setting.isEmpty ? exceptions == ".local,example.com,169.254/16,mirror.invalid" : exceptions
+            .hasSuffix(",.local"))
+    }
+
+    @Test
+    func `without a proxy a subprocess keeps its environment`() throws {
+        let broken: [String: Any] = ["HTTPSEnable": 1, "HTTPSProxy": "proxy.invalid", "HTTPSPort": 0]
+        let direct: [String: Any] = [
+            "HTTPSEnable": 1, "HTTPSProxy": "proxy.invalid", "HTTPSPort": 80, "ExceptionsList": ["*"],
+        ]
+        for system in [[:], broken, direct] {
+            #expect(try ProviderNetworkProxy
+                .environment(["HOME": "/x"], forAppSubprocessWith: system) == ["HOME": "/x"])
+        }
+    }
+
     @Test
     func `proxy endpoint types disable direct failover and preserve session isolation`() throws {
         let baseConfiguration = CodexAuthenticatedHTTPTransport.makeConfiguration()
@@ -296,6 +342,45 @@ struct ProviderNetworkProxyTests {
                 request: request, attempt: 0, error: error))
             #expect(error.localizedDescription.contains("did not retry directly"))
         }
+    }
+
+    @Test
+    func `Gemini curl fallback never bypasses the app proxy`() async throws {
+        let request = try URLRequest(url: #require(URL(
+            string: "https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota")))
+        let fallbackCalls = LockIsolated(0)
+        let loader = GeminiStatusProbe.dataLoaderWithCurlFallback(
+            primary: { _ in throw URLError(.timedOut) },
+            fallback: { request in
+                fallbackCalls.setValue(fallbackCalls.value + 1)
+                guard let url = request.url,
+                      let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+                else { throw URLError(.badServerResponse) }
+                return (Data(), response)
+            })
+
+        for proxy in ["http://127.0.0.1:8080", "socks5://127.0.0.1:1080", "invalid://unused"] {
+            await ProviderNetworkProxy.$selectionForTesting.withValue(.app(proxy)) {
+                #expect(ProviderNetworkProxy.appSettingCarries(request))
+                await #expect(throws: URLError.self) { try await loader(request) }
+            }
+        }
+        #expect(fallbackCalls.value == 0)
+
+        // Direct routes keep the curl fallback for URLSession timeouts. So does a proxy from the environment,
+        // because curl reads the same variables.
+        for selection: ProviderNetworkProxy.Selection in [
+            .system,
+            .app(""),
+            .cli(["ALL_PROXY": "http://127.0.0.1:8080"]),
+            .cli(["ALL_PROXY": "http://127.0.0.1:8080", "NO_PROXY": "googleapis.com"]),
+        ] {
+            try await ProviderNetworkProxy.$selectionForTesting.withValue(selection) {
+                #expect(!ProviderNetworkProxy.appSettingCarries(request))
+                _ = try await loader(request)
+            }
+        }
+        #expect(fallbackCalls.value == 4)
     }
 
     @Test

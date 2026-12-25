@@ -248,7 +248,9 @@ The host owns the authentication header; plugin request options cannot override 
 HTTPS; authenticated private-network HTTP requires `https-or-private-network-http` plus typed approval. Secure settings
 can be overridden for CLI use with
 `CODEXBAR_PLUGIN_<PLUGIN_ID>_<SETTING_KEY>`, uppercased with non-alphanumeric characters replaced by underscores. For
-example, `acme-usage` and `API_KEY` use `CODEXBAR_PLUGIN_ACME_USAGE_API_KEY`.
+example, `acme-usage` and `API_KEY` use `CODEXBAR_PLUGIN_ACME_USAGE_API_KEY`. When another discovered plugin maps a
+secure setting to the same name, such as `acme` with `USAGE_API_KEY`, neither plugin receives the value and a fetch
+without a saved secret names the variable in its error; save the secret with `codexbar plugin secret set` instead.
 
 ### Bundled cookie header echo
 
@@ -651,7 +653,7 @@ Both commands support `--json` without exposing the value and refuse unsupported
 They replace only a losslessly decoded plugin record, preserving every unrelated byte, including future fields and duplicate unrelated provider records. They use the app's private `config.json` store and
 reject concurrent config changes with `config changed, retry`. The app reloads on its next config-file event and
 rejects stale pending saves, including termination saves. Retry local edits after reloading a conflict.
-CLI environment overrides continue to take precedence over saved secrets.
+CLI environment overrides continue to take precedence over saved secrets, unless two plugins read the same variable.
 
 ## Install, approve, run, and delete
 
@@ -812,7 +814,7 @@ Bundled scripts own requests, error classification, and snapshot mapping; Swift 
 | [DeepInfra](deepinfra.md) | Both engines require both billing GETs, preserve prepaid deductions and monthly cents conversion, and retry transient failures once. |
 | [ZenMux](zenmux.md) | Both engines require subscription quotas. Optional USD PAYG enrichment failures preserve quotas except for credential rejection and cancellation. |
 | [Atlas Cloud](atlascloud.md) | Fixed-origin bearer GET returns the account balance as generic details without quota windows. Script classifies HTTP failures; the host bounds retries. |
-| [Vercel AI Gateway](vercel.md) | Fixed-origin bearer GET returns team credits and optional Token Pass details; a present Token Pass 5-hour window is the primary quota. Script classifies HTTP failures; the host bounds retries. |
+| [Vercel AI Gateway](vercel.md) | Fixed-origin bearer GET returns team credits, optional Token Pass details, and a present 5-hour window as the primary quota; a named monthly quota is added when a positive grant and remaining credit are reported. Script classifies HTTP failures; the host bounds retries. |
 | [GitKraken AI](gitkraken.md) | First-party bearer GET with optional organization scope returns generic weekly windows/details. |
 | [Charm Hyper](hyper.md) | Declared-domain cookies read the signed-in Hyper dashboard; a secure API key reaches the fixed credits endpoint. TypeScript owns session preference, API fallback, errors, and HC balance parsing. |
 | [Zed](zed.md) | Swift discovers editor settings and Keychain credentials. Opt-in browser billing uses only the declared `zed.dev` cookie session, never editor credentials. |

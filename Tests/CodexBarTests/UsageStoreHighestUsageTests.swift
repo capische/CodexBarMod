@@ -5,6 +5,36 @@ import Testing
 
 @MainActor
 struct UsageStoreHighestUsageTests {
+    @Test(arguments: [UsageProvider.alibabatokenplan, .qwencloud])
+    func `exhausted months stay visible and packs never drive quota alarms`(provider: UsageProvider) throws {
+        let store = self.makeStore(suite: #function, providers: [provider])
+        store.settings.setMenuBarMetricPreference(.automatic, for: provider)
+        store.settings.quotaWarningNotificationsEnabled = true
+        store.settings.setQuotaWarningWindowEnabled(.session, enabled: true)
+        store.settings.setQuotaWarningWindowEnabled(.weekly, enabled: true)
+        for (month, left) in [(1.0, 90), (0.1, 0)] {
+            let data = Data(#"""
+            {"per5HourPercentage":0.2,"per1WeekPercentage":0.3,"per1MonthPercentage":\#(month)}
+            """#.utf8)
+            var plan = try AlibabaTokenPlanCLIUsageParser.parse(data)
+            plan.addOn = try #require(OneConsoleAddOn(data: Data(
+                #"{"activeCount":1,"totalCredits":100,"remainingCredits":\#(left)}"#.utf8)))
+            let usage = plan.usageSnapshot(for: provider)
+            #expect(usage.extraRateWindows?.map(\.id) == ["monthly", "addon"])
+            #expect(MenuBarLayoutBalanceResolver.balance(provider: provider, snapshot: usage) == "\(left) credits")
+            store._setSnapshotForTesting(usage, provider: provider)
+            store.handleQuotaWarningTransitions(provider: provider, snapshot: usage)
+            #expect(store.quotaWarningState.count == 2)
+            #expect(store.quotaWarningState.keys.allSatisfy { $0.windowID == nil })
+            let expected = month == 1 ? 100.0 : 30.0
+            #expect(store.providerWithHighestUsage()?.usedPercent == expected)
+            let icon = IconRemainingResolver.resolvedPercents(
+                snapshot: usage, style: store.style(for: provider), showUsed: true)
+            #expect(icon.primary == 20)
+            #expect(icon.secondary == expected)
+        }
+    }
+
     @Test
     func `selects highest usage among enabled providers`() {
         let store = self.makeStore(suite: "UsageStoreHighestUsageTests-selects", providers: [.codex, .claude])
@@ -68,6 +98,25 @@ struct UsageStoreHighestUsageTests {
         let highest = store.providerWithHighestUsage(now: now)
         #expect(highest?.provider == .claude)
         #expect(highest?.usedPercent == 99)
+    }
+
+    @Test
+    func `highest usage keeps Doubao until all personal Agent Plan quotas are exhausted`() {
+        let store = self.makeStore(suite: #function, providers: [.doubao])
+        store.settings.setMenuBarMetricPreference(.automatic, for: .doubao)
+        func update(weekly: Double) {
+            let snapshot = DoubaoCodingPlanUsage(status: nil, updateTime: nil, quotas: [
+                .init(level: "agent_5h", percent: 100, resetTime: nil),
+                .init(level: "agent_weekly", percent: weekly, resetTime: nil),
+                .init(level: "agent_team_5h", percent: 10, resetTime: nil),
+            ]).toUsageSnapshot(updatedAt: Date())
+            store._setSnapshotForTesting(snapshot, provider: .doubao)
+        }
+
+        update(weekly: 20)
+        #expect(store.providerWithHighestUsage()?.provider == .doubao)
+        update(weekly: 100)
+        #expect(store.providerWithHighestUsage() == nil)
     }
 
     @Test

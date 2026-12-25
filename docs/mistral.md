@@ -54,6 +54,7 @@ For the console request, CodexBar forwards only the `csrftoken` and `ory_session
 ## Display
 
 - **Included API** shows the subscription allowance's used percentage, used / total / remaining amount, and reset time.
+  The menu and metric picker use the app language for this label. Widgets use their own language.
 - The optional **Monthly Plan** window shows the separate Vibe Code allowance with the same details.
 - API spend is computed from billed units (`value_paid`, falling back to `value`) and the pricing table. Each unit takes
   the price with the same event type, metric, group, API zone, and service tier; the table lists one metric under
@@ -112,7 +113,8 @@ require a billing web session.
 
 **Auto** tries the web session first. If it fails or cookies are off, Auto uses a configured key unless a
 saved cookie account is selected. Cancelling a refresh stops both paths. If both sources fail, CodexBar
-keeps the web recovery instructions unless Mistral rejected the key (HTTP 401 or 403).
+keeps the web recovery instructions unless Mistral rejected the key (HTTP 401 or 403). On Linux,
+Auto skips automatic browser import when a key is available and reports any billing request failure.
 
 **Web** uses only the session. **API** uses only the key and cannot be combined with a saved cookie account.
 

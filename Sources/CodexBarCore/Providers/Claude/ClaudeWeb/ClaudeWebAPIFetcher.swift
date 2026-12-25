@@ -22,8 +22,7 @@ enum ClaudeWebHTTPTransport {
 
     static func response(
         for request: URLRequest,
-        timeout: Duration? = nil,
-        uncached: Bool = false) async throws -> ProviderHTTPResponse
+        timeout: Duration? = nil) async throws -> ProviderHTTPResponse
     {
         var budget = timeout
         if let deadline = self.fallbackDeadline {
@@ -31,7 +30,7 @@ enum ClaudeWebHTTPTransport {
             guard remaining > .zero else { throw URLError(.timedOut) }
             budget = min(budget ?? remaining, remaining)
         }
-        let transport = self.transport(uncached: uncached)
+        let transport = self.current
         guard let budget else { return try await transport.response(for: request) }
         let source = Task { try await transport.response(for: request) }
         switch await BoundedTaskJoin(sourceTask: source).value(joinGrace: budget) {
@@ -50,24 +49,11 @@ enum ClaudeWebHTTPTransport {
     #endif
 
     static var current: any ProviderHTTPTransport {
-        self.transport(uncached: false)
-    }
-
-    private static func transport(uncached: Bool) -> any ProviderHTTPTransport {
         #if DEBUG
         if let override = self.overrideForTesting { return override }
         #endif
-        return uncached ? self.uncachedClient : ProviderHTTPClient.shared
+        return ProviderHTTPClient.shared
     }
-
-    // Usage responses carry grant identifiers in cedar_ember. Never store the raw body in URLCache.
-
-    private static let uncachedClient: ProviderHTTPClient = {
-        let configuration = ProviderHTTPClient.defaultConfiguration()
-        configuration.urlCache = nil
-        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        return ProviderHTTPClient(session: ProviderHTTPClient.sharedSession(configuration: configuration))
-    }()
 }
 
 enum ClaudeWebPrepaidCreditsRequest {
@@ -213,6 +199,7 @@ public enum ClaudeWebAPIFetcher {
         public let weeklyPercentUsed: Double?
         public let weeklyResetsAt: Date?
         public let opusPercentUsed: Double?
+        public fileprivate(set) var opusResetsAt: Date?
         public let extraRateWindows: [NamedRateWindow]
         public fileprivate(set) var extraUsageCost: ProviderCostSnapshot?
         public let resetCredits: ClaudeRateLimitResetCreditsSnapshot?
@@ -703,7 +690,7 @@ extension ClaudeWebAPIFetcher {
             let query = includeResets ? "?cedar_ember=1" : ""
             let url = URL(string: "\(baseURL)/organizations/\(orgId)/usage\(query)")!
             let request = self.jsonRequest(url: url, sessionKey: sessionKey)
-            let result = try await ClaudeWebHTTPTransport.response(for: request, uncached: true)
+            let result = try await ClaudeWebHTTPTransport.response(for: request)
             renewalTracker.observe(response: result.response)
             let suffix = includeResets ? "" : " without reset opt-in"
             logger("Usage API status\(suffix): \(result.statusCode)")
@@ -755,7 +742,7 @@ extension ClaudeWebAPIFetcher {
         request.httpMethod = "POST"
         request.httpBody = body
         request.timeoutInterval = 30
-        let response = try await ClaudeWebHTTPTransport.response(for: request, uncached: true)
+        let response = try await ClaudeWebHTTPTransport.response(for: request)
         return .init(statusCode: response.statusCode, data: response.data)
     }
 
@@ -802,7 +789,7 @@ extension ClaudeWebAPIFetcher {
         let extraUsageCost = ClaudeWebExtraUsageCost.parse(from: json["extra_usage"])
         let resetCredits = Self.parseResetCredits(from: json["cedar_ember"], owner: resetOwner)
 
-        return WebUsageData(
+        var usage = WebUsageData(
             sessionPercentUsed: Self.numericValue(from: session?["utilization"]),
             sessionResetsAt: ISO8601DateParser.parse(session?["resets_at"] as? String),
             weeklyPercentUsed: Self.numericValue(from: weekly?["utilization"]),
@@ -817,6 +804,8 @@ extension ClaudeWebAPIFetcher {
             cloudCredits: ClaudeCloudCreditsSnapshot.parse(json["iguana_necktie"]),
             duetCredit: ClaudeDuetCreditSnapshot.parse(json["maple_sundial"]),
             weeklyProductBreakdown: ClaudeWeeklyProductBreakdown.parse(json["seven_day_breakdown"]))
+        usage.opusResetsAt = ISO8601DateParser.parse(model?["resets_at"] as? String)
+        return usage
     }
 
     /// Reuse the typed decoders for optional blocks without failing the surrounding usage response.

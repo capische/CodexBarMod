@@ -603,7 +603,7 @@
 "clear_cookie_cache" = "Limpar cache de cookies";
 "clear_cost_cache" = "Limpar histórico de custos";
 "clear_cost_cache_confirmation" = "Limpar o histórico de custos de todas as contas?";
-"clear_cost_cache_warning" = "Não será possível recuperar os custos das sessões compactadas do Codex.";
+"clear_cost_cache_warning" = "Não é possível recuperar os custos de sessões e arquivos compactados do Codex ausentes ou ilegíveis.";
 "section_notifications" = "Notificações";
 "notifications_caption" = "Aciona notificações de teste para a janela de sessão de 5 horas (esgotada/restaurada).";
 "post_depleted" = "Notificar esgotamento";
@@ -1921,6 +1921,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "Solicitações";
 "Session cookies" = "Sessão cookies";
+"All saved sessions use the same User-Agent." = "Todas as sessões salvas usam o mesmo User-Agent.";
 "Store multiple TypeSafe Cookie headers." = "Armazene vários cabeçalhos TypeSafe Cookie.";
 "Base" = "base";
 "T3 Chat cost summary is not supported." = "O resumo de custos T3 Chat não é suportado.";
@@ -2059,6 +2060,7 @@
 "ZenMux cost history is not exposed by the Management API." = "O histórico de custos ZenMux não é exposto pelo Gerenciamento API.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "Armazenado em ~/.codexbar/config.json. As chaves API de inferência ZenMux padrão não são suportadas.";
 "ZenMux management key…" = "Chave de gerenciamento ZenMux…";
+"Included API" = "Cota de API incluída";
 "Monthly Plan" = "Plano de assinatura mensal";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Lê a chave Cota, limites de assinatura, uso e saldo da carteira de /v1/usage.";
 "sub2api spend is reported by its usage API." = "O gasto de sub2api é relatado pelo seu uso API.";

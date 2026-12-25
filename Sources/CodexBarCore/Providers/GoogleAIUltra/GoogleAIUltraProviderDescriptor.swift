@@ -132,26 +132,20 @@ enum GoogleAIUltraCLIFetchStrategy: String, ProviderFetchStrategy {
             environment[ProviderSessionStoreFile.isolationEnvironmentKey] == "1"
         if isolated, home == NSHomeDirectory() || !home.hasPrefix("/") || home == "/" { return nil }
         if let path = SettingsValue.cleaned(environment[key]) {
-            guard path.hasPrefix("/"), !isolated || path.hasPrefix(home + "/"),
-                  FileManager.default.isExecutableProgram(atPath: path) else { return nil }
-            return path
+            guard path.hasPrefix("/"), !isolated || path.hasPrefix(home + "/") else { return nil }
+            if FileManager.default.isExecutableProgram(atPath: path) { return path }
+            if self == .omp { return nil }
         }
         if isolated {
             let paths = (environment["PATH"] ?? "").split(separator: ":").map(String.init)
             return BinaryLocator.find(
                 name, in: paths.filter { $0 == home || $0.hasPrefix(home + "/") }, fileManager: .default)
         }
-        let paths = ["\(home)/.local/bin/\(name)", "/opt/homebrew/bin/\(name)", "/usr/local/bin/\(name)"]
-        return BinaryLocator.resolveBinary(
-            name: name,
-            overrideKey: key,
-            env: environment,
-            loginPATH: LoginShellPathCache.shared.current,
-            commandV: ShellCommandLocator.commandV,
-            aliasResolver: ShellCommandLocator.resolveAlias,
-            wellKnownPaths: self == .omp ? ["\(home)/.bun/bin/omp"] + paths : paths,
-            fileManager: .default,
-            home: home)
+        let installer = CLITool(name: name, overrideKey: key)
+        let tool = self == .omp ? CLITool(name: name, overrideKey: key) { home in
+            ["\(home)/.bun/bin/omp"] + installer.wellKnownPaths(home)
+        } : installer
+        return BinaryLocator.resolve(tool, env: environment, home: home)
     }
 
     private static let missing = ProviderFetchClassifiedError(
@@ -258,7 +252,11 @@ enum GoogleAIUltraCLIFetchStrategy: String, ProviderFetchStrategy {
                 let hasAccount = envelope.accountsWithoutUsage?.contains { $0.provider == "google-ai-ultra" }
                 throw hasAccount == true ? self.unavailable : self.signedOut
             }
-            // OMP lists accounts separately. Never guess which account owns the allowance.
+            if reports.count(where: { $0.provider == "google-ai-ultra" }) > 1 {
+                throw ProviderFetchClassifiedError(
+                    kind: .parseFailure,
+                    message: "Multiple Google AI Ultra accounts. Use an OMP profile with one Ultra account.")
+            }
             guard reports.count == 1, let report = reports.first, report.provider == "google-ai-ultra",
                   report.fetchedAt.timeIntervalSince1970 > 0 else { throw self.invalid }
             let monthly = report.limits.filter { $0.id == "monthly" }

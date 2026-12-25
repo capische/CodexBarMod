@@ -34,6 +34,12 @@ public struct ProviderProxyEndpoint: Equatable, Sendable {
         self.port = port
     }
 
+    /// As curl and Git read it. The proxy resolves the host names, as it does for URLSession.
+    var environmentValue: String {
+        let host = self.host.contains(":") ? "[\(self.host)]" : self.host
+        return "\(self.scheme == "socks5" ? "socks5h" : self.scheme)://\(host):\(self.port)"
+    }
+
     #if !os(Linux)
     var configuration: ProxyConfiguration {
         let endpoint = NWEndpoint.hostPort(host: .init(self.host), port: .init(rawValue: self.port)!)
@@ -167,6 +173,41 @@ public enum ProviderNetworkProxy {
         self.state.lock.withLock { self.state.selection = .cli(environment.filter { keys.contains($0.key) }) }
     }
 
+    /// Tells a subprocess that belongs to the app itself, such as a Homebrew update, about the proxy its own requests
+    /// use: the app's setting, then the variables it was started with, then the proxy of macOS.
+    package static func environment(
+        _ base: [String: String],
+        forAppSubprocessWith system: [String: Any]) throws -> [String: String]
+    {
+        let schemes = ["http_proxy", "https_proxy", "all_proxy"]
+        var proxies: [String: String] = [:]
+        var exceptions = self.localDestinations
+        if case .app = self.selection, let proxy = try self.selection.configuredEndpoint(for: nil) {
+            for name in schemes {
+                proxies[name] = proxy.environmentValue
+            }
+        } else if schemes.allSatisfy({ (base[$0] ?? "").isEmpty && (base[$0.uppercased()] ?? "").isEmpty }) {
+            for (name, key) in zip(schemes, ["HTTP", "HTTPS", "SOCKS"]) {
+                guard system[key + "Enable"] as? Int == 1, let host = system[key + "Proxy"] as? String,
+                      let port = system[key + "Port"] as? Int
+                else { continue }
+                let address = host.contains(":") ? "[\(host)]" : host
+                let scheme = key == "SOCKS" ? "socks5" : "http"
+                proxies[name] = try? ProviderProxyEndpoint("\(scheme)://\(address):\(port)").environmentValue
+            }
+            exceptions = (system["ExceptionsList"] as? [String] ?? [])
+                + ["no_proxy", "NO_PROXY"].compactMap { base[$0] }.filter { !$0.isEmpty }
+            if exceptions.contains("*") { return base }
+        }
+        guard !proxies.isEmpty else { return base }
+        // curl knows ".local" and "example.com", not "*.local" and "*example.com". Both include the subdomains.
+        proxies["no_proxy"] = exceptions.map { $0.hasPrefix("*") ? String($0.dropFirst()) : $0 }.joined(separator: ",")
+        return proxies.reduce(into: base) { environment, proxy in
+            environment[proxy.key] = proxy.value
+            environment[proxy.key.uppercased()] = proxy.value
+        }
+    }
+
     static func bypasses(_ url: URL, noProxy: String?) -> Bool {
         guard let host = url.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[].")),
               let noProxy else { return false }
@@ -226,6 +267,18 @@ public enum ProviderNetworkProxy {
         #else
         self.selection.allowsRedirect(from: source, to: destination)
         #endif
+    }
+
+    /// Whether the app's proxy setting carries this request, or is invalid. A subprocess such as curl does not know
+    /// that setting and would connect directly. It does read the proxy variables the command line uses.
+    static func appSettingCarries(_ request: URLRequest) -> Bool {
+        let selection = self.selection
+        guard case .app = selection, let url = request.url else { return false }
+        do {
+            return try selection.endpoint(for: url) != nil
+        } catch {
+            return true
+        }
     }
 
     public static func connectionError(_ error: Error, for request: URLRequest) -> Error {

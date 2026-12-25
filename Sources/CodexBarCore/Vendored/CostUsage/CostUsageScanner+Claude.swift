@@ -112,6 +112,7 @@ extension CostUsageScanner {
         startOffset: Int64 = 0,
         pricingResolver: CostUsagePricing.ClaudeResolver,
         recordDay: ((String) -> Void)? = nil,
+        recordReadFailure: (() -> Void)? = nil,
         projectPaths: ClaudeSessionProjectPaths? = nil,
         checkCancellation: CancellationCheck? = nil) throws -> ClaudeParseResult
     {
@@ -254,6 +255,7 @@ extension CostUsageScanner {
             throw CancellationError()
         } catch {
             parsedBytes = startOffset
+            recordReadFailure?()
         }
 
         var rows = Self.orderedClaudeRows(keyed: keyedRows, unkeyed: unkeyedRows)
@@ -543,8 +545,8 @@ extension CostUsageScanner {
     {
         // Primary detection: Vertex AI message IDs and request IDs have "vrtx" prefix
         // e.g., "msg_vrtx_0154LUXjFVzQGUca3yK2RUeo", "req_vrtx_011CWjK86SWeFuXqZKUtgB1H"
-        if (message?["id"] as? String)?.contains("_vrtx_") == true
-            || (obj["requestId"] as? String)?.contains("_vrtx_") == true
+        if self.isVertexAIIdentifier(message?["id"] as? String)
+            || self.isVertexAIIdentifier(obj["requestId"] as? String)
         {
             return true
         }
@@ -559,6 +561,15 @@ extension CostUsageScanner {
 
         // The recursive walk already includes root and message metadata, requests, context, and client.
         return scanMetadata && Self.containsVertexAIMetadata(in: obj)
+    }
+
+    private static func isVertexAIIdentifier(_ identifier: String?) -> Bool {
+        guard var identifier else { return false }
+        // Foundation's Unicode search is slow, and nearly every identifier fails this byte check.
+        let mayMatch = identifier.withUTF8 { bytes in
+            bytes.indices.dropLast().contains { bytes[$0] == UInt8(ascii: "_") && bytes[$0 + 1] == UInt8(ascii: "v") }
+        }
+        return mayMatch && identifier.contains("_vrtx_")
     }
 
     private static func containsVertexAIMetadata(in dict: ClaudeJSONObject) -> Bool {
@@ -621,6 +632,7 @@ extension CostUsageScanner {
         var sourceFileIDs: [String: String]
         var sourceDayBounds: [String: CostUsageClaudeDayBounds]
         var sourceProjectPaths: [String: [String: String]]
+        var hasUnreadFile = false
         let previousWindow: (since: String, until: String)?
         let range: CostUsageDayRange
         let forceFullScan: Bool
@@ -672,6 +684,7 @@ extension CostUsageScanner {
         #if DEBUG
         Self.recordClaudeScanWork(.transcriptParse(startOffset: startOffset))
         #endif
+        var readFailed = false
         var dayBounds = startOffset > 0 ? state.sourceDayBounds[path] : CostUsageClaudeDayBounds()
         // An append keeps each session's first cwd; a full parse recomputes them.
         let projectPaths = ClaudeSessionProjectPaths(startOffset > 0 ? state.sourceProjectPaths[path] ?? [:] : [:])
@@ -684,8 +697,20 @@ extension CostUsageScanner {
             startOffset: startOffset,
             pricingResolver: state.pricingResolver,
             recordDay: { dayBounds?.include($0) },
+            recordReadFailure: { readFailed = true },
             projectPaths: projectPaths,
             checkCancellation: state.checkCancellation)
+        if readFailed {
+            // Recording the file as read would hide its usage until it changes. The next scan tries again.
+            if startOffset == 0 {
+                state.cache.files[path] = nil
+                state.sourceFileIDs[path] = nil
+                state.sourceDayBounds[path] = nil
+                state.sourceProjectPaths[path] = nil
+            }
+            state.hasUnreadFile = true
+            return
+        }
         let usage = CostUsageFileUsage(
             mtimeUnixMs: stamp.mtimeUnixMs,
             size: stamp.size,
@@ -772,6 +797,28 @@ extension CostUsageScanner {
             cacheRoot: options.cacheRoot,
             reportContext: cacheContext,
             calendar: range.calendar)
+        // The menu and the dashboard keep separate rows, but a first scan can start from what the other one has read.
+        var takesOverRows = false
+        let otherContext: CostUsageReportContext = cacheContext == .regular ? .spendDashboard : .regular
+        let otherURL = CostUsageClaudeCacheIO.cacheFileURL(
+            provider: provider,
+            cacheRoot: options.cacheRoot,
+            reportContext: otherContext)
+        if !options.forceRescan, artifact.usage.files.isEmpty, !sourceInventory.isEmpty,
+           CostUsageClaudeFileStamp.read(at: otherURL) != nil
+        {
+            let other = CostUsageClaudeCacheIO.load(
+                provider: provider,
+                cacheRoot: options.cacheRoot,
+                reportContext: otherContext,
+                calendar: range.calendar)
+            // This scan saves its own copy. The other report must not keep a second one in memory.
+            CostUsageClaudeFragments.shared.evict(at: otherURL)
+            if !other.usage.files.isEmpty, other.windowScope == reportKey.scanConfiguration {
+                artifact = other
+                takesOverRows = true
+            }
+        }
         var cache = artifact.usage
         let nowMs = Int64(now.timeIntervalSince1970 * 1000)
         let refreshMs = Int64(max(0, options.refreshMinIntervalSeconds) * 1000)
@@ -779,9 +826,18 @@ extension CostUsageScanner {
         // Matching bounds alone cannot prove that legacy partial scans retained each file's narrow-window winner.
         let certifiesStoredWindow = artifact.windowScope.map { $0 == reportKey.scanConfiguration }
             ?? (priorMemo?.certifiesStoredWindow(reportKey: reportKey, cache: cache) == true)
+        // A command for a shorter period must not make the app read its longer history again.
+        let keepsLongerWindow = reportContext == nil && !takesOverRows
+        let scanRange = if keepsLongerWindow, certifiesStoredWindow, !windowExpanded,
+                           let since = cache.scanSinceKey, let until = cache.scanUntilKey
+        {
+            range.retainingScanWindow(since: since, until: until)
+        } else {
+            range
+        }
         let hasWindowScopedBaseline = certifiesStoredWindow
-            && cache.scanSinceKey == range.scanSinceKey && cache.scanUntilKey == range.scanUntilKey
-        let needsWindowScopedRebuild = reportContext != nil && !hasWindowScopedBaseline
+            && cache.scanSinceKey == scanRange.scanSinceKey && cache.scanUntilKey == scanRange.scanUntilKey
+        let needsWindowScopedRebuild = !keepsLongerWindow && !hasWindowScopedBaseline
         let sourceInventoryChanged = priorMemo.map { $0.sourceInventory != sourceInventory } ?? false
         let cacheArtifactChanged = priorMemo.map {
             $0.reportKey.cacheArtifactStamp != cacheArtifactStamp
@@ -792,11 +848,14 @@ extension CostUsageScanner {
         let sourceIdentitiesChanged = artifact.sourceFileIDs != sourceInventory.mapValues(\.fileID)
         let forceFullScan = options
             .forceRescan || windowExpanded || scanConfigurationChanged || needsWindowScopedRebuild
-        let shouldMutateCache = forceFullScan || sourceIdentitiesChanged || sourceInventoryChanged ||
+        // A first scan reads every file from its start as well.
+        let readsEveryFile = forceFullScan || cache.files.isEmpty
+        let shouldMutateCache = forceFullScan || takesOverRows || sourceIdentitiesChanged || sourceInventoryChanged ||
             cacheArtifactChanged
             || (priorMemo == nil && (
                 refreshMs == 0 || cache.lastScanUnixMs == 0 || nowMs - cache.lastScanUnixMs > refreshMs))
         let pricingResolver = CostUsagePricing.ClaudeResolver(now: now, cacheRoot: options.cacheRoot)
+        var hasUnreadFile = false
 
         if shouldMutateCache {
             try checkCancellation?()
@@ -816,8 +875,7 @@ extension CostUsageScanner {
             } else {
                 []
             }
-            let previousWindow: (since: String, until: String)? = if reportContext != nil, !options.forceRescan,
-                                                                     certifiesStoredWindow,
+            let previousWindow: (since: String, until: String)? = if !options.forceRescan, certifiesStoredWindow,
                                                                      let since = cache.scanSinceKey,
                                                                      let until = cache.scanUntilKey
             {
@@ -831,7 +889,7 @@ extension CostUsageScanner {
                 sourceDayBounds: artifact.sourceDayBounds,
                 sourceProjectPaths: artifact.sourceProjectPaths,
                 previousWindow: previousWindow,
-                range: range,
+                range: scanRange,
                 forceFullScan: forceFullScan,
                 changedPaths: changedPaths,
                 pricingResolver: pricingResolver,
@@ -844,10 +902,11 @@ extension CostUsageScanner {
             try checkCancellation?()
 
             cache = scanState.cache
+            hasUnreadFile = scanState.hasUnreadFile
             artifact.sourceFileIDs = scanState.sourceFileIDs.filter { sourceInventory[$0.key] != nil }
             artifact.sourceDayBounds = scanState.sourceDayBounds.filter { sourceInventory[$0.key] != nil }
             artifact.sourceProjectPaths = scanState.sourceProjectPaths.filter { sourceInventory[$0.key] != nil }
-            artifact.windowScope = hasWindowScopedBaseline || forceFullScan ? reportKey.scanConfiguration : nil
+            artifact.windowScope = hasWindowScopedBaseline || readsEveryFile ? reportKey.scanConfiguration : nil
             cache.roots = nil
 
             for key in cache.files.keys where sourceInventory[key] == nil {
@@ -864,11 +923,14 @@ extension CostUsageScanner {
             scannedRoots: roots)
         if shouldMutateCache {
             Self.rebuildClaudeDays(cache: &cache, rows: rows)
-            Self.pruneDays(cache: &cache, sinceKey: range.scanSinceKey, untilKey: range.scanUntilKey)
-            cache.scanSinceKey = range.scanSinceKey
-            cache.scanUntilKey = range.scanUntilKey
+            Self.pruneDays(cache: &cache, sinceKey: scanRange.scanSinceKey, untilKey: scanRange.scanUntilKey)
+            cache.scanSinceKey = scanRange.scanSinceKey
+            cache.scanUntilKey = scanRange.scanUntilKey
             // A scan timestamp alone must not replace the complete cache and invalidate its report memo.
-            if cache != artifact.usage {
+            if hasUnreadFile {
+                // The next scan must not wait for the refresh interval.
+                cache.lastScanUnixMs = 0
+            } else if cache != artifact.usage {
                 cache.lastScanUnixMs = nowMs
             }
         }
@@ -913,7 +975,8 @@ extension CostUsageScanner {
         } else {
             finalCacheArtifactStamp == cacheArtifactStamp
         }
-        if cacheArtifactIsCurrent {
+        // Without a remembered report, the next scan tries a file again that a command could not read.
+        if cacheArtifactIsCurrent, reportContext != nil || !hasUnreadFile {
             // Keep the window certificate even if pricing was replaced during this pass.
             // The earlier pricing stamp makes report reuse miss and reprice cached rows.
             reportKey.cacheArtifactStamp = finalCacheArtifactStamp
@@ -924,7 +987,9 @@ extension CostUsageScanner {
                 reportKey: reportKey,
                 report: report,
                 breakdowns: breakdowns,
-                hasWindowScopedRows: hasWindowScopedBaseline || (shouldMutateCache && forceFullScan))
+                hasWindowScopedRows: cache.scanSinceKey == range.scanSinceKey
+                    && cache.scanUntilKey == range.scanUntilKey
+                    && (hasWindowScopedBaseline || (shouldMutateCache && readsEveryFile)))
             return ClaudeReportProjections(daily: stored.report, breakdowns: breakdowns)
         }
         return ClaudeReportProjections(daily: report, breakdowns: breakdowns)

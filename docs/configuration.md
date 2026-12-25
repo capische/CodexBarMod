@@ -186,6 +186,22 @@ All provider fields are optional unless noted.
 - `claudeSwapShowSingleAccount`: prefer a claude-swap card when exactly one account is available. Defaults to
   `false`; multiple claude-swap accounts retain their existing precedence.
 
+## Automatic cookies
+
+For providers using the shared browser order, choose **Auto** as the cookie source. When two or more
+supported browsers have cookie stores, **Browser** lets you choose just one. Safari profiles count even
+when only a profile has a cookie store. **Automatic** keeps the usual
+order and stops at the first working session. A specific browser never falls back to another browser.
+If it disappears, choose another browser or switch back to **Automatic**.
+
+The app, background refresh, CLI usage and `codexbar cookie refresh` read the same provider setting.
+For example, add `"cookieSource": "auto", "browserID": "brave"` to the provider entry to use Brave.
+If the chosen browser becomes the only supported store, the picker hides and the choice stays active.
+A pinned browser uses its own cache and leaves Automatic’s saved session intact when set in the file.
+Remove `browserID` to restore the default order while the picker is hidden. Changing browsers in Settings
+clears the provider’s cached cookies and previous usage. A browser choice does not select a particular
+profile or account.
+
 ## Manual cookies
 Use manual cookies when automatic browser import is unavailable, disabled, or too noisy for your setup.
 The app and CLI both read the same resolved config file, so a manual cookie saved in the UI is also used by
@@ -349,8 +365,10 @@ part of iCloud or portable-preferences exports.
 The shared session factory covers provider requests, including isolated Codex OAuth/reset-credit and
 plugin cookie sessions, plus WebKit dashboard and credit-purchase windows. It preserves redirect, cookie and account isolation.
 HTTP and HTTPS proxies must support CONNECT. For remote destinations, an invalid, unreachable, or refusing
-proxy fails with a clear proxy error and never retries directly. Proxy TLS and proxied origins use normal
-certificate verification. Proxied WebKit views disable WebRTC, WebTransport, and WebAuthn because their direct
+proxy fails with a clear proxy error and never retries directly. Gemini's curl retry after a URLSession
+timeout is skipped while the app's proxy is set, because curl does not know that setting; a proxy from the
+environment applies to curl as well. Proxy TLS and proxied origins use normal certificate verification.
+Proxied WebKit views disable WebRTC, WebTransport, and WebAuthn because their direct
 sockets or OS services can bypass the data-store proxy. Passkey sign-in is unavailable in these embedded views.
 DNS resolution, including speculative lookups on some WebKit versions, remains managed by macOS.
 

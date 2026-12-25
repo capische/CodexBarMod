@@ -2,11 +2,18 @@ import Foundation
 
 /// Storage format of one `CostUsageClaudeFragments` shard. JSON unless a value packs itself.
 protocol CostUsageClaudeShardValue: Codable, Equatable {
+    /// Names the shard that holds the path when `count` paths are stored.
+    static func shardGroup(of path: String, count: Int) -> Data
     static func encodeShard(_ values: [String: Self], encoder: JSONEncoder) throws -> Data
     static func decodeShard(_ data: Data, decoder: JSONDecoder) throws -> [String: Self]
 }
 
 extension CostUsageClaudeShardValue {
+    static func shardGroup(of path: String, count _: Int) -> Data {
+        let end = path.lastIndex(of: "/") ?? path.startIndex
+        return Data(path[..<end].utf8)
+    }
+
     static func encodeShard(_ values: [String: Self], encoder: JSONEncoder) throws -> Data {
         try encoder.encode(values)
     }
@@ -16,7 +23,17 @@ extension CostUsageClaudeShardValue {
     }
 }
 
-extension CostUsageClaudeFileStamp: CostUsageClaudeShardValue {}
+extension CostUsageClaudeFileStamp: CostUsageClaudeShardValue {
+    /// A shard per project would mean thousands of tiny files to open at launch.
+    static func shardGroup(of path: String, count: Int) -> Data {
+        var shards = 1
+        while shards < 32, shards * 256 < count {
+            shards *= 2
+        }
+        let hash = path.utf8.reduce(UInt32(2_166_136_261)) { ($0 ^ UInt32($1)) &* 16_777_619 }
+        return Data([UInt8(shards), UInt8(hash % UInt32(shards))])
+    }
+}
 
 /// Responses are nearly all of a transcript shard, and every refresh after a transcript change reads all of them.
 /// Keep the small per-file records as JSON and pack the rows behind them:
@@ -259,12 +276,33 @@ struct CostUsagePackedReader {
     }
 
     mutating func string() throws -> String {
+        try Self.string(self.stringBytes())
+    }
+
+    /// Creates a string only if it differs from `last`.
+    mutating func string(repeating last: inout String, sharedIn pool: CostUsageRowStringPool) throws -> String {
+        let bytes = try self.stringBytes()
+        let isRepeated = last.utf8.withContiguousStorageIfAvailable {
+            $0.count == bytes.count && (bytes.isEmpty || memcmp($0.baseAddress!, bytes.baseAddress!, bytes.count) == 0)
+        }
+        if isRepeated != true { last = try pool.intern(Self.string(bytes)) }
+        return last
+    }
+
+    mutating func skipString() throws {
+        _ = try self.stringBytes()
+    }
+
+    private mutating func stringBytes() throws -> UnsafeRawBufferPointer {
         let count = try self.integer()
         guard count >= 0, count <= self.remaining else { throw CocoaError(.fileReadCorruptFile) }
-        guard let value = String(bytes: self.bytes[self.offset..<self.offset + count], encoding: .utf8) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        self.offset += count
+        defer { self.offset += count }
+        // Foundation takes a much slower path for a slice.
+        return UnsafeRawBufferPointer(rebasing: self.bytes[self.offset..<self.offset + count])
+    }
+
+    private static func string(_ bytes: UnsafeRawBufferPointer) throws -> String {
+        guard let value = String(bytes: bytes, encoding: .utf8) else { throw CocoaError(.fileReadCorruptFile) }
         return value
     }
 }

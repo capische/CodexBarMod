@@ -614,7 +614,7 @@
 "clear_cookie_cache" = "Hapus cache cookie";
 "clear_cost_cache" = "Hapus riwayat biaya";
 "clear_cost_cache_confirmation" = "Hapus riwayat biaya untuk semua akun?";
-"clear_cost_cache_warning" = "Data biaya sesi Codex yang dikompresi tidak dapat dipulihkan.";
+"clear_cost_cache_warning" = "Biaya dari sesi dan arsip Codex yang hilang atau tidak dapat dibaca tidak bisa dipulihkan.";
 "section_notifications" = "Notifikasi";
 "notifications_caption" = "Picu notifikasi uji untuk jendela sesi 5 jam (habis/pulih).";
 "post_depleted" = "Kirim habis";
@@ -1925,6 +1925,7 @@
 "https://api.aixy-gateway.com" = "https://api.aixy-gateway.com";
 "Prompts" = "Anjuran";
 "Session cookies" = "Sesi cookies";
+"All saved sessions use the same User-Agent." = "Semua sesi yang disimpan menggunakan User-Agent yang sama.";
 "Store multiple TypeSafe Cookie headers." = "Simpan beberapa header TypeSafe Cookie.";
 "Base" = "Pangkalan";
 "T3 Chat cost summary is not supported." = "Ringkasan biaya T3 Chat tidak didukung.";
@@ -2063,6 +2064,7 @@
 "ZenMux cost history is not exposed by the Management API." = "Riwayat biaya ZenMux tidak diungkapkan oleh Manajemen API.";
 "Stored in ~/.codexbar/config.json. Standard ZenMux inference API keys are not supported." = "Disimpan di ~/.codexbar/config.json. Kunci API inferensi ZenMux standar tidak didukung.";
 "ZenMux management key…" = "Kunci manajemen ZenMux…";
+"Included API" = "Kuota API yang disertakan";
 "Monthly Plan" = "Paket berlangganan bulanan";
 "Reads key quota, subscription limits, usage, and wallet balance from /v1/usage." = "Membaca kunci Kuota, batas langganan, penggunaan, dan saldo dompet dari /v1/usage.";
 "sub2api spend is reported by its usage API." = "Pembelanjaan sub2api dilaporkan berdasarkan penggunaannya API.";
